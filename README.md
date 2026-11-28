@@ -37,7 +37,7 @@ npm run dev        # http://127.0.0.1:8000, rebuilds on save
 
 ```
 src/
-  lang/      kana.ts (romaji → kana), markup.ts (line format + furigana), conj.ts (conjugation notes)
+  lang/      kana.ts (romaji → kana), markup.ts (line format + furigana), conj.ts (conjugation notes), kanji.ts (kanji breakdown)
   srs/       fsrs.ts (FSRS-4.5 scheduler, written from the published algorithm)
   learner/   model.ts (what you know, word by word)
   scenario/  types.ts (content schema), engine.ts (one conversation as a state machine)
@@ -95,7 +95,7 @@ All of these numbers are constants at the top of `src/scenario/engine.ts` and `s
 - Station (駅員): the full ladder, with five visits: a ticket to Tokyo, which platform the Yokohama train leaves from, how long it takes to Kamakura, whether the rapid stops at Shinagawa, and topping up an IC card. Tickets are 片道 and counted with 枚.
 - Post office (小林さん): the full ladder, with five visits: stamps and a postcard, a letter to America by airmail, a parcel to the UK by sea (and what's in it), a parcel to Osaka where you borrow a pen to write the address, and picking up a parcel with a missed-delivery slip.
 - 田中さん: the full ladder. The right greeting depends on the time of day, then a short chat that changes daily: heading out, the warm weather, rain tomorrow, the cat on the bench, the new bakery, burnable-trash day, or your weekend.
-- A lookup popup with reading (tap it, or the word, to see it in romaji: なる → naru, コーヒー → kōhī), meaning, part of speech, the conjugation you saw ("お願いします ← お願いする, polite ます form") and where you met the word.
+- A lookup popup with reading (tap it to see it in romaji: なる → naru, コーヒー → kōhī; for a word in kana only, tapping the word does the same), meaning, part of speech, the conjugation you saw ("お願いします ← お願いする, polite ます form") and where you met the word. Tap a word written in kanji (電車, 郵便局, お茶) to open each of its kanji: the meanings and on and kun readings from KANJIDIC2, the old form where it was simplified (駅 ← 驛), and how the character was formed, from Make Me a Hanzi: a picture, parts combined, or a meaning part plus a sound part. A kanji the sources have no origin for shows none. The data is generated into `data/kanji.json` by `scripts/kanji-data.mjs`; sources and licences are in `data/kanji-sources.md`.
 - The notebook: words by place, words by person, corrections, grammar notes and progress.
 - The day loop: morning errands, the day (the clock runs while you walk, and each conversation takes 20 minutes), the night summary and sleep. The game saves to `localStorage` at bedtime, after each conversation and when the page goes out of sight.
 - Three save slots. The title screen lists them, each with its player's name, the day reached, the level and when it was last played. An empty slot offers New game, which asks for a name (up to 12 characters, Japanese is fine, blank means "Player N"); a full one offers Continue, Rename and Delete, and Delete asks first. Each slot is a whole game: the learner model and reviews, notebook, money, things, friendships and the gloss setting. The on-screen controls' shown or hidden choice belongs to the phone, not the player. "Switch player" on the morning card saves and goes back to the slots. Slots live under `kotomachi.slot1.v1` to `kotomachi.slot3.v1`; the single save from before slots (`kotomachi.save.v1`) moves into the first empty slot, normally slot 1, the first time the slots are read, and the old key is removed only once the copy is in place.

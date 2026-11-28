@@ -337,7 +337,10 @@ input.blank:focus { outline: none; background: #fff8f2; }
 
 /* ----------------------------------------------------------------- popup */
 
-.popup { position: fixed; z-index: 50; width: min(320px, calc(100vw - 16px)); padding: 12px 14px; }
+.popup {
+  position: fixed; z-index: 50; width: min(320px, calc(100vw - 16px)); padding: 12px 14px;
+  max-height: calc(100dvh - 16px); overflow-y: auto; overscroll-behavior: contain;
+}
 .popup-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .popup-word { font-size: 28px; line-height: 1.7; white-space: nowrap; }
 /* The reading is a button: tap it (or the word) for romaji. */
@@ -356,6 +359,35 @@ button.popup-reading:active { transform: none; background: #eef4ff; }
 .popup.show-romaji .romaji { display: inline; }
 .popup.show-romaji .romaji-hint { display: none; }
 .popup-word-tap { cursor: pointer; }
+/* A word written in kanji is a button: tap it for each kanji's meaning, readings and origin. */
+button.popup-word-btn {
+  display: inline-flex; align-items: center; gap: 8px; margin: 0 0 0 -4px; padding: 0 4px; min-width: 0;
+  border: none; box-shadow: none; background: none; border-radius: 6px; font-weight: 400; text-align: left; color: inherit;
+  touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+}
+@media (hover: hover) { button.popup-word-btn:hover { background: #f2f7ff; } }
+button.popup-word-btn:active { transform: none; background: #eef4ff; }
+button.popup-word-btn .tok.word:hover { background: none; box-shadow: none; }
+.kanji-hint { font: 700 11px/1.5 var(--ui); color: var(--muted); padding: 0 7px; border: 1.5px dashed #c7c0d4; border-radius: 999px; white-space: nowrap; }
+button.popup-word-btn[aria-expanded="true"] .kanji-hint { border-style: solid; border-color: var(--frame); color: var(--frame); }
+.popup-kanji { margin-top: 8px; border-top: 2px solid var(--line); }
+.popup-kanji[hidden] { display: none; }
+.kanji-row { display: flex; gap: 10px; padding: 8px 0; border-bottom: 1.5px dashed var(--line); }
+.kanji-big { font: 34px/1.15 var(--jp); min-width: 1.15em; text-align: center; }
+.kanji-body { flex: 1; min-width: 0; font-size: 13px; }
+.kanji-meaning { font-weight: 700; font-size: 14px; }
+.kanji-readings { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; margin-top: 2px; }
+.kanji-readings [lang="ja"] { font-family: var(--jp); font-size: 15px; }
+.kanji-readings .oku { color: var(--muted); }
+.kanji-rl { font: 700 10px/1.6 var(--ui); color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; min-width: 2.4em; }
+.kanji-rd .romaji { margin-left: 3px; font-size: 12px; }
+.kanji-more { color: var(--muted); font-size: 12px; }
+.kanji-origin { margin-top: 4px; line-height: 1.45; }
+.kanji-origin [lang="ja"], .kanji-old [lang="ja"] { font-family: var(--jp); }
+.kanji-otype { font: 700 10px/1.6 var(--ui); padding: 0 6px; border-radius: 999px; background: #eef4ff; border: 1.5px solid var(--line); color: var(--frame); white-space: nowrap; }
+.kanji-old { color: var(--muted); font-size: 12px; margin-bottom: 2px; }
+.kanji-none { color: var(--muted); font-style: italic; }
+.kanji-src { margin-top: 6px; font-size: 10px; color: var(--muted); }
 .popup-meaning { font-size: 16px; font-weight: 700; margin-top: 2px; }
 .popup-pos { font-size: 12px; color: var(--muted); }
 .popup-form { margin-top: 8px; padding: 6px 8px; background: #eef4ff; border-radius: 8px; font-size: 13px; border: 2px solid var(--line); }
