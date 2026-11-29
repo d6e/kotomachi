@@ -1,27 +1,18 @@
-// The walkable town, and the insides of its places. The world is drawn as pixel art at
-// 1x into a small canvas, scaled up by a whole number onto the visible canvas, and then
-// sign lettering, furigana and the "Space ▶" hint are drawn crisply on top. You walk
-// tile to tile with the arrow keys or WASD, or click or tap to walk somewhere. Walking
-// into a door takes you inside; inside, you talk to the staff across the counter and
-// walk back out through the door.
+// The walkable town, and the insides of its places. You walk tile to tile with the arrow
+// keys or WASD, or click or tap to walk somewhere. Walking into a door takes you inside;
+// inside, you talk to the staff across the counter and walk back out through the door.
+// The Town keeps where everyone is and what they're doing; a Painter draws it.
 
 import type { Input } from '../engine/input.ts';
-import { Ambient } from './ambient.ts';
-import { drawWorld, SIGN_TEXT, type Lit, type SignSpot } from './art.ts';
-import { drawFestival, keeperAt } from './festart.ts';
+import { keeperAt } from './festart.ts';
 import { StreetLife, type Walker } from './life.ts';
 import {
   BOARD, BOARD_SPOT, BUILDINGS, buildGrid, buildingFor, CAT_BENCH, DIRS, doorSpot, facingTo, festivalGrid, findPath, GROUND, isSolid,
   NEIGHBOUR_ROUTE, stallAt, STALLS, stallSpot, START, STREET_ROW, TILE, VIEW_H, VIEW_W, WORLD_W,
   type DoorPlace, type Facing, type Grid, type TilePos,
 } from './map.ts';
-import type { Role } from './palette.ts';
-import { Buf, toCanvas } from './pixels.ts';
-import { drawRoom } from './roomart.ts';
-import { drawArea } from './tripart.ts';
 import { bedSpot, bedTiles, cellAt, doorCell, doorTo, roomDoor, roomEntrance, roomFor, ROOMS, roomSolid, staffSpot, talkSpot, thingAt, thingNear, thingSpot, type RoomDef, type Scene } from './rooms.ts';
-import { KEY, NEIGHBOUR, PASSERS, PLAYER, PLAYER_YUKATA, STAFF, walkFrames, type CharacterArt } from './sprites.ts';
-import { FONT, Speech } from './speech.ts';
+import { Painter, SPRITE_LIFT } from './painter.ts';
 import type { Actor, Interactable, Said, TownHooks, Weather } from './types.ts';
 
 const STILL = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)') ?? null;
@@ -31,8 +22,6 @@ const PLAYER_STEP = 0.19;
 const NEIGHBOUR_STEP = 0.34;
 /** A tap of a new direction only turns you; holding it this long walks. */
 const TURN_HOLD = 0.08;
-/** Sprites stand a little up into the tile above, so they look like they're on the ground. */
-const SPRITE_LIFT = 4;
 /** Seconds the screen takes to fade in after going through a door. */
 const FADE = 0.28;
 
@@ -51,30 +40,16 @@ const same = (a: TilePos, b: TilePos) => a.tx === b.tx && a.ty === b.ty;
 
 export class Town {
   readonly canvas: HTMLCanvasElement;
-  private readonly ctx: CanvasRenderingContext2D;
-  private readonly low: HTMLCanvasElement;
-  private readonly lctx: CanvasRenderingContext2D;
   private readonly hooks: TownHooks;
+  private readonly painter: Painter;
   private readonly baseGrid = buildGrid();
   private grid: Grid = this.baseGrid;
   private readonly life = new StreetLife(this.baseGrid);
   private weather: Weather = 'hare';
   private festival = false;
-  private fest: { base: HTMLCanvasElement; front: HTMLCanvasElement; signs: SignSpot[]; lanterns: { x: number; y: number }[] } | null = null;
-  private windows: Lit[] = [];
-  private readonly ambient = new Ambient();
-  private readonly speech: Speech;
-  private world: HTMLCanvasElement | null = null;
-  private signs: SignSpot[] = [];
-  private sprites = new Map<string, HTMLCanvasElement>();
-  private rooms = new Map<Scene, { base: HTMLCanvasElement; front: HTMLCanvasElement; signs: SignSpot[] }>();
   /** The place you're inside (or on a trip), or null on the street. */
   scene: Scene | null = null;
   private fade = 0;
-  private shadowImg: HTMLCanvasElement | null = null;
-  /** Whole-number zoom from world pixels to canvas pixels. */
-  private k = 3;
-  private camX = 0;
 
   readonly player: Actor = actorAt(START, 'down');
   readonly neighbor: Actor & { goal: number; wait: number } = {
@@ -95,16 +70,8 @@ export class Town {
 
   constructor(canvas: HTMLCanvasElement, hooks: TownHooks) {
     this.canvas = canvas;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) throw new Error('Canvas 2D is not available');
-    this.ctx = ctx;
-    this.low = document.createElement('canvas');
-    this.low.width = VIEW_W;
-    this.low.height = VIEW_H;
-    this.lctx = this.low.getContext('2d')!;
     this.hooks = hooks;
-    this.speech = new Speech(ctx, hooks, () => this.k);
-    this.resize();
+    this.painter = new Painter(canvas, hooks, (place) => this.def(place));
     canvas.addEventListener('pointerdown', (e) => this.onPointer(e));
   }
 
@@ -126,7 +93,7 @@ export class Town {
       this.life.setGrid(this.grid);
     }
     this.life.reset();
-    this.speech.clear();
+    this.painter.speech.clear();
   }
 
   get today(): { weather: Weather; festival: boolean } {
@@ -160,7 +127,7 @@ export class Town {
   setRoom(place: Scene, room: RoomDef): void {
     const was = this.overrides.get(place);
     this.overrides.set(place, room);
-    if (!was || JSON.stringify(was) !== JSON.stringify(room)) this.rooms.delete(place);
+    if (!was || JSON.stringify(was) !== JSON.stringify(room)) this.painter.forgetRoom(place);
   }
 
   /** What the player is wearing: everyday clothes, or the ryokan's yukata. */
@@ -361,7 +328,7 @@ export class Town {
   private say(who: string, at: () => { x: number; y: number }, line?: Said | null): boolean {
     const said = line ?? this.hooks.chatter(who.startsWith('passer:') ? 'street' : who);
     if (!said) return false;
-    this.speech.add(who, at, said);
+    this.painter.speech.add(who, at, said);
     return true;
   }
 
@@ -374,7 +341,7 @@ export class Town {
 
   private toWorld(e: { clientX: number; clientY: number }): { x: number; y: number } {
     const r = this.canvas.getBoundingClientRect();
-    return { x: ((e.clientX - r.left) / r.width) * VIEW_W + this.camX, y: ((e.clientY - r.top) / r.height) * VIEW_H };
+    return { x: ((e.clientX - r.left) / r.width) * VIEW_W + this.painter.camX, y: ((e.clientY - r.top) / r.height) * VIEW_H };
   }
 
   private onPointer(e: PointerEvent): void {
@@ -387,19 +354,19 @@ export class Town {
       return;
     }
     // A word in someone's speech bubble looks it up.
-    for (const r of this.speech.bubbleRects) {
+    for (const r of this.painter.speech.bubbleRects) {
       if (hit(r, 2)) {
         this.hooks.onSignClick(r.lemma, e.clientX, e.clientY);
         return;
       }
     }
-    for (const s of [...this.signs, ...(this.festival && this.fest ? this.fest.signs : [])]) {
+    for (const s of [...this.painter.signs, ...(this.festival ? this.painter.festSigns : [])]) {
       if (hit(s, 10)) {
         this.hooks.onSignClick(s.word, e.clientX, e.clientY);
         return;
       }
     }
-    for (const s of this.speech.plateRects) {
+    for (const s of this.painter.speech.plateRects) {
       if (hit(s)) {
         this.hooks.onSignClick(s.word, e.clientX, e.clientY);
         return;
@@ -454,7 +421,7 @@ export class Town {
 
   private onRoomPointer(p: { x: number; y: number }, e: PointerEvent, hit: (s: { x: number; y: number; w: number; h: number }, above?: number) => boolean): void {
     const room = this.room!;
-    for (const s of this.roomArt(room.place).signs) {
+    for (const s of this.painter.roomArt(room.place).signs) {
       if (hit(s, 10)) {
         this.hooks.onSignClick(s.word, e.clientX, e.clientY);
         return;
@@ -677,7 +644,7 @@ export class Town {
 
   /** The street goes on around you: passers-by, birds, trains, and whoever's talking. */
   private updateLife(dt: number): void {
-    this.speech.tick(dt);
+    this.painter.speech.tick(dt);
     if (this.scene) return;
     const me = this.player.dest ?? this.tileOf(this.player);
     this.life.update(dt, {
@@ -689,7 +656,7 @@ export class Town {
       still: this.still,
     });
     // Someone passing close by says something (one at a time).
-    if (!this.speech.passerTalking) {
+    if (!this.painter.speech.passerTalking) {
       const a = this.life.passers.find((w) => !w.talked && !w.dest && Math.abs(w.tx - me.tx) <= 2 && Math.abs(w.ty - me.ty) <= 1 && w.tx >= 0 && w.tx < WORLD_W / TILE);
       if (a) this.passerSays(a);
     }
@@ -756,177 +723,29 @@ export class Town {
     this.startStep(n, to);
   }
 
-  // ---------------------------------------------------------------- drawing
-
-  /** Pick a whole-number zoom that fills the canvas's on-screen size. */
-  private resize(): void {
-    const css = this.canvas.clientWidth || VIEW_W * 3;
-    const dpr = globalThis.devicePixelRatio || 1;
-    const k = Math.max(1, Math.round((css * dpr) / VIEW_W));
-    if (k !== this.k || this.canvas.width !== VIEW_W * k) {
-      this.k = k;
-      this.canvas.width = VIEW_W * k;
-      this.canvas.height = VIEW_H * k;
-    }
-  }
-
-  private measure = (text: string, px = SIGN_TEXT): number => {
-    const g = this.lctx;
-    g.font = `bold ${px * 8}px ${FONT}`;
-    return g.measureText(text).width / 8;
-  };
-
-  private buildWorld(): void {
-    const w = drawWorld((t) => this.measure(t));
-    this.world = toCanvas(w.buf);
-    this.signs = w.signs;
-    this.windows = w.windows;
-  }
-
-  private festArt(): NonNullable<Town['fest']> {
-    if (!this.fest) {
-      const f = drawFestival((t) => this.measure(t));
-      this.fest = { base: toCanvas(f.base), front: toCanvas(f.front), signs: f.signs, lanterns: f.lanterns };
-    }
-    return this.fest;
-  }
-
-  private sprite(name: string, art: CharacterArt, a: Actor, skin: Record<string, Role> = KEY): { img: HTMLCanvasElement; lift: number } {
-    // Show a stepping frame through the first half of each step, alternating feet.
-    const frame = a.dest && a.t < 0.55 ? (a.steps % 2 ? 1 : 3) : 0;
-    const key = `${name}:${a.dir}:${frame}`;
-    const f = walkFrames(art, a.dir)[frame]!;
-    let img = this.sprites.get(key);
-    if (!img) {
-      const b = new Buf(16, 16);
-      b.sprite(f.rows, 0, 0, skin, f.flip);
-      img = toCanvas(b);
-      this.sprites.set(key, img);
-    }
-    return { img, lift: f.lift };
-  }
-
-  private shadow(): HTMLCanvasElement {
-    if (!this.shadowImg) {
-      const b = new Buf(14, 5);
-      b.ellipseShadow(7, 2.5, 6, 1.9);
-      this.shadowImg = toCanvas(b);
-    }
-    return this.shadowImg;
-  }
-
-
-  private roomArt(place: Scene): { base: HTMLCanvasElement; front: HTMLCanvasElement; signs: SignSpot[] } {
-    let r = this.rooms.get(place);
-    if (!r) {
-      const def = this.def(place);
-      const art = (def.outdoor ? drawArea : drawRoom)(def, (t) => this.measure(t));
-      r = { base: toCanvas(art.base), front: toCanvas(art.front), signs: art.signs };
-      this.rooms.set(place, r);
-    }
-    return r;
-  }
-
-  private staffSprite(npc: string): HTMLCanvasElement | null {
-    const art = STAFF[npc];
-    if (!art) return null;
-    const key = `staff:${npc}`;
-    let img = this.sprites.get(key);
-    if (!img) {
-      const b = new Buf(16, 16);
-      b.sprite(art.rows, 0, 0, art.key);
-      img = toCanvas(b);
-      this.sprites.set(key, img);
-    }
-    return img;
-  }
-
   render(dt = 0): void {
-    this.resize();
     this.fade = Math.max(0, this.fade - dt);
-    this.ambient.tick(dt);
-    // The shake moves the whole canvas a few screen pixels, signs and all.
-    const [sx, sy] = this.ambient.shakeOffset();
-    const shook = sx || sy ? `translate(${sx * 2}px, ${sy * 2}px)` : '';
-    if (this.canvas.style.transform !== shook) this.canvas.style.transform = shook;
-    if (this.room) {
-      this.renderRoom(this.room);
-      return;
-    }
-    if (!this.world) this.buildWorld();
-    const g = this.lctx;
-    const k = this.k;
-    const p = this.player;
-    this.camX = Math.round(Math.max(0, Math.min(WORLD_W - VIEW_W, p.px + TILE / 2 - VIEW_W / 2)));
-    const cam = this.camX;
-    g.imageSmoothingEnabled = false;
-    g.drawImage(this.world!, -cam, 0);
-
-    // Closed plates on shop doors.
-    const plates = this.speech.doorPlates(g, cam, this.measure);
-
-    // The festival's stalls, with their keepers behind the counters.
-    const fest = this.festival ? this.festArt() : null;
-    if (fest) {
-      g.drawImage(fest.base, -cam, 0);
-      for (const st of STALLS) {
-        const img = this.staffSprite(st.id === 'kingyo' ? 'yamamoto' : st.id);
-        const at = keeperAt(st);
-        const bob = Math.sin(this.time * 2.1 + st.tx) > 0.9 && !this.still ? 1 : 0;
-        if (img) g.drawImage(img, at.x - cam, at.y - SPRITE_LIFT - bob);
-      }
-      g.drawImage(fest.front, -cam, 0);
-    }
-    this.ambient.drawTrain(g, this.life, cam);
-    this.ambient.drawBirds(g, this.life, this.time, cam);
-    this.ambient.drawCatZ(g, this.time, this.still, cam);
-
-    // Actors, back to front.
-    const rain = this.weather === 'ame';
-    const actors: [string, CharacterArt, Actor, Record<string, Role>, Role][] = [this.outfit === 'yukata' ? ['player-yukata', PLAYER_YUKATA, p, KEY, 'top'] : ['player', PLAYER, p, KEY, 'top']];
-    if (this.hooks.neighborAvailable()) actors.push(['tanaka', NEIGHBOUR, this.neighbor, KEY, 'roofC']);
-    for (const w of this.life.passers) {
-      const look = PASSERS[w.look]!;
-      actors.push([`passer${w.look}`, look.art, w, look.key, (['roofB', 'flowerB', 'roofD', 'roofG', 'top2'] as Role[])[w.look]!]);
-    }
-    actors.sort((a, b) => a[2].py - b[2].py);
-    for (const [name, art, a, skin, brolly] of actors) {
-      const x = Math.round(a.px) - cam;
-      if (x < -TILE || x > VIEW_W) continue;
-      const y = Math.round(a.py);
-      g.drawImage(this.shadow(), x + 1, y + 10);
-      const s = this.sprite(name, art, a, skin);
-      g.drawImage(s.img, x, y - SPRITE_LIFT - s.lift);
-      if (rain) g.drawImage(this.ambient.umbrella(brolly), x - 2, y - SPRITE_LIFT - s.lift - 7);
-    }
-    if (rain) this.ambient.drawRain(g, this.time, this.still);
-
-    // Scale up, then letter the signs crisply on top.
-    const c = this.ctx;
-    c.imageSmoothingEnabled = false;
-    c.drawImage(this.low, 0, 0, VIEW_W * k, VIEW_H * k);
-    this.speech.letterSigns(this.signs, cam);
-    if (fest) this.speech.letterSigns(fest.signs, cam);
-    this.speech.letterPlates(plates, cam);
-
-    this.ambient.tint(c, k, this.minutes, this.weather);
-    this.ambient.lights(c, k, cam, {
+    this.painter.render({
+      room: this.room,
+      player: this.player,
+      neighbor: this.neighbor,
+      life: this.life,
+      weather: this.weather,
+      festival: this.festival,
+      outfit: this.outfit,
       minutes: this.minutes,
-      windows: this.windows,
-      isOpen: (place) => this.hooks.isOpen(place),
-      lanterns: this.festival && this.fest ? this.fest.lanterns : null,
-    });
-    this.speech.drawBubbles(cam);
-    this.hint(cam);
-    this.ambient.drawFade(this.ctx, this.canvas.width, this.canvas.height, this.fade / FADE);
+      time: this.time,
+      still: this.still,
+      fade: this.fade / FADE,
+      hint: this.hint(),
+    }, dt);
   }
 
-  /** What Space would do here, in a bubble over your head. */
-  private hint(cam: number): void {
-    if (this.paused) return;
+  /** What Space would do here, for the bubble over your head. */
+  private hint(): string | null {
+    if (this.paused) return null;
     const near = this.nearby();
-    if (!near) return;
-    const p = this.player;
+    if (!near) return null;
     let label: string;
     if (near.kind === 'npc') label = '田中さん';
     else if (near.kind === 'bed') label = 'Sleep';
@@ -936,62 +755,19 @@ export class Town {
     else if (near.kind === 'board') label = this.hooks.sign('掲示板').text;
     else if (near.kind === 'stall') label = this.hooks.sign(STALLS.find((x) => x.id === near.id)!.sign).text;
     else if (near.kind === 'cat') label = this.hooks.sign('猫').text;
-    else return;
-    this.speech.bubble(`${this.hintKey} ▶ ${label}`, Math.round(p.px) - cam + TILE / 2, Math.round(p.py) - SPRITE_LIFT - 3);
+    else return null;
+    return `${this.hintKey} ▶ ${label}`;
   }
 
   /** Shake the camera for a moment (a promotion, a finished day). Skipped with reduced motion. */
   shake(power = 2, secs = 0.35): void {
-    this.ambient.shake(power, secs);
+    this.painter.ambient.shake(power, secs);
   }
 
   /** A soft flash of light over the scene that fades out. */
   flash(secs = 0.35): void {
-    this.ambient.flash(secs);
+    this.painter.ambient.flash(secs);
   }
-
-  private renderRoom(room: RoomDef): void {
-    const g = this.lctx;
-    const k = this.k;
-    const art = this.roomArt(room.place);
-    this.camX = 0;
-    g.imageSmoothingEnabled = false;
-    g.clearRect(0, 0, VIEW_W, VIEW_H);
-    g.drawImage(art.base, 0, 0);
-    const staff = staffSpot(room);
-    const img = staff && room.staff ? this.staffSprite(room.staff) : null;
-    if (staff && img) {
-      // A small breath every couple of seconds, so they look alive.
-      const bob = Math.sin(this.time * 2.4) > 0.92 ? 1 : 0;
-      g.drawImage(img, staff.tx * TILE, staff.ty * TILE - SPRITE_LIFT - bob);
-    }
-    // At the diner, tonight's regular sits on the end stool.
-    const guest = room.things?.some((t) => t.id === 'guest') ? this.hooks.guest?.() : null;
-    const seat = guest ? room.rows.findIndex((r) => r.includes('V')) : -1;
-    const guestImg = guest ? this.staffSprite(guest) : null;
-    if (guestImg && seat >= 0) g.drawImage(guestImg, room.rows[seat]!.indexOf('V') * TILE, seat * TILE - SPRITE_LIFT + 1);
-    g.drawImage(art.front, 0, 0);
-    const p = this.player;
-    const x = Math.round(p.px);
-    const y = Math.round(p.py);
-    g.drawImage(this.shadow(), x + 1, y + 10);
-    const s = this.outfit === 'yukata' ? this.sprite('player-yukata', PLAYER_YUKATA, p) : this.sprite('player', PLAYER, p);
-    g.drawImage(s.img, x, y - SPRITE_LIFT - s.lift);
-    if (room.outdoor && this.weather === 'ame') {
-      g.drawImage(this.ambient.umbrella('top'), x - 2, y - SPRITE_LIFT - s.lift - 7);
-      this.ambient.drawRain(g, this.time, this.still);
-    }
-
-    const c = this.ctx;
-    c.imageSmoothingEnabled = false;
-    c.drawImage(this.low, 0, 0, VIEW_W * k, VIEW_H * k);
-    this.speech.letterSigns(art.signs, 0);
-    if (room.outdoor) this.ambient.tint(c, k, this.minutes, this.weather);
-    this.hint(0);
-    this.ambient.drawFade(this.ctx, this.canvas.width, this.canvas.height, this.fade / FADE);
-  }
-
-
 
 }
 
