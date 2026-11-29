@@ -16,12 +16,12 @@ import { toCanvas } from '../town/pixels.ts';
 import { drawScene } from '../town/scenes.ts';
 import { drawMemory, isMemoryArt } from '../town/memoryart.ts';
 import { itemIcon } from '../town/itemart.ts';
-import { allKeepsakes, canOrder, CATALOG, catalogById, homeRoom } from './room.ts';
-import { GACHA_TOYS, LAST_TRAIN_OUT, ON_SALE, SOUVENIRS, TRIP_KEEPSAKES} from './trips.ts';
+import { catalogById} from './room.ts';
+import { GACHA_TOYS, LAST_TRAIN_OUT, ON_SALE, SOUVENIRS} from './trips.ts';
 import { checkOut, keptOut, roomScenario, spendable, stayPhase, STAY_PRICE} from './ryokan.ts';
-import { belongings, goodById, goodFor, receive, shelve, SHELF_SIZE, unshelve } from './inventory.ts';
-import { addPoints, canGiveToday, chatPoints, finishInvite, friendAt, friendById, FRIENDS, GIFT_POINTS, give, heartsFor, inviteReady, inviteScenario, isFriend, MAX_HEARTS, photoId, PHOTOS, POINTS, pointsOf, tasteOf, toNextHeart, type FriendId, type HeartChange, type InviteDef, type Taste } from './friends.ts';
-import { afterChat, afterMeal, beatVariant, DINER_KEEPSAKES, DINER_ORDER, DISHES, dishById, regularOn, regularScenario, REGULARS, dinerOf } from './diner.ts';
+import { belongings, goodById, goodFor, receive} from './inventory.ts';
+import { addPoints, canGiveToday, chatPoints, finishInvite, friendAt, friendById, FRIENDS, GIFT_POINTS, give, heartsFor, inviteReady, inviteScenario, isFriend, MAX_HEARTS, photoId, POINTS, pointsOf, tasteOf, toNextHeart, type FriendId, type HeartChange, type InviteDef, type Taste } from './friends.ts';
+import { afterChat, afterMeal, beatVariant, DINER_ORDER, DISHES, dishById, regularOn, regularScenario, REGULARS, dinerOf } from './diner.ts';
 import { DialogueView } from '../ui/dialogue.ts';
 import { faceCanvas } from '../town/faces.ts';
 import { clear, h } from '../ui/dom.ts';
@@ -36,6 +36,7 @@ import { pickVariant, planRequests, type Errand } from './errands.ts';
 import { DAY_END, DAY_START, NAME_MAX, cleanName, defaultName, isOpen, lastPlayed, listSlots, newDayLog, newGame, progressFor, save, clearSave, formatClock, type GameData, type SlotSummary } from './state.ts';
 import { TouchPad } from '../ui/pad.ts';
 import { PLACE_NAMES, yen } from './format.ts';
+import * as home from './screens/home.ts';
 import * as trips from './screens/trips.ts';
 import * as stay from './screens/stay.ts';
 import * as diner from './screens/diner.ts';
@@ -68,9 +69,6 @@ export interface Shift {
   /** A new hourly wage, if serving moved up a stage during the shift. */
   raise?: number;
 }
-
-/** Every keepsake there is: thank-you gifts, souvenirs and photos with friends. */
-const ALL_KEEPSAKES = [...allKeepsakes(requests, TRIP_KEEPSAKES), ...DINER_KEEPSAKES, ...PHOTOS];
 
 export class Game {
   readonly input = new Input();
@@ -1175,9 +1173,8 @@ export class Game {
     if (fresh) this.addXp(fresh * XP.newWord);
   }
 
-  /** Your room, redrawn with what you own. */
   refreshHome(): void {
-    this.town.setHome(homeRoom(this.g.furniture, this.g.shelf));
+    return home.refreshHome(this);
   }
 
   icon(id: string, kind: 'floor' | 'wall' | 'rug' | 'keepsake'): HTMLCanvasElement {
@@ -1194,36 +1191,12 @@ export class Game {
     return diner.showSpecials(this);
   }
 
-  /** The catalog on the post office desk: things for your room, ordered at the counter. */
   showCatalog(): void {
-    this.phase = 'shop';
-    const level = levelFor(this.g.xp);
-    const rows = CATALOG.map((it) => {
-      const state = canOrder(it, this.g.furniture, level, this.g.money);
-      const tokens = parseLine(it.word, vocab);
-      this.seeAll(tokens, 'post', 'kobayashi');
-      const word = renderTokens(tokens, { furigana: ALWAYS, onTap: (t, el) => this.lookup(t, el.getBoundingClientRect(), false), isNew: (t) => this.learner.isFresh(t.lemma) });
-      const action = state === 'ok'
-        ? h('button', { class: 'primary small', onclick: () => this.order(it.id) }, 'Order')
-        : h('span', { class: `cat-state ${state}` }, state === 'owned' ? 'In your room' : state === 'level' ? `Needs Lv ${it.level}` : 'Not enough ¥');
-      return h('li', { class: `cat-item ${state}` },
-        this.icon(it.id, it.kind),
-        h('div', { class: 'cat-word' }, word, h('div', { class: 'muted' }, vocab.get(it.word)?.meaning ?? '')),
-        h('div', { class: 'cat-buy' }, h('div', { class: 'cat-price' }, yen(it.price)), action),
-      );
-    });
-    this.showScreen(
-      h('h2', {}, 'カタログ'),
-      h('p', { class: 'muted' }, `Things for your room. Pick one and order it from 小林さん at the counter, in Japanese. You have ${yen(this.g.money)}.`),
-      h('ul', { class: 'catalog' }, rows),
-      h('div', { class: 'row' }, h('button', { onclick: () => this.goToTown() }, 'Close')),
-    );
+    return home.showCatalog(this);
   }
 
   order(id: string): void {
-    this.hideScreen();
-    this.phase = 'town';
-    this.startScenario(scenarioById['post_catalog']!, id);
+    return home.order(this, id);
   }
 
   /** A thing's word with its reading, for a toast: お茶 (おちゃ). */
@@ -1239,50 +1212,8 @@ export class Game {
     return vocab.get(lemma)?.meaning ?? word;
   }
 
-  /** Your shelf at home: what's on it, and everything you have to put there. */
   showShelf(): void {
-    this.phase = 'shop';
-    const mine = belongings(this.g);
-    const full = this.g.shelf.length >= SHELF_SIZE;
-    const row = (id: string, count: number) => {
-      const good = goodById[id];
-      if (!good) return null;
-      const on = this.g.shelf.includes(id);
-      const word = renderTokens(parseLine(good.word, vocab), { furigana: ALWAYS, onTap: (t, el) => this.lookup(t, el.getBoundingClientRect(), false), isNew: (t) => this.learner.isFresh(t.lemma) });
-      const action = on
-        ? h('button', { class: 'small', onclick: () => { unshelve(this.g, id); this.refreshHome(); this.showShelf(); } }, 'Take down')
-        : full
-          ? h('span', { class: 'cat-state owned' }, 'Shelf is full')
-          : h('button', { class: 'primary small', onclick: () => { shelve(this.g, id); this.refreshHome(); this.showShelf(); } }, 'Put on shelf');
-      return h('li', { class: `shelf-item${on ? ' on' : ''}` },
-        this.icon(id, 'keepsake'),
-        h('div', { class: 'cat-word' }, word,
-          h('div', { class: 'muted' }, this.meaningOf(good.word), count > 1 ? ` · ×${count}` : '', this.fromLine(id))),
-        h('div', { class: 'cat-buy' }, action),
-      );
-    };
-    const onShelf = this.g.shelf.map((id) => row(id, this.g.bag[id] ?? 1));
-    const rest = mine.filter((m) => !this.g.shelf.includes(m.good.id)).map((m) => row(m.good.id, m.count));
-    const allKeeps = ALL_KEEPSAKES;
-    this.showScreen(
-      h('h2', {}, '棚'),
-      h('h3', { class: 'shelf-head' }, `On the shelf (${this.g.shelf.length} of ${SHELF_SIZE})`),
-      onShelf.length
-        ? h('ul', { class: 'catalog shelf' }, onShelf)
-        : h('p', { class: 'muted' }, 'Nothing on it yet. Anything you have can go here.'),
-      h('h3', { class: 'shelf-head' }, renderTokens(parseLine('持ち物', vocab), { furigana: ALWAYS, onTap: (t, el) => this.lookup(t, el.getBoundingClientRect(), false), isNew: (t) => this.learner.isFresh(t.lemma) })),
-      rest.length
-        ? h('ul', { class: 'catalog shelf' }, rest)
-        : h('p', { class: 'muted' }, mine.length ? 'Everything you have is on the shelf.' : 'Nothing yet. What you buy in town is yours to keep, errands for neighbours included, and so are gifts and souvenirs.'),
-      h('p', { class: 'muted' }, `${this.g.keepsakes.length} of ${allKeeps.length} keepsakes collected. Things for the rest of the room are in the catalog at the post office.`),
-      h('div', { class: 'row' }, h('button', { onclick: () => this.goToTown() }, 'Close')),
-    );
-  }
-
-  /** Who gave you a keepsake, as a short line. */
-  fromLine(id: string): (string | Node)[] {
-    const k = ALL_KEEPSAKES.find((x) => x.id === id);
-    return k ? [' · from ', this.tokens(npcs[k.from as NpcId]?.name ?? k.from, false)] : [];
+    return home.showShelf(this);
   }
 
   showTrips(): void {
