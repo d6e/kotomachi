@@ -10,7 +10,7 @@ import { finishRun, greetSlots, MODE_NAMES, periodOf, ScenarioRun } from '../sce
 import type { Mode, NpcId, PlaceId, ScenarioDef, VariantDef } from '../scenario/types.ts';
 import { Town } from '../town/town.ts';
 import type { Interactable, Said } from '../town/types.ts';
-import { washitsuFor, type Scene } from '../town/rooms.ts';
+import { type Scene } from '../town/rooms.ts';
 import type { DoorPlace } from '../town/map.ts';
 import { toCanvas } from '../town/pixels.ts';
 import { drawScene } from '../town/scenes.ts';
@@ -18,7 +18,7 @@ import { drawMemory, isMemoryArt } from '../town/memoryart.ts';
 import { itemIcon } from '../town/itemart.ts';
 import { allKeepsakes, canOrder, CATALOG, catalogById, homeRoom } from './room.ts';
 import { ARRIVAL, canTravel, GACHA_PRICE, GACHA_TOYS, gachaPull, LAST_TRAIN_OUT, ON_SALE, rideMinutes, SOUVENIRS, TRIP_KEEPSAKES, type Trip } from './trips.ts';
-import { canWaitForDinner, checkIn, checkInVariant, checkOut, CHECK_IN_FROM, CHECK_IN_UNTIL, frontDesk, inYukata, keptOut, roomScenario, roomState, spendable, stayPhase, STAY_PRICE, trainHomeBlocked } from './ryokan.ts';
+import { checkOut, CHECK_IN_FROM, CHECK_IN_UNTIL, keptOut, roomScenario, spendable, stayPhase, STAY_PRICE, trainHomeBlocked } from './ryokan.ts';
 import { belongings, goodById, goodFor, receive, shelve, SHELF_SIZE, unshelve } from './inventory.ts';
 import { addPoints, canGiveToday, chatPoints, finishInvite, friendAt, friendById, FRIENDS, GIFT_POINTS, give, heartsFor, inviteReady, inviteScenario, isFriend, MAX_HEARTS, photoId, PHOTOS, POINTS, pointsOf, tasteOf, toNextHeart, type FriendId, type HeartChange, type InviteDef, type Taste } from './friends.ts';
 import { afterChat, afterMeal, beatVariant, DINER_KEEPSAKES, DINER_ORDER, DISHES, dishById, regularOn, regularScenario, REGULARS, dinerOf } from './diner.ts';
@@ -36,6 +36,7 @@ import { pickVariant, planRequests, type Errand } from './errands.ts';
 import { DAY_END, DAY_START, NAME_MAX, cleanName, defaultName, isOpen, lastPlayed, listSlots, newDayLog, newGame, progressFor, save, clearSave, formatClock, type GameData, type SlotSummary } from './state.ts';
 import { TouchPad } from '../ui/pad.ts';
 import { PLACE_NAMES, yen } from './format.ts';
+import * as stay from './screens/stay.ts';
 import * as diner from './screens/diner.ts';
 import { COLLEAGUE, CUSTOMERS, CUSTOMERS_PER_SHIFT, customerVariant, finishShift, hire, INTERVIEW, isHired, JOB_PLACE, lastShiftStart, planShift, shiftBlocked, shiftPay, SHIFT_HOURS, SHIFT_MINUTES, wageFor, type CustomerKind } from './job.ts';
 
@@ -1388,73 +1389,24 @@ export class Game {
 
   // ------------------------------------------------------------------ the ryokan
 
-  /** Where a day starts: at home, or on the futon at the ryokan the morning after a night there. */
   wake(): void {
-    this.refreshStay();
-    if (stayPhase(this.g) === 'morning') this.town.wakeAt('washitsu');
-    else this.town.resetPlayer();
+    return stay.wake(this);
   }
 
-  /** Your room at the ryokan and what you're wearing, as the stay has them now. */
   refreshStay(): void {
-    this.town.setRoom('washitsu', washitsuFor(roomState(this.g, this.g.minutes)));
-    this.town.setOutfit(inYukata(this.g) ? 'yukata' : 'clothes');
+    return stay.refreshStay(this);
   }
 
-  /** Talking to the 女将 at the front desk: check in, check out, or a word about your stay. */
   atFrontDesk(): void {
-    const desk = frontDesk(this.g, this.g.minutes);
-    if (desk === 'checkin') return this.startScenario(scenarioById['ryokan_checkin']!, checkInVariant(this.g.minutes));
-    if (desk === 'checkout') return this.startScenario(scenarioById['ryokan_checkout']!, 'stay');
-    if (desk === 'staying') {
-      const dinner = this.g.stay && !this.g.stay.dined ? ` Dinner is at ${formatClock(this.g.stay.dinner)}, in your room.` : '';
-      return this.toast(`Your room is upstairs (二階), and the big bath is through the noren (温泉).${dinner}`);
-    }
-    if (desk === 'early') return this.toast(`Check-in starts at ${formatClock(CHECK_IN_FROM)}. Have a look around and come back then.`);
-    if (desk === 'late') return this.toast(`It's too late to check in tonight: the last check-in is at ${formatClock(CHECK_IN_UNTIL)}.`);
-    this.toast(`A night here is ${yen(STAY_PRICE)} with dinner and breakfast, paid when you check out. You have ${yen(this.g.money)}.`);
+    return stay.atFrontDesk(this);
   }
 
-  /** At the low table in your room: wait for dinner, or just sit a while. */
   restInRoom(): void {
-    if (canWaitForDinner(this.g, this.g.minutes) && this.g.stay) {
-      this.g.minutes = this.g.stay.dinner;
-      this.refreshStay();
-      this.renderHud(true);
-      this.toast(`You drink tea and watch the mountains until ${formatClock(this.g.stay.dinner)}. Someone knocks: dinner is here.`);
-      return;
-    }
-    if (stayPhase(this.g) === 'morning') return this.toast('Breakfast is finished. Check out at the front desk downstairs when you are ready.');
-    if (this.g.stay?.dined) return this.toast('The futon is laid out. Go to bed when you are ready, or have one more bath first.');
-    this.toast('You sit at the low table for a while.');
+    return stay.restInRoom(this);
   }
 
-  /** What a finished conversation at the ryokan changes about your stay, and what to say about it. */
   afterStayScenario(run: ScenarioRun): string | null {
-    const id = run.def.id;
-    if (id === 'ryokan_checkin' && run.ended) {
-      const stay = checkIn(this.g, this.g.minutes);
-      // Dinner is when the conversation said it would be.
-      stay.dinner = run.variant.id === 'six' ? 18 * 60 : 19 * 60;
-      this.g.today.promotions.push('You checked in at the ryokan in 箱根.');
-      return `Checked in. Your room is upstairs (二階): someone will show you round. Dinner is at ${formatClock(stay.dinner)}.`;
-    }
-    if (!this.g.stay) return null;
-    if (id === 'ryokan_room' && run.ended) {
-      this.g.stay.shown = true;
-      return `You change into the yukata, left over right. The big bath is downstairs (温泉), and dinner comes at ${formatClock(this.g.stay.dinner)}. Sit at the low table to wait for it.`;
-    }
-    if (id === 'ryokan_dinner' && run.ended) {
-      this.g.stay.dined = true;
-      return 'The futon is laid out. Go to bed when you are ready, or have one more bath first.';
-    }
-    // Once the bill is paid you've checked out, even if you didn't stay for the goodbyes.
-    if (id === 'ryokan_checkout' && (run.ended || run.moneySpent > 0)) {
-      checkOut(this.g);
-      this.g.today.promotions.push(`A night at the ryokan in 箱根 (${yen(STAY_PRICE)}).`);
-      return 'Checked out. You change back into your own clothes. The train home leaves from the platform.';
-    }
-    return null;
+    return stay.afterStayScenario(this, run);
   }
 
   /** The end of a regular's story: their thanks and a keepsake. */
