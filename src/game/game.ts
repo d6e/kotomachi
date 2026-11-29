@@ -32,7 +32,7 @@ import { comboMultiplier, errandPay, levelFor, levelProgress, nextCombo, slips, 
 import { chatter, consequences, forms, grammar, npcs, requests, scenarioById, scenarios, vocab, type ChatterLine, type ConsequenceDef, type SceneWho } from './content.ts';
 import { boardNotes, isFestival, morningNote, pickChatter, weatherFor } from './weather.ts';
 import { pickVariant, planRequests, SCENARIO_FOR, type Errand } from './errands.ts';
-import { DAY_END, DAY_START, NAME_MAX, cleanName, defaultName, isOpen, lastPlayed, listSlots, newDayLog, newGame, progressFor, save, clearSave, formatClock, type GameData, type SlotSummary } from './state.ts';
+import { DAY_END, DAY_START, defaultName, isOpen, newDayLog, newGame, progressFor, save, formatClock, type GameData} from './state.ts';
 import { TouchPad } from '../ui/pad.ts';
 import { PLACE_NAMES, TASTE_WORDS, yen } from './format.ts';
 import * as dinerScreen from './screens/diner.ts';
@@ -40,6 +40,7 @@ import * as friendsScreen from './screens/friends.ts';
 import * as homeScreen from './screens/home.ts';
 import * as shiftScreen from './screens/shift.ts';
 import * as stayScreen from './screens/stay.ts';
+import * as titleScreen from './screens/title.ts';
 import * as tripsScreen from './screens/trips.ts';
 import { COLLEAGUE, CUSTOMERS, hire, INTERVIEW, isHired, JOB_PLACE, lastShiftStart, shiftBlocked, SHIFT_HOURS, wageFor, type CustomerKind } from './job.ts';
 
@@ -313,84 +314,11 @@ export class Game {
   // ------------------------------------------------------------------ phases
 
   showTitle(): void {
-    this.phase = 'title';
-    this.renderHud(true);
-    const slots = listSlots();
-    const card = [
-      h('h1', { lang: 'ja' }, 'ことまち'),
-      h('p', { class: 'lede' }, 'A small shopping street where every errand is a Japanese lesson.'),
-      h('ol', { class: 'slots' }, slots.map((s) => this.slotRow(s))),
-      h('ul', { class: 'howto' },
-        h('li', {}, 'Walk with the arrow keys or WASD, or tap where you want to go. Walk into a door (or tap a shop) to go inside, then talk to whoever works there.'),
-        h('li', {}, 'Tap any Japanese word for its reading, meaning and where you met it. Looking a word up counts as not knowing it yet.'),
-        h('li', {}, 'Conversations start as multiple choice. Three clean visits move a place up a stage: Japanese only, then word tiles, then typing.'),
-        h('li', {}, 'Your notebook (N) keeps words by place and person, plus the corrections from each day. The game saves as you go, and each slot is a game of its own.'),
-      ),
-    ];
-    this.showScreen(...card);
+    return titleScreen.showTitle(this);
   }
 
-  /** One save slot on the title screen: who it is, how far they've got, and what you can do with it. */
-  slotRow(s: SlotSummary): HTMLElement {
-    const g = s.game;
-    if (!g) {
-      return h('li', { class: 'slot empty', 'data-slot': String(s.slot) },
-        h('div', { class: 'slot-info' }, h('span', { class: 'slot-name' }, `Slot ${s.slot}`), h('span', { class: 'slot-meta' }, 'Empty')),
-        h('div', { class: 'slot-actions' }, h('button', { class: 'primary', onclick: () => this.askName(s.slot) }, 'New game')),
-      );
-    }
-    const when = lastPlayed(g.savedAt);
-    return h('li', { class: 'slot', 'data-slot': String(s.slot) },
-      h('div', { class: 'slot-info' },
-        h('span', { class: 'slot-name' }, s.name),
-        h('span', { class: 'slot-meta' }, `Day ${g.day} · Lv ${levelFor(g.xp)}${when ? ` · played ${when}` : ''}`),
-      ),
-      h('div', { class: 'slot-actions' },
-        h('button', { class: 'primary', onclick: () => this.begin(g, s.slot) }, 'Continue'),
-        h('button', { class: 'small', onclick: () => this.askName(s.slot, g) }, 'Rename'),
-        h('button', { class: 'small', onclick: () => this.confirmDelete(s) }, 'Delete'),
-      ),
-    );
-  }
-
-  /** Name a new player, or rename one. The name only labels the slot. */
-  askName(slot: number, existing?: GameData): void {
-    const input = h('input', { type: 'text', class: 'name-input', maxlength: String(NAME_MAX), autocomplete: 'off', autocapitalize: 'words', spellcheck: 'false', placeholder: defaultName(slot), 'aria-label': 'Name', value: existing?.name ?? '' });
-    const done = () => {
-      const name = cleanName(input.value);
-      if (existing) {
-        if (name) existing.name = name;
-        else delete existing.name;
-        save(existing, slot);
-        this.showTitle();
-      } else this.startNewGame(slot, name);
-    };
-    input.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); done(); }
-    });
-    this.showScreen(
-      h('h2', {}, existing ? 'Rename' : `New game in slot ${slot}`),
-      h('p', { class: 'ask' }, existing ? 'What should this slot be called?' : "Who's playing? The name goes on the slot, so each of you can find your own game."),
-      input,
-      h('div', { class: 'row' },
-        h('button', { onclick: () => this.showTitle() }, 'Back'),
-        h('button', { class: 'primary', onclick: done }, existing ? 'Save name' : 'Start ▶'),
-      ),
-    );
-    input.focus();
-  }
-
-  confirmDelete(s: SlotSummary): void {
-    this.ask(`Delete ${s.name}'s game (day ${s.game?.day ?? 1})? This can't be undone.`, 'Delete', 'Keep it', () => {
-      clearSave(s.slot);
-      this.showTitle();
-    }, () => this.showTitle());
-  }
-
-  /** Save the day so far and go back to the save slots, so someone else can play. */
   switchPlayer(): void {
-    this.autosave();
-    this.showTitle();
+    return titleScreen.switchPlayer(this);
   }
 
   /**
@@ -407,44 +335,8 @@ export class Game {
     );
   }
 
-  startNewGame(slot: number, name: string): void {
-    clearSave(slot);
-    this.begin(newGame(name || undefined), slot);
-    // Claim the slot straight away, so it shows on the title screen even if the app is closed now.
-    save(this.g, this.slot);
-  }
-
-  begin(g: GameData, slot: number): void {
-    this.g = g;
-    this.slot = slot;
-    // Someone else may have been playing a moment ago: nothing of theirs carries over.
-    this.combo = 0;
-    this.activeRun = null;
-    this.pendingUps = [];
-    this.shift = null;
-    this.metBefore.clear();
-    this.shownDone = new Set(g.errands.filter((e) => e.done).map((e) => `${e.scenario}/${e.variant}`));
-    this.learner = new Learner(this.g.learner, vocab);
-    this.refreshHome();
-    this.town.invalidate();
-    // A night at the ryokan that's long over (from a save that skipped a day) is dropped.
-    if (this.g.stay && stayPhase(this.g) === 'none') delete this.g.stay;
-    this.wake();
-    this.setDay();
-    if (this.g.errands.length === 0) this.planDay();
-    // A day you left partway through picks up in town, at home, at the time you left.
-    if (this.g.minutes > DAY_START) {
-      this.goToTown();
-      this.toast(`Welcome back. It's ${formatClock(this.g.minutes)} on day ${this.g.day}.`);
-    } else this.showMorning();
-  }
-
-  /**
-   * Save the day so far. Only between conversations: mid-conversation the day is
-   * half-updated, and the last save from walking about is the one to keep.
-   */
   autosave(): void {
-    if (this.phase === 'town' || this.phase === 'morning') save(this.g, this.slot);
+    return titleScreen.autosave(this);
   }
 
   planDay(): void {
