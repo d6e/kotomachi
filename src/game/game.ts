@@ -35,11 +35,11 @@ import { pickVariant, planRequests, type Errand } from './errands.ts';
 import { DAY_END, DAY_START, NAME_MAX, cleanName, defaultName, isOpen, lastPlayed, listSlots, newDayLog, newGame, progressFor, save, clearSave, formatClock, type GameData, type SlotSummary } from './state.ts';
 import { TouchPad } from '../ui/pad.ts';
 import { PLACE_NAMES, TASTE_WORDS, yen } from './format.ts';
-import * as friends from './screens/friends.ts';
-import * as home from './screens/home.ts';
-import * as trips from './screens/trips.ts';
-import * as stay from './screens/stay.ts';
-import * as diner from './screens/diner.ts';
+import * as dinerScreen from './screens/diner.ts';
+import * as friendsScreen from './screens/friends.ts';
+import * as homeScreen from './screens/home.ts';
+import * as stayScreen from './screens/stay.ts';
+import * as tripsScreen from './screens/trips.ts';
 import { COLLEAGUE, CUSTOMERS, CUSTOMERS_PER_SHIFT, customerVariant, finishShift, hire, INTERVIEW, isHired, JOB_PLACE, lastShiftStart, planShift, shiftBlocked, shiftPay, SHIFT_HOURS, SHIFT_MINUTES, wageFor, type CustomerKind } from './job.ts';
 
 const SCENARIO_FOR: Partial<Record<Scene, string>> = {
@@ -645,15 +645,15 @@ export class Game {
   }
 
   startInvite(friend: FriendId): void {
-    return friends.startInvite(this, friend);
+    return friendsScreen.startInvite(this, friend);
   }
 
   giftable(): { id: string; word: string; count: number }[] {
-    return friends.giftable(this);
+    return friendsScreen.giftable(this);
   }
 
   showGiftPicker(friend: FriendId): void {
-    return friends.showGiftPicker(this, friend);
+    return friendsScreen.showGiftPicker(this, friend);
   }
 
   startScenario(def: ScenarioDef, variantId?: string, variantOverride?: VariantDef): void {
@@ -1019,11 +1019,11 @@ export class Game {
   }
 
   announceHearts(changes: HeartChange[]): void {
-    return friends.announceHearts(this, changes);
+    return friendsScreen.announceHearts(this, changes);
   }
 
   showMemory(friend: FriendId, invite: InviteDef): void {
-    return friends.showMemory(this, friend, invite);
+    return friendsScreen.showMemory(this, friend, invite);
   }
 
   /** A wrong pick played out: a little scene, the right answer, and when it comes back. */
@@ -1081,7 +1081,7 @@ export class Game {
   }
 
   refreshHome(): void {
-    return home.refreshHome(this);
+    return homeScreen.refreshHome(this);
   }
 
   icon(id: string, kind: 'floor' | 'wall' | 'rug' | 'keepsake'): HTMLCanvasElement {
@@ -1091,19 +1091,19 @@ export class Game {
   }
 
   showDinerMenu(): void {
-    return diner.showDinerMenu(this);
+    return dinerScreen.showDinerMenu(this);
   }
 
   showSpecials(): void {
-    return diner.showSpecials(this);
+    return dinerScreen.showSpecials(this);
   }
 
   showCatalog(): void {
-    return home.showCatalog(this);
+    return homeScreen.showCatalog(this);
   }
 
   order(id: string): void {
-    return home.order(this, id);
+    return homeScreen.order(this, id);
   }
 
   /** A thing's word with its reading, for a toast: お茶 (おちゃ). */
@@ -1120,41 +1120,41 @@ export class Game {
   }
 
   showShelf(): void {
-    return home.showShelf(this);
+    return homeScreen.showShelf(this);
   }
 
   showTrips(): void {
-    return trips.showTrips(this);
+    return tripsScreen.showTrips(this);
   }
 
   showGacha(won?: (typeof GACHA_TOYS)[number]): void {
-    return trips.showGacha(this, won);
+    return tripsScreen.showGacha(this, won);
   }
 
   rideHome(): void {
-    return trips.rideHome(this);
+    return tripsScreen.rideHome(this);
   }
 
   // ------------------------------------------------------------------ the ryokan
 
   wake(): void {
-    return stay.wake(this);
+    return stayScreen.wake(this);
   }
 
   refreshStay(): void {
-    return stay.refreshStay(this);
+    return stayScreen.refreshStay(this);
   }
 
   atFrontDesk(): void {
-    return stay.atFrontDesk(this);
+    return stayScreen.atFrontDesk(this);
   }
 
   restInRoom(): void {
-    return stay.restInRoom(this);
+    return stayScreen.restInRoom(this);
   }
 
   afterStayScenario(run: ScenarioRun): string | null {
-    return stay.afterStayScenario(this, run);
+    return stayScreen.afterStayScenario(this, run);
   }
 
   /** The end of a regular's story: their thanks and a keepsake. */
