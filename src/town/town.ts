@@ -12,71 +12,15 @@ import { CAR_W, StreetLife, TRAIN_CARS, TRAIN_LEN, type Walker } from './life.ts
 import {
   BOARD, BOARD_SPOT, BUILDINGS, buildGrid, buildingFor, CAT_BENCH, DIRS, doorSpot, facingTo, festivalGrid, findPath, GROUND, isSolid, LAMPS,
   NEIGHBOUR_ROUTE, RAIL_ROW, stallAt, STALLS, stallSpot, START, STREET_ROW, TILE, VIEW_H, VIEW_W, WORLD_W,
-  type DoorPlace, type Facing, type Grid, type StallId, type TilePos,
+  type DoorPlace, type Facing, type Grid, type TilePos,
 } from './map.ts';
 import { PALETTE, UI, type Role } from './palette.ts';
 import { Buf, roundRect, toCanvas } from './pixels.ts';
 import { drawRoom } from './roomart.ts';
 import { drawArea } from './tripart.ts';
-import { bedSpot, bedTiles, cellAt, doorCell, doorTo, roomDoor, roomEntrance, roomFor, ROOMS, roomSolid, staffSpot, talkSpot, thingAt, thingNear, thingSpot, type RoomDef, type Scene, type ThingId } from './rooms.ts';
+import { bedSpot, bedTiles, cellAt, doorCell, doorTo, roomDoor, roomEntrance, roomFor, ROOMS, roomSolid, staffSpot, talkSpot, thingAt, thingNear, thingSpot, type RoomDef, type Scene } from './rooms.ts';
 import { BIRD, BIRD_FLY, BIRD_KEY, KEY, NEIGHBOUR, PASSERS, PLAYER, PLAYER_YUKATA, STAFF, walkFrames, type CharacterArt } from './sprites.ts';
-
-export type Interactable =
-  | { kind: 'door'; place: DoorPlace }
-  | { kind: 'npc'; id: 'tanaka' }
-  | { kind: 'staff'; place: Scene }
-  | { kind: 'bed' }
-  | { kind: 'thing'; id: ThingId }
-  /** Walking back onto the platform on a trip: the train home. */
-  | { kind: 'train' }
-  /** The notice board on the street. */
-  | { kind: 'board' }
-  /** A stall at the festival. */
-  | { kind: 'stall'; id: StallId }
-  /** The cat asleep on the bench. */
-  | { kind: 'cat' };
-
-/** A word in a speech bubble: its pieces with any furigana, and whether it's due for review. */
-export interface SaidWord {
-  parts: { text: string; rt?: string }[];
-  lemma: string | null;
-  due: boolean;
-}
-
-/** Something said in a speech bubble over someone's head. */
-export interface Said {
-  words: SaidWord[];
-  en: string;
-}
-
-export type Weather = 'hare' | 'kumori' | 'ame';
-
-export interface SignInfo {
-  text: string;
-  /** Furigana to draw above the sign, or null when the word's written form is known. */
-  furigana: string | null;
-}
-
-export interface TownHooks {
-  isOpen(place: DoorPlace): boolean;
-  sign(word: string): SignInfo;
-  onInteract(target: Interactable): void;
-  onSignClick(word: string, clientX: number, clientY: number): void;
-  /** Whether the neighbor can be talked to right now. */
-  neighborAvailable(): boolean;
-  /** Something else has the player's attention (a conversation, the notebook, a popup). */
-  busy(): boolean;
-  /** The name of whoever works at a place (an NPC id), for the hint over your head. */
-  staffName(npc: string): string;
-  /** What to call a usable thing in the hint over your head. */
-  thingName(id: ThingId): string;
-  /** A line for someone in town to say: a passer-by ('street'), the cat, or a stall's keeper ('stall:<id>'). */
-  chatter(who: string): Said | null;
-  /** Whether you may go through a door to another place (the ryokan's rooms and bath). Saying why is up to the game. */
-  mayEnter?(place: Scene): boolean;
-  /** Who sits on the end stool at the diner tonight (an NPC id), if anyone. */
-  guest?(): string | null;
-}
+import type { Actor, Interactable, Said, TownHooks, Weather } from './types.ts';
 
 interface Bubble {
   said: Said;
@@ -92,22 +36,6 @@ interface Bubble {
 const STILL = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)') ?? null;
 /** How long a speech bubble stays up, in seconds. */
 const SAY_FOR = 3.6;
-
-export interface Actor {
-  /** The tile the actor stands on (or is leaving). */
-  tx: number;
-  ty: number;
-  /** Top-left of the actor's tile in world pixels, moving smoothly between tiles. */
-  px: number;
-  py: number;
-  dir: Facing;
-  /** Where a step is heading, while moving. */
-  dest: TilePos | null;
-  /** 0 to 1 through the current step. */
-  t: number;
-  /** Counts steps, to alternate feet. */
-  steps: number;
-}
 
 /** Seconds per tile. */
 const PLAYER_STEP = 0.19;
