@@ -17,8 +17,8 @@ import { drawScene } from '../town/scenes.ts';
 import { drawMemory, isMemoryArt } from '../town/memoryart.ts';
 import { itemIcon } from '../town/itemart.ts';
 import { allKeepsakes, canOrder, CATALOG, catalogById, homeRoom } from './room.ts';
-import { ARRIVAL, canTravel, GACHA_PRICE, GACHA_TOYS, gachaPull, LAST_TRAIN_OUT, ON_SALE, rideMinutes, SOUVENIRS, TRIP_KEEPSAKES, type Trip } from './trips.ts';
-import { checkOut, CHECK_IN_FROM, CHECK_IN_UNTIL, keptOut, roomScenario, spendable, stayPhase, STAY_PRICE, trainHomeBlocked } from './ryokan.ts';
+import { GACHA_TOYS, LAST_TRAIN_OUT, ON_SALE, SOUVENIRS, TRIP_KEEPSAKES} from './trips.ts';
+import { checkOut, keptOut, roomScenario, spendable, stayPhase, STAY_PRICE} from './ryokan.ts';
 import { belongings, goodById, goodFor, receive, shelve, SHELF_SIZE, unshelve } from './inventory.ts';
 import { addPoints, canGiveToday, chatPoints, finishInvite, friendAt, friendById, FRIENDS, GIFT_POINTS, give, heartsFor, inviteReady, inviteScenario, isFriend, MAX_HEARTS, photoId, PHOTOS, POINTS, pointsOf, tasteOf, toNextHeart, type FriendId, type HeartChange, type InviteDef, type Taste } from './friends.ts';
 import { afterChat, afterMeal, beatVariant, DINER_KEEPSAKES, DINER_ORDER, DISHES, dishById, regularOn, regularScenario, REGULARS, dinerOf } from './diner.ts';
@@ -36,6 +36,7 @@ import { pickVariant, planRequests, type Errand } from './errands.ts';
 import { DAY_END, DAY_START, NAME_MAX, cleanName, defaultName, isOpen, lastPlayed, listSlots, newDayLog, newGame, progressFor, save, clearSave, formatClock, type GameData, type SlotSummary } from './state.ts';
 import { TouchPad } from '../ui/pad.ts';
 import { PLACE_NAMES, yen } from './format.ts';
+import * as trips from './screens/trips.ts';
 import * as stay from './screens/stay.ts';
 import * as diner from './screens/diner.ts';
 import { COLLEAGUE, CUSTOMERS, CUSTOMERS_PER_SHIFT, customerVariant, finishShift, hire, INTERVIEW, isHired, JOB_PLACE, lastShiftStart, planShift, shiftBlocked, shiftPay, SHIFT_HOURS, SHIFT_MINUTES, wageFor, type CustomerKind } from './job.ts';
@@ -1284,107 +1285,16 @@ export class Game {
     return k ? [' · from ', this.tokens(npcs[k.from as NpcId]?.name ?? k.from, false)] : [];
   }
 
-  /** The ticket machines at the station: where the trains go, and what you need to go. */
   showTrips(): void {
-    this.phase = 'shop';
-    const level = levelFor(this.g.xp);
-    const rows = ON_SALE.map((trip) => {
-      const state = canTravel(trip, level, this.g.money, this.g.minutes);
-      const tokens = parseLine(trip.name, vocab);
-      this.seeAll(tokens, 'station', 'ekiin');
-      const name = renderTokens(tokens, { furigana: ALWAYS, onTap: (t, el) => this.lookup(t, el.getBoundingClientRect(), false), isNew: (t) => this.learner.isFresh(t.lemma) });
-      const action = state === 'ok'
-        ? h('button', { class: 'primary small', onclick: () => this.travel(trip) }, 'Buy and go')
-        : h('span', { class: `cat-state ${state}` }, state === 'level' ? `Needs Lv ${trip.level}` : state === 'late' ? 'No more trains today' : 'Not enough ¥');
-      return h('li', { class: `cat-item trip ${state}` },
-        h('div', { class: 'trip-name' }, name),
-        h('div', { class: 'cat-word' }, h('div', { class: 'muted' }, `${trip.blurb} ${trip.minutes} minutes each way.`)),
-        h('div', { class: 'cat-buy' }, h('div', { class: 'cat-price' }, yen(trip.fare)), action),
-      );
-    });
-    const label = parseLine('往復 切符', vocab);
-    this.seeAll(label, 'station', 'ekiin');
-    this.showScreen(
-      h('h2', {}, renderTokens(parseLine('切符', vocab), { furigana: ALWAYS })),
-      h('p', { class: 'muted' }, 'A return ticket (', renderTokens(label, { furigana: ALWAYS, onTap: (t, el) => this.lookup(t, el.getBoundingClientRect(), false), isNew: (t) => this.learner.isFresh(t.lemma) }),
-        `). The last train out leaves at ${formatClock(LAST_TRAIN_OUT)}. You have ${yen(this.g.money)}.`),
-      h('ul', { class: 'catalog trips' }, rows),
-      h('div', { class: 'row' }, h('button', { onclick: () => this.goToTown() }, 'Close')),
-    );
+    return trips.showTrips(this);
   }
 
-  /** Buy the ticket and ride out. */
-  travel(trip: Trip): void {
-    const to = ARRIVAL[trip.id];
-    if (!to || canTravel(trip, levelFor(this.g.xp), this.g.money, this.g.minutes) !== 'ok') return;
-    this.hideScreen();
-    this.addYen(-trip.fare, `-${yen(trip.fare)}`);
-    this.g.minutes += trip.minutes;
-    this.g.today.promotions.push(`You took the train to ${trip.name}.`);
-    this.town.enter(to);
-    this.phase = 'town';
-    this.input.clear();
-    this.renderHud(true);
-    const exit = trip.id === 'akihabara' ? ', out of the 電気街口 (Electric Town exit)' : '';
-    this.toast(`${trip.name} に 着きました: you're in ${trip.id[0]!.toUpperCase()}${trip.id.slice(1)}${exit}. Walk back onto the platform for the train home.`
-      + (trip.id === 'hakone' ? ` Check-in at the ryokan is ${formatClock(CHECK_IN_FROM)}–${formatClock(CHECK_IN_UNTIL)}.` : ''));
-  }
-
-  /** The capsule-toy machines on the street in 秋葉原: three 100-yen coins a turn, a little toy in each capsule. */
   showGacha(won?: (typeof GACHA_TOYS)[number]): void {
-    this.phase = 'shop';
-    const line = (jp: string) => {
-      const tokens = parseLine(jp, vocab);
-      this.seeAll(tokens, 'arcade', 'kato');
-      return renderTokens(tokens, { furigana: ALWAYS, onTap: (t, el) => this.lookup(t, el.getBoundingClientRect(), false), isNew: (t) => this.learner.isFresh(t.lemma) });
-    };
-    const owned = GACHA_TOYS.filter((t) => this.g.keepsakes.includes(t.id)).length;
-    this.showScreen(
-      h('h2', {}, line('ガチャガチャ')),
-      h('p', {}, line('百円玉 を 三枚 入れて=入れる 、 回して=回す ください 。')),
-      h('p', { class: 'muted' }, `Put in three 100-yen coins (${yen(GACHA_PRICE)}) and turn the handle. ${owned} of ${GACHA_TOYS.length} toys collected. You have ${yen(this.g.money)}.`),
-      won
-        ? h('div', { class: 'gacha-won' },
-          this.icon(won.id, 'keepsake'),
-          h('p', {}, line(`カプセル から ${won.word} が 出ました=出る ！`)),
-          h('p', { class: 'muted' }, `Out of the capsule: ${won.en}.`))
-        : null,
-      h('div', { class: 'row' },
-        this.g.money >= GACHA_PRICE
-          ? h('button', { class: 'primary', onclick: () => this.turnGacha() }, `${won ? 'Again' : 'Turn it'} (${yen(GACHA_PRICE)})`)
-          : h('span', { class: 'cat-state money' }, 'Not enough ¥'),
-        h('button', { onclick: () => this.goToTown() }, 'Close')),
-    );
+    return trips.showGacha(this, won);
   }
 
-  turnGacha(): void {
-    if (this.g.money < GACHA_PRICE) return;
-    this.addYen(-GACHA_PRICE, `-${yen(GACHA_PRICE)}`);
-    const toy = gachaPull(this.g.keepsakes);
-    const first = !this.g.keepsakes.includes(toy.id);
-    receive(this.g, toy.id);
-    if (first) {
-      this.g.today.promotions.push(`A souvenir for your shelf: ${toy.en}.`);
-      this.refreshHome();
-    }
-    this.showGacha(toy);
-  }
-
-  /** The train back from a trip, into the station. */
   rideHome(): void {
-    const blocked = trainHomeBlocked(this.g);
-    if (blocked) {
-      this.toast(blocked);
-      return;
-    }
-    this.g.minutes += rideMinutes(this.town.scene);
-    if (this.g.minutes >= DAY_END) {
-      this.goToNight();
-      return;
-    }
-    this.town.enter('station');
-    this.toast('Back at the station in ことまち.');
-    this.renderHud(true);
+    return trips.rideHome(this);
   }
 
   // ------------------------------------------------------------------ the ryokan
