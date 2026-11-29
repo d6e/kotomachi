@@ -5,6 +5,14 @@ import { greetSlots } from '../scenario/engine.ts';
 import { lemmasOf, parseLine, type Vocab } from '../lang/markup.ts';
 import type { Learner } from '../learner/model.ts';
 import type { NpcId, ScenarioDef, VariantDef } from '../scenario/types.ts';
+import type { Scene } from '../town/rooms.ts';
+
+/** The conversation that talking to the staff of each place starts, and so the errand done there. */
+export const SCENARIO_FOR: Partial<Record<Scene, string>> = {
+  cafe: 'cafe_order', konbini: 'konbini_buy', pharmacy: 'pharmacy_buy', restaurant: 'restaurant_eat', station: 'station_ticket', post: 'post_send',
+  shrine: 'shrine_visit', omiyage: 'omiyage_buy', onsen: 'onsen_bath',
+  denki: 'denki_buy', maidcafe: 'maid_cafe', arcade: 'arcade_crane',
+};
 
 export interface Errand {
   scenario: string;

@@ -31,7 +31,7 @@ import { ALWAYS, renderTokens, unmarkNew } from '../ui/text.ts';
 import { comboMultiplier, errandPay, levelFor, levelProgress, nextCombo, slips, XP, xpForLevel } from './rewards.ts';
 import { chatter, consequences, forms, grammar, npcs, requests, scenarioById, scenarios, vocab, type ChatterLine, type ConsequenceDef, type SceneWho } from './content.ts';
 import { boardNotes, isFestival, morningNote, pickChatter, weatherFor } from './weather.ts';
-import { pickVariant, planRequests, type Errand } from './errands.ts';
+import { pickVariant, planRequests, SCENARIO_FOR, type Errand } from './errands.ts';
 import { DAY_END, DAY_START, NAME_MAX, cleanName, defaultName, isOpen, lastPlayed, listSlots, newDayLog, newGame, progressFor, save, clearSave, formatClock, type GameData, type SlotSummary } from './state.ts';
 import { TouchPad } from '../ui/pad.ts';
 import { PLACE_NAMES, TASTE_WORDS, yen } from './format.ts';
@@ -42,11 +42,6 @@ import * as stayScreen from './screens/stay.ts';
 import * as tripsScreen from './screens/trips.ts';
 import { COLLEAGUE, CUSTOMERS, CUSTOMERS_PER_SHIFT, customerVariant, finishShift, hire, INTERVIEW, isHired, JOB_PLACE, lastShiftStart, planShift, shiftBlocked, shiftPay, SHIFT_HOURS, SHIFT_MINUTES, wageFor, type CustomerKind } from './job.ts';
 
-const SCENARIO_FOR: Partial<Record<Scene, string>> = {
-  cafe: 'cafe_order', konbini: 'konbini_buy', pharmacy: 'pharmacy_buy', restaurant: 'restaurant_eat', station: 'station_ticket', post: 'post_send',
-  shrine: 'shrine_visit', omiyage: 'omiyage_buy', onsen: 'onsen_bath',
-  denki: 'denki_buy', maidcafe: 'maid_cafe', arcade: 'arcade_crane',
-};
 /** In-game minutes per real second of walking around town. */
 const MINUTES_PER_SECOND = 1;
 const MINUTES_PER_SCENARIO = 20;
