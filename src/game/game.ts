@@ -4,51 +4,46 @@
 import { Input } from '../engine/input.ts';
 import { startLoop } from '../engine/loop.ts';
 import { UnavailableJudge, type FreeformJudge } from '../judge/freeform.ts';
-import { lemmasOf, parseLine, plainText, type Token } from '../lang/markup.ts';
-import { Learner, type WordStatus } from '../learner/model.ts';
-import { finishRun, greetSlots, MODE_NAMES, periodOf, ScenarioRun } from '../scenario/engine.ts';
+import { parseLine, plainText, type Token } from '../lang/markup.ts';
+import { Learner} from '../learner/model.ts';
+import { periodOf, ScenarioRun } from '../scenario/engine.ts';
 import type { Mode, NpcId, PlaceId, ScenarioDef, VariantDef } from '../scenario/types.ts';
 import { Town } from '../town/town.ts';
 import type { Interactable, Said } from '../town/types.ts';
 import { type Scene } from '../town/rooms.ts';
 import type { DoorPlace } from '../town/map.ts';
 import { toCanvas } from '../town/pixels.ts';
-import { drawScene } from '../town/scenes.ts';
 import { itemIcon } from '../town/itemart.ts';
-import { catalogById} from './room.ts';
-import { GACHA_TOYS, SOUVENIRS} from './trips.ts';
-import { keptOut, roomScenario, spendable, stayPhase, STAY_PRICE} from './ryokan.ts';
-import { belongings, goodFor, receive} from './inventory.ts';
-import { addPoints, canGiveToday, chatPoints, finishInvite, friendAt, friendById, GIFT_POINTS, heartsFor, inviteReady, inviteScenario, isFriend, POINTS, pointsOf, type FriendId, type HeartChange, type InviteDef, type Taste } from './friends.ts';
-import { afterChat, afterMeal, beatVariant, DINER_ORDER, DISHES, dishById, regularOn, regularScenario, REGULARS, dinerOf } from './diner.ts';
+import { GACHA_TOYS} from './trips.ts';
+import { keptOut, roomScenario, stayPhase} from './ryokan.ts';
+import { belongings} from './inventory.ts';
+import { friendAt, inviteReady, type FriendId, type HeartChange, type InviteDef} from './friends.ts';
+import { beatVariant, regularOn, regularScenario} from './diner.ts';
 import { DialogueView } from '../ui/dialogue.ts';
-import { faceCanvas } from '../town/faces.ts';
 import { clear, h } from '../ui/dom.ts';
-import { coins, confetti, floatText, play} from '../ui/fx.ts';
+import { coins, floatText} from '../ui/fx.ts';
 import { Notebook, type NotebookContext } from '../ui/notebook.ts';
 import { Popup } from '../ui/popup.ts';
-import { ALWAYS, renderTokens, unmarkNew } from '../ui/text.ts';
-import { errandPay, levelFor, levelProgress, nextCombo, slips, XP, xpForLevel } from './rewards.ts';
-import { consequences, forms, grammar, npcs, requests, scenarioById, scenarios, vocab, type ConsequenceDef, type SceneWho } from './content.ts';
-import { pickVariant, SCENARIO_FOR, type Errand } from './errands.ts';
-import { DAY_END, isOpen, newGame, progressFor, formatClock, type GameData} from './state.ts';
+import { renderTokens, unmarkNew } from '../ui/text.ts';
+import { levelFor, levelProgress, xpForLevel } from './rewards.ts';
+import { forms, grammar, npcs, scenarioById, scenarios, vocab} from './content.ts';
+import { SCENARIO_FOR, type Errand } from './errands.ts';
+import { DAY_END, isOpen, newGame, formatClock, type GameData} from './state.ts';
 import { TouchPad } from '../ui/pad.ts';
-import { PLACE_NAMES, TASTE_WORDS, yen } from './format.ts';
+import { PLACE_NAMES, yen } from './format.ts';
 import * as dayScreen from './screens/day.ts';
 import * as dinerScreen from './screens/diner.ts';
 import * as friendsScreen from './screens/friends.ts';
 import * as homeScreen from './screens/home.ts';
 import * as shiftScreen from './screens/shift.ts';
 import * as stayScreen from './screens/stay.ts';
+import * as talkScreen from './screens/talk.ts';
 import * as titleScreen from './screens/title.ts';
 import * as tripsScreen from './screens/trips.ts';
-import { COLLEAGUE, CUSTOMERS, hire, INTERVIEW, isHired, JOB_PLACE, shiftBlocked, wageFor, type CustomerKind } from './job.ts';
+import { isHired, JOB_PLACE, shiftBlocked, type CustomerKind } from './job.ts';
 
 /** In-game minutes per real second of walking around town. */
 const MINUTES_PER_SECOND = 1;
-const MINUTES_PER_SCENARIO = 20;
-/** An outing with a friend takes an hour. */
-const MINUTES_PER_INVITE = 60;
 
 export type Phase = 'title' | 'morning' | 'town' | 'talk' | 'gift' | 'oops' | 'shop' | 'night';
 
@@ -431,255 +426,7 @@ export class Game {
   }
 
   startScenario(def: ScenarioDef, variantId?: string, variantOverride?: VariantDef): void {
-    // Words already met before this conversation: only these can "level up" at its end.
-    this.metBefore = new Set(vocab.all().filter((e) => this.learner.status(e.id) !== 'unseen').map((e) => e.id));
-    const errand = this.g.errands.find((e) => e.scenario === def.id && !e.done && !e.missed);
-    // On a trip, the shop shows you a souvenir you haven't got yet.
-    const unowned = SOUVENIRS.find((s) => s.scenario === def.id && s.variant && !this.g.keepsakes.includes(s.id))?.variant;
-    const variant = variantOverride ?? def.variants.find((v) => v.id === (variantId ?? errand?.variant ?? unowned)) ?? pickVariant(def, this.learner, vocab, this.g.day + this.g.minutes);
-    if (variant.price && variant.price > this.g.money) {
-      this.toast("You don't have enough money for that.");
-      return;
-    }
-    // At the ryokan, keep enough back to pay for the night when you check out.
-    if (def.id === 'ryokan_baiten' && variant.price && variant.price > spendable(this.g)) {
-      this.toast(`Keep ${yen(STAY_PRICE)} back for your stay: you pay for the night when you check out.`);
-      return;
-    }
-    const progress = progressFor(this.g, def.id);
-    const period = periodOf(this.g.minutes);
-    const friend = isFriend(def.npc) ? def.npc : undefined;
-    const friendship = friend ? pointsOf(this.g, friend) : 0;
-    // After an ordinary chat with a friend you can give them something from your things.
-    const special = def.id.startsWith('invite_') || def.id === 'gift_give' || def.id === COLLEAGUE;
-    const extra = friend && !special && canGiveToday(this.g, friend) && this.giftable().length ? { id: 'give', label: 'Give something' } : undefined;
-    // Who you're talking to: a friend by name, anyone else by who they are.
-    const listener = friend
-      ? { friend: true, name: plainText(parseLine(npcs[def.npc].name, vocab)) }
-      : { friend: false, name: npcs[def.npc].listener ?? 'someone you don\'t know well' };
-    const run = new ScenarioRun({ def, variant, stage: progress.stage, friendship, period, vocab, judge: this.judge, extraSlots: greetSlots(period), listener });
-    this.activeRun = run;
-    this.phase = 'talk';
-    this.popup.hide();
-    const npc = npcs[def.npc];
-    this.dialogue.start(run, {
-      vocab,
-      npcName: npc.name,
-      placeName: def.id === INTERVIEW ? 'Cafe · job interview' : this.shift ? 'Cafe · on shift' : PLACE_NAMES[def.place] ?? def.place,
-      furigana: (t, mode) => this.learner.showFurigana(t.lemma, mode),
-      lookup: (t, el) => this.lookup(t, el.getBoundingClientRect(), false),
-      seen: (tokens) => {
-        let fresh = 0;
-        for (const l of lemmasOf(tokens)) {
-          if (this.learner.see(l, { day: this.g.day, place: def.place, npc: def.npc })) {
-            this.g.today.newWords.push(l);
-            fresh++;
-          }
-        }
-        this.addXp(fresh * XP.newWord);
-      },
-      isNew: (t) => this.learner.isFresh(t.lemma),
-      glossOn: () => this.g.settings.gloss,
-      setGloss: (on) => (this.g.settings.gloss = on),
-      done: (r, then) => this.finishScenario(r, then),
-      hearts: friend ? heartsFor(friendship) : undefined,
-      extra,
-      answered: (grade, said) => {
-        if (grade !== 'miss') for (const l of lemmasOf(said)) {
-          this.learner.markKnown(l, this.g.day);
-          unmarkNew(l);
-        }
-        // Perfect adds to the streak, okay keeps it as it is, a miss breaks it.
-        this.combo = nextCombo(this.combo, grade);
-        this.g.today.bestCombo = Math.max(this.g.today.bestCombo ?? 0, this.combo);
-        const grades = (this.g.today.grades ??= { perfect: 0, okay: 0, miss: 0 });
-        grades[grade] += 1;
-        return this.combo;
-      },
-      combo: () => this.combo,
-      face: (expr) => faceCanvas(def.npc, expr),
-    });
-  }
-
-  finishScenario(run: ScenarioRun, then?: string): void {
-    const def = run.def;
-    // On a shift the cafe's own cards say how it went; nothing else needs saying in between.
-    const shift = this.shift && (def.id === CUSTOMERS || def.id === COLLEAGUE) ? this.shift : null;
-    if (shift && def.id === CUSTOMERS) {
-      shift.grades.perfect += run.grades.perfect;
-      shift.grades.okay += run.grades.okay;
-      shift.grades.miss += run.grades.miss;
-    }
-    const hiredNow = def.id === INTERVIEW && run.ended && !isHired(this.g);
-    if (hiredNow) {
-      hire(this.g);
-      this.g.today.promotions.push('You got a part-time job at the cafe.');
-    }
-    const changes: HeartChange[] = [];
-    const bump = (npc: FriendId, n: number) => {
-      const c = addPoints(this.g, npc, n);
-      if (c) changes.push(c);
-    };
-    this.activeRun = null;
-    // Furigana visibility as it was during the conversation.
-    const shownBefore = new Map<string, Set<string>>();
-    for (const ev of run.evidence) {
-      const set = new Set<string>();
-      for (const w of [...ev.targets, ...ev.answerWords]) if (this.learner.showFurigana(w, ev.mode)) set.add(w);
-      shownBefore.set(ev.nodeId, set);
-    }
-    // Which words go up a level in this conversation, to show as cards afterwards.
-    const words = new Set(run.evidence.flatMap((ev) => [...ev.targets, ...ev.answerWords]));
-    const before = new Map([...words].map((w) => [w, this.learner.status(w)]));
-    for (const ev of run.evidence) {
-      this.learner.applyEvidence(ev, { day: this.g.day + this.g.minutes / 1440, furiganaShown: (id) => shownBefore.get(ev.nodeId)!.has(id) });
-    }
-    const RANK: Record<WordStatus, number> = { unseen: 0, seen: 1, recognized: 2, produced: 3 };
-    // Only words you'd met before count: a brand-new word is counted as new instead.
-    const ups = [...words].filter((w) => this.metBefore.has(w) && RANK[this.learner.status(w)] > RANK[before.get(w)!] && RANK[this.learner.status(w)] >= 2);
-    this.g.today.levelUps = (this.g.today.levelUps ?? 0) + ups.length;
-    if (run.clean) this.g.today.clean = (this.g.today.clean ?? 0) + 1;
-    for (const node of Object.values(def.nodes)) {
-      for (const gid of node.grammar ?? []) if (!this.g.grammarSeen.includes(gid)) this.g.grammarSeen.push(gid);
-    }
-    for (const c of run.corrections) {
-      this.g.today.corrections.push(c);
-      this.g.corrections.push({ ...c, day: this.g.day });
-      if (c.grammar && !this.g.grammarSeen.includes(c.grammar)) this.g.grammarSeen.push(c.grammar);
-    }
-    if (this.g.corrections.length > 300) this.g.corrections.splice(0, this.g.corrections.length - 300);
-
-    // An errand is paid for by whoever asked: what you spent comes back, plus a reward.
-    const errand = this.g.errands.find((e) => e.scenario === def.id && e.variant === run.variant.id && !e.done && !e.missed);
-    const scene = run.consequence ? consequences[run.consequence] : undefined;
-    if (errand && scene) {
-      // It went wrong: whoever asked covers what you spent, there's no reward today, and
-      // the request comes back tomorrow.
-      errand.missed = true;
-    } else if (errand) {
-      const pay = errandPay(run.stage, slips(run.grades), run.moneySpent, errand.retry);
-      this.g.money -= run.moneySpent;
-      this.addYen(pay.reward + pay.refund, `+${yen(pay.reward)}`);
-      this.g.today.yen = (this.g.today.yen ?? 0) - pay.refund;
-    } else if (run.moneySpent > 0) this.addYen(-run.moneySpent, `-${yen(run.moneySpent)}`);
-    // Friendship: a present or an outing counts in full; chatting counts a little a day.
-    const friend = isFriend(def.npc) ? def.npc : undefined;
-    let invite: InviteDef | undefined;
-    if (friend && def.id === 'gift_give') bump(friend, GIFT_POINTS[run.variant.id as Taste] + Math.min(0, run.friendshipDelta));
-    else if (friend && def.id === inviteScenario(friend) && run.ended) {
-      invite = friendById[friend].invites.find((i) => i.variant === run.variant.id);
-      finishInvite(this.g, friend);
-      bump(friend, POINTS.invite + Math.min(0, run.friendshipDelta));
-    } else if (friend) bump(friend, chatPoints(this.g, friend, run.friendshipDelta));
-    if (def.id === 'neighbor_greet') this.g.today.greeted = true;
-    // A catalog order: it's in your room when you get home.
-    const ordered = def.id === 'post_catalog' && run.ended && !run.consequence ? catalogById[run.variant.id] : undefined;
-    if (ordered && !this.g.furniture.includes(ordered.id)) {
-      this.g.furniture.push(ordered.id);
-      this.refreshHome();
-    }
-    // Whatever you bought, for yourself or for someone, is yours to keep: it goes in your
-    // things, and a souvenir goes straight on the shelf.
-    const good = run.ended && !run.consequence ? goodFor(def.id, run.variant.id) : undefined;
-    const firstKeepsake = good?.keepsake && !this.g.keepsakes.includes(good.id) ? good : undefined;
-    const firstGood = good && receive(this.g, good.id) ? good : undefined;
-    // At the diner: a meal counts the dish as tried; a regular's story can end in a present.
-    const meal = def.id === DINER_ORDER && run.ended && !run.consequence ? run.variant.id : undefined;
-    const newDish = meal ? afterMeal(this.g, meal) : false;
-    const regular = REGULARS.find((r) => regularScenario(r.id) === def.id);
-    const present = regular ? afterChat(this.g, regular.id, run.variant.id, run.ended) : null;
-    if (present) {
-      receive(this.g, present.id);
-      this.g.today.promotions.push(`${plainText(parseLine(npcs[present.from as NpcId].name, vocab))} gave you a keepsake: ${this.meaningOf(present.word)}.`);
-      this.refreshHome();
-    }
-    if (firstKeepsake) {
-      this.g.today.promotions.push(`${firstKeepsake.id === 'kingyo' ? 'A keepsake' : 'A souvenir'} for your shelf: ${this.meaningOf(firstKeepsake.word)}.`);
-      this.refreshHome();
-    }
-
-    const progress = progressFor(this.g, def.id);
-    const { progress: next, promoted } = invite ? { progress, promoted: false } : finishRun(progress, run.clean, def.maxStage);
-    this.g.progress[def.id] = next;
-    if (invite) {
-      // The outing says it all.
-    } else if (def.id === 'gift_give') {
-      this.toast(`${plainText(parseLine(npcs[def.npc].name, vocab))} ${TASTE_WORDS[run.variant.id as Taste]}.`);
-    } else if (hiredNow) {
-      // The card says it.
-    } else if (present) {
-      const onShelf = this.g.shelf.includes(present.id) ? "It's on the shelf in your room." : "Your shelf is full, so it's with your things.";
-      this.toast(`${plainText(parseLine(npcs[present.from as NpcId].name, vocab))} gave you ${this.wordText(present.word)}. ${onShelf}`);
-      this.celebrate(2, 40);
-    } else if (shift && (def.id !== CUSTOMERS || !promoted)) {
-      // The shift's cards say it.
-    } else if (promoted) {
-      const wage = def.id === CUSTOMERS ? ` Your pay at the cafe goes up to ${yen(wageFor(next.stage))} an hour.` : '';
-      if (shift) shift.raise = wageFor(next.stage);
-      const msg = `${def.title}: now stage ${next.stage}, ${MODE_NAMES[next.stage as Mode].toLowerCase()}.${wage}`;
-      this.g.today.promotions.push(msg);
-      this.toast(msg);
-      this.celebrate(2.5, 50);
-    } else if (scene) {
-      // The scene says it all.
-    } else if (newDish && meal) {
-      const d = dishById[meal];
-      this.toast(`New dish: ${d ? `${this.wordText(d.word)}, ${d.en}` : meal}. ${dinerOf(this.g).tried.length} of ${DISHES.length} tried. It's ticked on the menu.`);
-    } else if (ordered) {
-      this.toast(`Ordered: ${vocab.get(ordered.word)?.meaning ?? ordered.word}. It'll be in your room when you get home.`);
-    } else if (firstKeepsake) {
-      const onShelf = this.g.shelf.includes(firstKeepsake.id) ? "It's on the shelf in your room." : 'Your shelf is full, so it\'s with your things.';
-      this.toast(firstKeepsake.id === 'kingyo'
-        ? `You caught a goldfish: 金魚 (きんぎょ). ${onShelf.replace("It's", "It's in a bowl")}`
-        : `A souvenir: ${this.wordText(firstKeepsake.word)}. ${onShelf}`);
-    } else if (firstGood) {
-      this.toast(`${this.wordText(firstGood.word)} is yours to keep. It's with your things in the notebook, and you can put it on the shelf at home.`);
-    } else if (run.clean) {
-      this.toast(next.stage >= def.maxStage ? 'Clean visit.' : `Clean visit (${next.cleanRuns}/3 to the next stage).`);
-    } else {
-      this.toast('Done. Notes for tonight are in your notebook.');
-    }
-
-    let gift: (typeof requests.arcs)[number] | null = null;
-    if (errand && !scene) {
-      errand.done = true;
-      const arc = errand.arc ? requests.arcs.find((a) => a.id === errand.arc) : undefined;
-      if (isFriend(errand.from)) bump(errand.from, POINTS.request);
-      if (arc && errand.step === (this.g.arcs[arc.id] ?? 0)) {
-        this.g.arcs[arc.id] = errand.step + 1;
-        const step = arc.steps[errand.step]!;
-        if (errand.step + 1 >= arc.steps.length) {
-          gift = arc;
-          if (isFriend(arc.from)) bump(arc.from, POINTS.story);
-        }
-        else if (step.thanks) this.toast(`${plainText(parseLine(npcs[arc.from].name, vocab))}: ${plainText(parseLine(step.thanks, vocab))}`);
-      }
-      if (this.g.errands.every((e) => e.done || e.missed)) {
-        this.toast("That's every errand for today. Nice work!");
-        this.celebrate(3, 90);
-      }
-    }
-    this.announceHearts(changes);
-    const picking = then === 'give' && friend && !gift && !scene && !invite;
-    // Over a gift, a scene or an outing the cards would cover the words, so they wait until town.
-    if (gift || scene || invite || picking || shift || hiredNow) this.pendingUps = [...this.pendingUps, ...ups];
-    else this.showLevelUps([...this.pendingUps.splice(0), ...ups]);
-    this.addXp(ups.length * XP.levelUp + (errand && !scene ? XP.errand : 0) + (run.clean ? XP.clean : 0) + (shift && def.id === CUSTOMERS ? XP.errand / 2 : 0));
-    const stayNote = this.afterStayScenario(run);
-    if (stayNote) setTimeout(() => this.toast(stayNote), 1800);
-    // A shift's two hours are counted when it ends.
-    if (!shift) this.g.minutes = Math.min(DAY_END - 1, this.g.minutes + (invite ? MINUTES_PER_INVITE : MINUTES_PER_SCENARIO));
-    this.refreshStay();
-    this.town.invalidate();
-    this.phase = 'town';
-    this.input.clear();
-    this.renderHud(true);
-    if (gift) this.showGift(gift);
-    else if (scene) this.showConsequence(run, scene, errand);
-    else if (invite && friend) this.showMemory(friend, invite);
-    else if (picking) this.showGiftPicker(friend);
-    else if (shift) this.nextInShift(shift, run);
-    else if (hiredNow) this.showHired();
+    return talkScreen.startScenario(this, def, variantId, variantOverride);
   }
 
   // ------------------------------------------------------------------ the cafe job
@@ -704,58 +451,8 @@ export class Game {
     return friendsScreen.showMemory(this, friend, invite);
   }
 
-  /** A wrong pick played out: a little scene, the right answer, and when it comes back. */
-  showConsequence(run: ScenarioRun, scene: ConsequenceDef, errand: Errand | undefined): void {
-    this.phase = 'oops';
-    const slots = run.slots;
-    // English slots ($bad_en) go in as they are; Japanese ones ($num) as plain text.
-    const en = (s: string) => s.replace(/\$([a-z_]+)/g, (m, k: string) => (slots[k] === undefined ? m : k.endsWith('_en') ? slots[k] : plainText(parseLine(slots[k], vocab))));
-    const asker = errand?.from ?? run.def.npc;
-    const speaker = (who: SceneWho) => who === 'asker' ? npcs[asker].name : who === 'staff' ? npcs[run.def.npc].name : null;
-    const art = toCanvas(drawScene(scene.art));
-    art.className = 'oops-art';
-    const fix = run.corrections[run.corrections.length - 1];
-    const lines = scene.lines.map((l) => {
-      const tokens = parseLine(l.text, vocab, slots);
-      this.seeAll(tokens, run.def.place, run.def.npc);
-      const who = speaker(l.who);
-      return h('div', { class: `oops-line who-${l.who}` },
-        who ? h('span', { class: 'oops-who' }, this.tokens(who, false)) : l.who === 'me' || l.who === 'announce' ? h('span', { class: 'oops-who' }, l.who === 'me' ? 'You' : 'Announcement') : null,
-        h('div', { class: 'oops-jp' }, renderTokens(tokens, { furigana: ALWAYS, onTap: (t, el) => this.lookup(t, el.getBoundingClientRect(), false), isNew: (t) => this.learner.isFresh(t.lemma) })),
-        h('div', { class: 'oops-en' }, en(l.en)),
-      );
-    });
-    const later = errand
-      ? `${plainText(parseLine(npcs[asker].name, vocab))} will ask again tomorrow.`
-      : 'You can try again any time.';
-    this.showScreen(
-      h('h2', {}, `Oops: ${scene.title.toLowerCase()}`),
-      h('div', { class: 'oops' },
-        art,
-        h('div', { class: 'oops-lines' }, lines),
-        h('p', { class: 'oops-outcome' }, en(scene.outcome_en)),
-        fix?.betterTokens?.length
-          ? h('div', { class: 'oops-fix' },
-              h('div', { class: 'oops-fix-label' }, 'What would have worked'),
-              h('div', { class: 'right-answer' }, h('span', { class: 'tick', 'aria-hidden': 'true' }, '✓'), renderTokens(fix.betterTokens, { furigana: ALWAYS })),
-              h('p', { class: 'muted' }, fix.note))
-          : null,
-        h('p', { class: 'oops-later' }, later),
-      ),
-      h('div', { class: 'row' }, h('button', { class: 'primary', onclick: () => this.goToTown() }, 'Back to town ▶')),
-    );
-    play(art, 'wobble');
-  }
-
   seeAll(tokens: Token[], place: PlaceId, npc: NpcId): void {
-    let fresh = 0;
-    for (const l of lemmasOf(tokens)) {
-      if (this.learner.see(l, { day: this.g.day, place, npc })) {
-        this.g.today.newWords.push(l);
-        fresh++;
-      }
-    }
-    if (fresh) this.addXp(fresh * XP.newWord);
+    return talkScreen.seeAll(this, tokens, place, npc);
   }
 
   refreshHome(): void {
@@ -784,17 +481,8 @@ export class Game {
     return homeScreen.order(this, id);
   }
 
-  /** A thing's word with its reading, for a toast: お茶 (おちゃ). */
-  wordText(word: string): string {
-    const tokens = parseLine(word, vocab);
-    const text = plainText(tokens);
-    const reading = tokens.map((t) => t.ruby.map((r) => r.rt ?? r.text).join('')).join('');
-    return reading && reading !== text ? `${text} (${reading})` : text;
-  }
-
   meaningOf(word: string): string {
-    const lemma = parseLine(word, vocab)[0]?.lemma ?? word;
-    return vocab.get(lemma)?.meaning ?? word;
+    return talkScreen.meaningOf(this, word);
   }
 
   showShelf(): void {
@@ -835,63 +523,12 @@ export class Game {
     return stayScreen.afterStayScenario(this, run);
   }
 
-  /** The end of a regular's story: their thanks and a keepsake. */
-  showGift(arc: (typeof requests.arcs)[number]): void {
-    if (!this.g.keepsakes.includes(arc.gift.id)) receive(this.g, arc.gift.id);
-    this.refreshHome();
-    this.g.today.promotions.push(`A gift from ${plainText(parseLine(npcs[arc.from].name, vocab))}: ${vocab.get(arc.gift.word)?.meaning ?? arc.gift.word}.`);
-    this.phase = 'gift';
-    const word = renderTokens(parseLine(arc.gift.word, vocab), { furigana: ALWAYS, onTap: (t, el) => this.lookup(t, el.getBoundingClientRect(), false), isNew: (t) => this.learner.isFresh(t.lemma) });
-    this.showScreen(
-      h('h2', {}, 'A thank-you gift'),
-      h('div', { class: 'gift' },
-        h('div', { class: 'gift-who' }, this.tokens(npcs[arc.from].name, false)),
-        h('div', { class: 'gift-line' }, this.tokens(arc.gift.thanks, false)),
-        h('details', { class: 'req-en' }, h('summary', {}, 'English'), arc.gift.thanks_en),
-        h('div', { class: 'gift-card' }, h('div', { class: 'gift-word' }, word), h('div', { class: 'muted' }, vocab.get(arc.gift.word)?.meaning ?? '')),
-        h('p', { class: 'muted' }, `That's the end of “${arc.title}”. Keepsakes go on the shelf in your room.`),
-      ),
-      h('div', { class: 'row' }, h('button', { class: 'primary', onclick: () => this.goToTown() }, 'Thank you ▶')),
-    );
-    if (this.learner.see(arc.gift.word, { day: this.g.day, place: 'street', npc: arc.from })) this.g.today.newWords.push(arc.gift.word);
-    this.addXp(20);
-    const card = this.screen.querySelector('.gift-card');
-    if (card) {
-      play(card, 'stamp');
-      setTimeout(() => card.isConnected && confetti(card.getBoundingClientRect().left + card.getBoundingClientRect().width / 2, card.getBoundingClientRect().top + 20, 60), 120);
-    }
-  }
-
-  /** Confetti over the town, a flash and a little shake. */
   celebrate(shake: number, n: number): void {
-    const r = this.town.canvas.getBoundingClientRect();
-    this.town.flash(0.3);
-    this.town.shake(shake, 0.4);
-    confetti(r.left + r.width * 0.3, r.top + r.height * 0.75, n / 2);
-    confetti(r.left + r.width * 0.7, r.top + r.height * 0.75, n / 2);
+    return talkScreen.celebrate(this, shake, n);
   }
 
-  /** A card flips in for each word that went up a level (two, then a count). */
   showLevelUps(words: string[]): void {
-    const NAMES: Partial<Record<WordStatus, string>> = { recognized: 'Recognized', produced: 'Can use it' };
-    words.slice(0, 2).forEach((w, i) => {
-      const status = this.learner.status(w);
-      const card = h('div', { class: `lvl-card lvl-${status}` },
-        h('div', { class: 'lvl-badge' }, status === 'produced' ? '★ Level up' : '▲ Level up'),
-        renderTokens(parseLine(w, vocab), { furigana: ALWAYS }),
-        h('div', { class: 'lvl-status' }, NAMES[status] ?? status),
-      );
-      card.style.animationDelay = `${i * 140}ms`;
-      this.levelUps.append(card);
-      setTimeout(() => card.classList.add('out'), 2600 + i * 140);
-      setTimeout(() => card.remove(), 3100 + i * 140);
-    });
-    if (words.length > 2) {
-      const more = h('div', { class: 'lvl-card lvl-more' }, `+${words.length - 2} more`);
-      more.style.animationDelay = '420ms';
-      this.levelUps.append(more);
-      setTimeout(() => more.remove(), 3500);
-    }
+    return talkScreen.showLevelUps(this, words);
   }
 
   goToNight(): void {
