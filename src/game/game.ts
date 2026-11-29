@@ -21,7 +21,7 @@ import { ARRIVAL, canTravel, GACHA_PRICE, GACHA_TOYS, gachaPull, LAST_TRAIN_OUT,
 import { canWaitForDinner, checkIn, checkInVariant, checkOut, CHECK_IN_FROM, CHECK_IN_UNTIL, frontDesk, inYukata, keptOut, roomScenario, roomState, spendable, stayPhase, STAY_PRICE, trainHomeBlocked } from './ryokan.ts';
 import { belongings, goodById, goodFor, receive, shelve, SHELF_SIZE, unshelve } from './inventory.ts';
 import { addPoints, canGiveToday, chatPoints, finishInvite, friendAt, friendById, FRIENDS, GIFT_POINTS, give, heartsFor, inviteReady, inviteScenario, isFriend, MAX_HEARTS, photoId, PHOTOS, POINTS, pointsOf, tasteOf, toNextHeart, type FriendId, type HeartChange, type InviteDef, type Taste } from './friends.ts';
-import { afterChat, afterMeal, beatVariant, CATEGORIES, DINER_KEEPSAKES, DINER_ORDER, DISHES, dishById, orderVariant, regularOn, regularScenario, REGULARS, soldOutOn, specialOn, dinerOf } from './diner.ts';
+import { afterChat, afterMeal, beatVariant, DINER_KEEPSAKES, DINER_ORDER, DISHES, dishById, regularOn, regularScenario, REGULARS, dinerOf } from './diner.ts';
 import { DialogueView } from '../ui/dialogue.ts';
 import { faceCanvas } from '../town/faces.ts';
 import { clear, h } from '../ui/dom.ts';
@@ -36,6 +36,7 @@ import { pickVariant, planRequests, type Errand } from './errands.ts';
 import { DAY_END, DAY_START, NAME_MAX, cleanName, defaultName, isOpen, lastPlayed, listSlots, newDayLog, newGame, progressFor, save, clearSave, formatClock, type GameData, type SlotSummary } from './state.ts';
 import { TouchPad } from '../ui/pad.ts';
 import { PLACE_NAMES, yen } from './format.ts';
+import * as diner from './screens/diner.ts';
 import { COLLEAGUE, CUSTOMERS, CUSTOMERS_PER_SHIFT, customerVariant, finishShift, hire, INTERVIEW, isHired, JOB_PLACE, lastShiftStart, planShift, shiftBlocked, shiftPay, SHIFT_HOURS, SHIFT_MINUTES, wageFor, type CustomerKind } from './job.ts';
 
 const SCENARIO_FOR: Partial<Record<Scene, string>> = {
@@ -1183,76 +1184,12 @@ export class Game {
     return c;
   }
 
-  /** The diner's menu: every dish with what it is and how to ask for it, by section. */
   showDinerMenu(): void {
-    this.phase = 'shop';
-    const d = dinerOf(this.g);
-    const out = soldOutOn(this.g.day);
-    const special = specialOn(this.g.day);
-    const tap = { furigana: ALWAYS, onTap: (t: Token, el: HTMLElement) => this.lookup(t, el.getBoundingClientRect(), false), isNew: (t: Token) => this.learner.isFresh(t.lemma) };
-    const sections = CATEGORIES.map((c) => {
-      const rows = DISHES.filter((x) => x.cat === c.id).map((dish) => {
-        const tokens = parseLine(dish.word, vocab);
-        this.seeAll(tokens, 'diner', 'taisho');
-        const soldOut = dish.id === out;
-        const tried = d.tried.includes(dish.id);
-        const action = soldOut
-          ? h('span', { class: 'cat-state' }, '売り切れ')
-          : dish.price > this.g.money
-            ? h('span', { class: 'cat-state' }, 'Not enough ¥')
-            : h('button', { class: 'primary small', onclick: () => this.orderDish(dish.id) }, c.id === 'off' ? 'Ask' : 'Order');
-        const how = h('details', { class: 'dish-how' },
-          h('summary', {}, 'How to order it'),
-          h('p', {}, dish.what),
-          h('div', { class: 'dish-say' }, this.tokens(dish.order, false)),
-          h('p', { class: 'muted' }, dish.order_en),
-        );
-        return h('li', { class: `cat-item dish${soldOut ? ' level' : ''}${tried ? ' tried' : ''}` },
-          h('div', { class: 'cat-word' }, renderTokens(tokens, tap),
-            h('div', { class: 'muted' }, dish.en, tried ? ' · ✓ tried' : '', dish.id === special ? ' · tonight’s pick' : ''), how),
-          h('div', { class: 'cat-buy' }, h('div', { class: 'cat-price' }, c.id === 'off' ? '?' : yen(dish.price)), action),
-        );
-      });
-      return [
-        h('h3', { class: 'shelf-head' }, renderTokens(parseLine(c.word, vocab), tap), h('span', { class: 'muted' }, ` ${c.en}`)),
-        h('ul', { class: 'catalog dishes' }, rows),
-      ];
-    }).flat();
-    this.showScreen(
-      h('h2', {}, renderTokens(parseLine('お品書き', vocab), tap)),
-      h('p', { class: 'muted' }, `Pick something and order it from the cook in Japanese. The last section isn't on the menu: you have to ask. You've tried ${d.tried.length} of ${DISHES.length}. You have ${yen(this.g.money)}.`),
-      ...sections,
-      h('div', { class: 'row' }, h('button', { onclick: () => this.goToTown() }, 'Close')),
-    );
+    return diner.showDinerMenu(this);
   }
 
-  /** The board by the door: tonight's pick, what's in season, and what's run out. */
   showSpecials(): void {
-    this.phase = 'shop';
-    const special = dishById[specialOn(this.g.day)];
-    const out = dishById[soldOutOn(this.g.day)];
-    const line = (markup: string, en: string) => {
-      const tokens = parseLine(markup, vocab);
-      this.seeAll(tokens, 'diner', 'taisho');
-      return h('div', { class: 'board-line' }, h('div', { class: 'cat-word' }, this.tokens(markup, false)), h('div', { class: 'muted' }, en));
-    };
-    this.showScreen(
-      h('h2', {}, this.tokens('本日 の おすすめ', false)),
-      special ? line(special.word, `Tonight's pick: ${special.en}, ${yen(special.price)}.`) : null,
-      line('おでん 始めました=始める', 'Oden has started (a sign that goes up when the weather turns cold).'),
-      out ? line(`${out.word} 売り切れ`, `Sold out tonight: ${out.en}.`) : null,
-      h('p', { class: 'muted' }, 'A sign like this changes every night. ～始めました means "now serving", and 売り切れ means "sold out".'),
-      h('div', { class: 'row' },
-        special && special.id !== out?.id ? h('button', { class: 'primary', onclick: () => this.orderDish(special.id) }, 'Order it') : null,
-        h('button', { onclick: () => this.showDinerMenu() }, 'Menu'),
-        h('button', { onclick: () => this.goToTown() }, 'Close')),
-    );
-  }
-
-  orderDish(id: string): void {
-    this.hideScreen();
-    this.phase = 'town';
-    this.startScenario(scenarioById[DINER_ORDER]!, undefined, orderVariant(this.g, id));
+    return diner.showSpecials(this);
   }
 
   /** The catalog on the post office desk: things for your room, ordered at the counter. */
