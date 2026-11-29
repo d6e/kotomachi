@@ -16,25 +16,25 @@ import { toCanvas } from '../town/pixels.ts';
 import { drawScene } from '../town/scenes.ts';
 import { itemIcon } from '../town/itemart.ts';
 import { catalogById} from './room.ts';
-import { GACHA_TOYS, LAST_TRAIN_OUT, ON_SALE, SOUVENIRS} from './trips.ts';
-import { checkOut, keptOut, roomScenario, spendable, stayPhase, STAY_PRICE} from './ryokan.ts';
+import { GACHA_TOYS, SOUVENIRS} from './trips.ts';
+import { keptOut, roomScenario, spendable, stayPhase, STAY_PRICE} from './ryokan.ts';
 import { belongings, goodFor, receive} from './inventory.ts';
-import { addPoints, canGiveToday, chatPoints, finishInvite, friendAt, friendById, FRIENDS, GIFT_POINTS, heartsFor, inviteReady, inviteScenario, isFriend, MAX_HEARTS, POINTS, pointsOf, type FriendId, type HeartChange, type InviteDef, type Taste } from './friends.ts';
+import { addPoints, canGiveToday, chatPoints, finishInvite, friendAt, friendById, GIFT_POINTS, heartsFor, inviteReady, inviteScenario, isFriend, POINTS, pointsOf, type FriendId, type HeartChange, type InviteDef, type Taste } from './friends.ts';
 import { afterChat, afterMeal, beatVariant, DINER_ORDER, DISHES, dishById, regularOn, regularScenario, REGULARS, dinerOf } from './diner.ts';
 import { DialogueView } from '../ui/dialogue.ts';
 import { faceCanvas } from '../town/faces.ts';
 import { clear, h } from '../ui/dom.ts';
-import { coins, confetti, countUp, floatText, play, wait } from '../ui/fx.ts';
-import { correctionItem, Notebook, type NotebookContext } from '../ui/notebook.ts';
+import { coins, confetti, floatText, play} from '../ui/fx.ts';
+import { Notebook, type NotebookContext } from '../ui/notebook.ts';
 import { Popup } from '../ui/popup.ts';
 import { ALWAYS, renderTokens, unmarkNew } from '../ui/text.ts';
-import { comboMultiplier, errandPay, levelFor, levelProgress, nextCombo, slips, XP, xpForLevel } from './rewards.ts';
-import { chatter, consequences, forms, grammar, npcs, requests, scenarioById, scenarios, vocab, type ChatterLine, type ConsequenceDef, type SceneWho } from './content.ts';
-import { boardNotes, isFestival, morningNote, pickChatter, weatherFor } from './weather.ts';
-import { pickVariant, planRequests, SCENARIO_FOR, type Errand } from './errands.ts';
-import { DAY_END, DAY_START, defaultName, isOpen, newDayLog, newGame, progressFor, save, formatClock, type GameData} from './state.ts';
+import { errandPay, levelFor, levelProgress, nextCombo, slips, XP, xpForLevel } from './rewards.ts';
+import { consequences, forms, grammar, npcs, requests, scenarioById, scenarios, vocab, type ConsequenceDef, type SceneWho } from './content.ts';
+import { pickVariant, SCENARIO_FOR, type Errand } from './errands.ts';
+import { DAY_END, isOpen, newGame, progressFor, formatClock, type GameData} from './state.ts';
 import { TouchPad } from '../ui/pad.ts';
 import { PLACE_NAMES, TASTE_WORDS, yen } from './format.ts';
+import * as dayScreen from './screens/day.ts';
 import * as dinerScreen from './screens/diner.ts';
 import * as friendsScreen from './screens/friends.ts';
 import * as homeScreen from './screens/home.ts';
@@ -42,7 +42,7 @@ import * as shiftScreen from './screens/shift.ts';
 import * as stayScreen from './screens/stay.ts';
 import * as titleScreen from './screens/title.ts';
 import * as tripsScreen from './screens/trips.ts';
-import { COLLEAGUE, CUSTOMERS, hire, INTERVIEW, isHired, JOB_PLACE, lastShiftStart, shiftBlocked, SHIFT_HOURS, wageFor, type CustomerKind } from './job.ts';
+import { COLLEAGUE, CUSTOMERS, hire, INTERVIEW, isHired, JOB_PLACE, shiftBlocked, wageFor, type CustomerKind } from './job.ts';
 
 /** In-game minutes per real second of walking around town. */
 const MINUTES_PER_SECOND = 1;
@@ -340,145 +340,31 @@ export class Game {
   }
 
   planDay(): void {
-    const recent = (this.g.recentErrands ??= {});
-    // A request that went wrong yesterday comes back first, for another go.
-    const carried = this.g.errands.filter((e) => e.missed && !e.done).map((e) => ({ ...e, missed: false, retry: true }));
-    this.g.errands = planRequests({ defs: scenarios, requests, arcs: this.g.arcs, learner: this.learner, vocab, day: this.g.day, recent, carried, level: levelFor(this.g.xp) });
-    for (const e of this.g.errands) recent[`${e.scenario}/${e.variant}`] = this.g.day;
+    return dayScreen.planDay(this);
   }
 
   showMorning(): void {
-    this.phase = 'morning';
-    const due = this.learner.dueWords(this.g.day).length;
-    this.showScreen(
-      h('h2', {}, `Day ${this.g.day} · Morning`),
-      h('p', {}, stayPhase(this.g) === 'morning'
-        ? 'You wake up on the futon at the ryokan in 箱根, and breakfast (朝ご飯) is brought to your room. Check out at the front desk before you take the train home.'
-        : this.g.day === 1
-        ? 'You just moved into an apartment on this shopping street, and your new neighbours already have a few favours to ask.'
-        : due > 0
-          ? `${due} word${due === 1 ? ' is' : 's are'} due for review. Today's errands were picked to bring them up.`
-          : "Here's who could use a hand today."),
-      this.dayNote(),
-      this.inviteNote(),
-      h('ul', { class: 'requests' }, this.g.errands.map((e) => h('li', { class: e.arc ? 'story' : '' },
-        h('div', { class: 'req-who' }, this.asker(e), e.arc ? h('span', { class: 'req-tag' }, this.storyLabel(e)) : null, e.retry ? h('span', { class: 'req-tag again' }, 'Another go') : null),
-        e.reason ? h('div', { class: 'req-reason' }, this.tokens(e.reason)) : null,
-        e.reasonEn ? h('details', { class: 'req-en' }, h('summary', {}, 'English'), e.reasonEn) : null,
-        h('div', { class: 'req-task' }, h('span', { class: 'box' }), this.tokens(e.text)),
-      ))),
-      h('p', { class: 'muted' }, 'Tap a word you don\'t know. Each errand pays back what you spend, plus a reward. Opening hours: cafe 8:00–18:00, pharmacy 9:00–19:00, post office 9:00–17:00, restaurant 11:00–22:00. The konbini and the station are always open.'
-        + this.trainNote()),
-      this.jobNote(),
-      h('div', { class: 'row' },
-        h('span', { class: 'playing muted' }, `Playing as ${this.g.name || defaultName(this.slot)}`),
-        h('button', { onclick: () => this.switchPlayer() }, 'Switch player'),
-        h('button', { class: 'primary', onclick: () => this.goToTown() }, 'Head out ▶'),
-      ),
-    );
+    return dayScreen.showMorning(this);
   }
 
-  /** Your shift at the cafe, once you have the job. */
-  jobNote(): HTMLElement | null {
-    if (!isHired(this.g) || stayPhase(this.g) === 'morning') return null;
-    const wage = wageFor(progressFor(this.g, CUSTOMERS).stage);
-    return h('p', { class: 'muted job-note' }, `Your job at the cafe: talk to ${plainText(parseLine(npcs.yuki.name, vocab))} to work a ${SHIFT_HOURS}-hour shift, starting any time from 8:00 to ${formatClock(lastShiftStart())}. It pays ${yen(wage)} an hour.`);
-  }
-
-  /** Where the trains go, once you can buy a ticket. */
-  trainNote(): string {
-    const towns = ON_SALE.filter((t) => levelFor(this.g.xp) >= t.level).map((t) => t.name);
-    if (!towns.length) return '';
-    return ` Trains to ${towns.join(' and ')} leave the station until ${formatClock(LAST_TRAIN_OUT)}.`;
-  }
-
-  /** Friends who'd like to take you somewhere, and where to find them. */
-  inviteNote(): HTMLElement | null {
-    const ready = FRIENDS.filter((f) => inviteReady(this.g, f.id));
-    if (!ready.length) return null;
-    return h('ul', { class: 'invites' }, ready.map((f) => h('li', { class: 'invite-note' },
-      h('span', { class: 'invite-heart', 'aria-hidden': 'true' }, '♥'),
-      this.tokens(npcs[f.id].name, false),
-      ` would like to invite you somewhere. ${f.place === 'street' ? 'Say hello on the street.' : `Talk to ${plainText(parseLine(npcs[f.id].name, vocab))} at the ${PLACE_NAMES[f.place]!.toLowerCase()}.`}`)));
-  }
-
-  /** Today's weather, the festival, or that it's tomorrow, in Japanese with the English under it. */
-  dayNote(): HTMLElement {
-    const n = morningNote(this.g.day);
-    return h('div', { class: `day-note${isFestival(this.g.day) ? ' festival' : ''}` }, this.tokens(n.jp), h('div', { class: 'muted' }, n.en));
-  }
-
-  /** The weather and the festival for the town, from the day. */
   setDay(): void {
-    this.said.clear();
-    this.town.setDay({ weather: weatherFor(this.g.day), festival: isFestival(this.g.day) });
+    return dayScreen.setDay(this);
   }
 
-  /** What someone in town says, with furigana where you still need it and due words marked. */
   chatterFor(who: string): Said | null {
-    let line: ChatterLine | null;
-    if (who === 'cat') line = chatter.cat;
-    else if (who.startsWith('stall:')) line = chatter.stalls[who.slice(6)] ?? null;
-    else
-      line = pickChatter(chatter.street, {
-        day: this.g.day,
-        minutes: this.g.minutes,
-        isDue: (w) => this.learner.isDue(w, this.g.day),
-        said: this.said,
-        lemmas: (l) => lemmasOf(parseLine(l.text, vocab)),
-        random: Math.random,
-      });
-    if (!line) return null;
-    this.said.add(line.text);
-    return {
-      en: line.en,
-      words: parseLine(line.text, vocab).map((t) => {
-        const known = !!t.lemma && vocab.has(t.lemma);
-        const ruby = known && this.learner.showFurigana(t.lemma, 2);
-        return { parts: t.ruby.map((p) => (ruby && p.rt ? { text: p.text, rt: p.rt } : { text: p.text })), lemma: known ? t.lemma : null, due: known && this.learner.isDue(t.lemma!, this.g.day) };
-      }),
-    };
+    return dayScreen.chatterFor(this, who);
   }
 
-  /** The notice board on the street: today's weather, and when the festival is. */
   showBoard(): void {
-    this.phase = 'shop';
-    const title = parseLine('掲示板', vocab);
-    this.seeAll(title, 'street', 'tanaka');
-    this.showScreen(
-      h('h2', {}, renderTokens(title, { furigana: ALWAYS, onTap: (t, el) => this.lookup(t, el.getBoundingClientRect(), false) })),
-      h('ul', { class: 'notices' }, boardNotes(this.g.day, !isHired(this.g)).map((n) => {
-        this.seeAll(parseLine(n.jp, vocab), 'street', 'tanaka');
-        return h('li', { class: 'notice' }, this.tokens(n.jp, false), h('div', { class: 'muted' }, n.en));
-      })),
-      h('div', { class: 'row' }, h('button', { onclick: () => this.goToTown() }, 'Close')),
-    );
-  }
-
-  storyLabel(e: Errand): string {
-    const arc = requests.arcs.find((a) => a.id === e.arc);
-    return arc ? `Story ${(e.step ?? 0) + 1}/${arc.steps.length}` : '';
+    return dayScreen.showBoard(this);
   }
 
   goToTown(): void {
-    this.hideScreen();
-    this.phase = 'town';
-    this.autosave();
-    this.input.clear();
-    this.renderHud(true);
-    if (this.pendingUps.length) {
-      this.showLevelUps(this.pendingUps);
-      this.pendingUps = [];
-    }
+    return dayScreen.goToTown(this);
   }
 
   confirmSleep(): void {
-    if (this.phase !== 'town') return;
-    const left = this.g.errands.filter((e) => !e.done && !e.missed).length;
-    const where = stayPhase(this.g) === 'tonight' ? 'Go to bed at the ryokan' : 'Go home';
-    if (left === 0) return this.goToNight();
-    this.phase = 'shop';
-    this.ask(`${left} errand${left === 1 ? '' : 's'} left. ${where} and end the day?`, where, 'Not yet', () => this.goToNight(), () => this.goToTown());
+    return dayScreen.confirmSleep(this);
   }
 
   interact(t: Interactable): void {
@@ -1008,154 +894,8 @@ export class Game {
     }
   }
 
-  /**
-   * The night's results: the day's experience counted up line by line, multiplied by
-   * the best combo, and the bonus added to your level bar. The bonus is given as soon
-   * as the screen opens, so skipping the animation loses nothing.
-   */
-  results(): HTMLElement {
-    const t = this.g.today;
-    const done = this.g.errands.filter((e) => e.done).length;
-    const lines: [string, number, number][] = [
-      [`Errands done (of ${this.g.errands.length})`, done, XP.errand],
-      ['Clean visits', t.clean ?? 0, XP.clean],
-      ['New words', new Set(t.newWords).size, XP.newWord],
-      ['Words levelled up', t.levelUps ?? 0, XP.levelUp],
-    ];
-    const points = lines.reduce((sum, [, n, each]) => sum + n * each, 0);
-    const best = t.bestCombo ?? 0;
-    const mult = comboMultiplier(best);
-    const total = Math.round(points * mult);
-    const xpBefore = this.g.xp;
-    if (t.bonus === undefined) {
-      t.bonus = total - points;
-      this.g.xp += t.bonus;
-      if (levelFor(this.g.xp) > levelFor(xpBefore)) t.promotions.push(`You reached level ${levelFor(this.g.xp)}.`);
-    }
-    const xpAfter = this.g.xp;
-    const rows = lines.map(([label, n, each]) => {
-      const count = h('b', { class: 'res-n' }, '0');
-      const pts = h('span', { class: 'res-pts' }, '+0');
-      return { el: h('div', { class: 'res-row' }, h('span', { class: 'res-label' }, label), count, pts), count, pts, n, each };
-    });
-    const pointsEl = h('b', { class: 'chips' }, '0');
-    const multEl = h('b', { class: 'mult' }, `×${mult.toFixed(1)}`);
-    const totalEl = h('div', { class: 'res-total' }, '0 XP');
-    const sum = h('div', { class: 'res-sum' },
-      h('div', { class: 'res-mults' }, pointsEl, h('span', { class: 'times' }, '×'), multEl),
-      h('div', { class: 'res-caption' }, `XP × best combo (${best} in a row)`),
-    );
-    const levelNow = levelFor(xpBefore);
-    const lvLabel = h('span', { class: 'res-lv' }, `Lv ${levelNow}`);
-    const fill = h('i', { style: `width:${Math.round(levelProgress(xpBefore) * 100)}%` });
-    const bar = h('div', { class: 'res-level' }, lvLabel, h('span', { class: 'res-bar' }, fill),
-      h('span', { class: 'res-next' }, `${xpForLevel(levelNow + 1) - xpBefore} XP to Lv ${levelNow + 1}`));
-    const yenLine = h('div', { class: 'res-yen' }, h('span', { class: 'res-label' }, 'Yen earned from errands'), h('b', {}, yen(t.yen ?? 0)));
-    const gr = t.grades ?? { perfect: 0, okay: 0, miss: 0 };
-    const judged = gr.perfect + gr.okay + gr.miss
-      ? h('div', { class: 'res-grades', 'aria-label': `${gr.perfect} perfect, ${gr.okay} okay, ${gr.miss} missed` },
-          h('span', { class: 'g-perfect' }, 'Perfect ', h('b', {}, String(gr.perfect))),
-          h('span', { class: 'g-okay' }, 'Okay ', h('b', {}, String(gr.okay))),
-          h('span', { class: 'g-miss' }, 'Miss ', h('b', {}, String(gr.miss))))
-      : null;
-    const box = h('div', { class: 'results' }, ...rows.map((r) => r.el), judged, sum, totalEl, bar, yenLine);
-    void (async () => {
-      await wait(250);
-      for (const r of rows) {
-        r.el.classList.add('in');
-        await countUp(r.count, r.n, 380);
-        r.pts.textContent = `+${r.n * r.each}`;
-        play(r.pts, 'pop');
-        await wait(120);
-      }
-      sum.classList.add('in');
-      await countUp(pointsEl, points, 450);
-      play(multEl, 'pop');
-      await wait(200);
-      totalEl.classList.add('in');
-      await countUp(totalEl, total, 700, (n) => `${n.toLocaleString('en-US')} XP`);
-      play(totalEl, 'stamp');
-      if (!box.isConnected) return;
-      const r = totalEl.getBoundingClientRect();
-      if (total > 0) confetti(r.left + r.width / 2, r.top + r.height / 2, Math.min(70, 20 + total / 10));
-      // The combo bonus fills the level bar.
-      bar.classList.add('in');
-      await wait(300);
-      const lvAfter = levelFor(xpAfter);
-      if (lvAfter > levelNow) {
-        fill.style.width = '100%';
-        await wait(500);
-        lvLabel.textContent = `Lv ${lvAfter}`;
-        play(lvLabel, 'stamp');
-        bar.classList.add('up');
-      }
-      fill.style.width = `${Math.round(levelProgress(xpAfter) * 100)}%`;
-      bar.querySelector('.res-next')!.textContent = `${xpForLevel(lvAfter + 1) - xpAfter} XP to Lv ${lvAfter + 1}`;
-      yenLine.classList.add('in');
-    })();
-    return box;
-  }
-
   goToNight(): void {
-    this.phase = 'night';
-    this.popup.hide();
-    this.notebook.close();
-    const t = this.g.today;
-    const newWords = [...new Set(t.newWords)];
-    const closer = FRIENDS.filter((f) => pointsOf(this.g, f.id) > (t.friendshipStart[f.id] ?? 0));
-    const cooler = FRIENDS.filter((f) => pointsOf(this.g, f.id) < (t.friendshipStart[f.id] ?? 0));
-    const done = this.g.errands.filter((e) => e.done).length;
-    this.showScreen(
-      h('h2', {}, `Day ${this.g.day} · Night`),
-      h('p', {}, `You finished ${done} of ${this.g.errands.length} errands and looked up ${t.lookups} word${t.lookups === 1 ? '' : 's'}. ¥${this.g.money.toLocaleString('en-US')} left.`),
-      this.results(),
-      t.promotions.length ? h('ul', { class: 'promos' }, t.promotions.map((p) => h('li', {}, p))) : null,
-      closer.length || cooler.length
-        ? h('ul', { class: 'night-friends' }, [...closer, ...cooler].map((f) => {
-            const n = heartsFor(pointsOf(this.g, f.id));
-            return h('li', {}, this.tokens(npcs[f.id].name, false), ' ',
-              h('span', { class: 'hearts' }, '♥'.repeat(n), h('span', { class: 'hearts-empty' }, '♥'.repeat(MAX_HEARTS - n))),
-              closer.includes(f) ? ' You got closer today.' : ' A little cooler today.');
-          }))
-        : null,
-      h('h3', {}, `New words today (${newWords.length})`),
-      newWords.length
-        ? h('ul', { class: 'night-words' }, newWords.map((w) => h('li', {},
-            renderTokens(parseLine(w, vocab), { furigana: ALWAYS, onTap: (tok, el) => this.lookup(tok, el.getBoundingClientRect(), false) }),
-            h('span', { class: 'nb-meaning' }, vocab.get(w)?.meaning ?? ''))))
-        : h('p', { class: 'muted' }, 'No new words today.'),
-      h('h3', {}, `Corrections and notes (${t.corrections.length})`),
-      t.corrections.length
-        ? h('ul', { class: 'nb-corrections' }, t.corrections.map((c) => correctionItem({ ...c, day: this.g.day }, { grammar, lookup: (tok, el) => this.lookup(tok, el.getBoundingClientRect(), false) })))
-        : h('p', { class: 'muted' }, 'A clean day: nothing to correct.'),
-      h('div', { class: 'row' },
-        h('button', { onclick: () => this.notebook.show(this.notebookCtx(), this.g) }, 'Open notebook'),
-        h('button', { class: 'primary', onclick: () => this.sleep() }, 'Sleep (saves) ▶'),
-      ),
-    );
-  }
-
-  sleep(): void {
-    this.combo = 0;
-    this.shownDone.clear();
-    // A whole day went by after a night at the ryokan without checking out: the bill is settled for you.
-    let settled = false;
-    if (stayPhase(this.g) === 'morning') {
-      this.g.money = Math.max(0, this.g.money - STAY_PRICE);
-      checkOut(this.g);
-      settled = true;
-    }
-    this.g.day += 1;
-    this.g.minutes = DAY_START;
-    this.g.today = newDayLog(this.g.friendship);
-    if (settled) this.g.today.promotions.push(`The ryokan put your night's stay (${yen(STAY_PRICE)}) on your card.`);
-    this.planDay();
-    const ok = save(this.g, this.slot);
-    this.town.invalidate();
-    this.wake();
-    this.setDay();
-    this.showMorning();
-    if (!ok) this.toast("Couldn't save in this browser (storage is blocked). You can keep playing.");
+    return dayScreen.goToNight(this);
   }
 
   // ------------------------------------------------------------------ testing hooks
