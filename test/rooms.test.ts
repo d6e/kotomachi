@@ -7,7 +7,7 @@ import { STAFF } from '../src/town/sprites.ts';
 
 test('every place on the street has an inside, the size of the screen', () => {
   for (const b of BUILDINGS) assert.ok(b.door && ROOMS[b.door.place], `${b.id} has a room`);
-  assert.equal(ROOM_PLACES.length, 7);
+  assert.equal(ROOM_PLACES.length, 8);
   for (const place of ROOM_PLACES) {
     const room = ROOMS[place];
     assert.equal(room.rows.length, ROOM_ROWS, place);

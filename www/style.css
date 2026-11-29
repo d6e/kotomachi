@@ -807,3 +807,13 @@ body.pad-tab .toast { bottom: calc(64px + env(safe-area-inset-bottom, 0px)); }
 .pay { list-style: none; padding: 0; margin: 10px 0; display: grid; gap: 6px; }
 .pay li { display: flex; justify-content: space-between; gap: 12px; padding: 6px 12px; border-radius: 10px; background: #f6f9ff; border: 2px solid var(--line); }
 .pay .pay-total { background: #fff1e6; border-color: #ffc4a0; font-size: 18px; }
+
+/* The diner's menu: each dish opens to say what it is and how to ask for it. */
+.cat-item.dish { grid-template-columns: 1fr auto; align-items: start; }
+.cat-item.dish.tried { border-color: #9fd8ae; }
+.dish-how { font-size: 14px; line-height: 1.5; margin-top: 2px; }
+.dish-how summary { cursor: pointer; color: var(--frame); font-weight: 700; }
+.dish-how p { margin: 4px 0; }
+.dish-say { font-size: 18px; line-height: 1.9; }
+.board-line { margin: 8px 0; padding: 6px 10px; background: #2f3a33; color: #f4f1e6; border-radius: 8px; }
+.board-line .muted { color: #c9d3c4; }

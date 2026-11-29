@@ -1,0 +1,204 @@
+{
+ "note": "The diner’s menu: what each dish is and one way to order it. Prices and names are the diner_order variants.",
+ "categories": [
+  {
+   "id": "teishoku",
+   "word": "定食",
+   "en": "Set meals (rice, miso soup and pickles)"
+  },
+  {
+   "id": "ippin",
+   "word": "一品",
+   "en": "Small plates"
+  },
+  {
+   "id": "rice",
+   "word": "ご飯 と 麺",
+   "en": "Rice and noodles"
+  },
+  {
+   "id": "drink",
+   "word": "飲み物",
+   "en": "Drinks"
+  },
+  {
+   "id": "off",
+   "word": "メニュー に ない",
+   "en": "Not on the menu: ask the cook"
+  }
+ ],
+ "dishes": [
+  {
+   "id": "tonjiru",
+   "cat": "teishoku",
+   "what": "A big bowl of miso soup full of pork and root vegetables, with rice and pickles. The warm-up classic.",
+   "order": "豚汁 定食 を 大盛り で お願いします=お願いする 。",
+   "order_en": "The tonjiru set with a big helping of rice, please."
+  },
+  {
+   "id": "shogayaki",
+   "cat": "teishoku",
+   "what": "Thin pork fried in ginger and soy, on shredded cabbage, with rice and miso soup.",
+   "order": "生姜焼き 定食 を 普通 で お願いします=お願いする 。",
+   "order_en": "The ginger pork set with regular rice, please."
+  },
+  {
+   "id": "sakana",
+   "cat": "teishoku",
+   "what": "Grilled fish of the day, salmon or mackerel, with rice, miso soup and pickles. You pick the fish.",
+   "order": "焼き魚 定食 、 さば で お願いします=お願いする 。",
+   "order_en": "The grilled fish set, mackerel, please."
+  },
+  {
+   "id": "karaage",
+   "cat": "teishoku",
+   "what": "Japanese fried chicken with a wedge of lemon. Ask for the lemon 別で if you’d rather squeeze it yourself.",
+   "order": "唐揚げ 定食 、 レモン は 別 で お願いします=お願いする 。",
+   "order_en": "The karaage set, lemon on the side, please."
+  },
+  {
+   "id": "nikujaga",
+   "cat": "teishoku",
+   "what": "Beef, potato and onion simmered sweet in soy: home cooking, served with rice and miso soup.",
+   "order": "肉じゃが 定食 を 少なめ で お願いします=お願いする 。",
+   "order_en": "The nikujaga set with a bit less rice, please."
+  },
+  {
+   "id": "tamagoyaki",
+   "cat": "ippin",
+   "what": "A rolled omelette, cooked in layers. Sweet, or dashimaki made with stock.",
+   "order": "卵焼き 、 甘い の で お願いします=お願いする 。",
+   "order_en": "Tamagoyaki, the sweet kind, please."
+  },
+  {
+   "id": "wiener",
+   "cat": "ippin",
+   "what": "Little sausages cut so they curl up like octopuses (or crabs). A lunchbox favourite.",
+   "order": "タコさんウインナー を お願いします=お願いする 。",
+   "order_en": "Octopus sausages, please."
+  },
+  {
+   "id": "potesara",
+   "cat": "ippin",
+   "what": "Japanese potato salad: mashed potato with cucumber, carrot and mayonnaise.",
+   "order": "ポテトサラダ を お願いします=お願いする 。",
+   "order_en": "Potato salad, please."
+  },
+  {
+   "id": "hiyayakko",
+   "cat": "ippin",
+   "what": "A block of chilled tofu topped with green onion, grated ginger and soy sauce.",
+   "order": "冷奴 、 ネギ 抜き で お願いします=お願いする 。",
+   "order_en": "Chilled tofu without the green onion, please."
+  },
+  {
+   "id": "oden",
+   "cat": "ippin",
+   "what": "Daikon, eggs, fish cakes and konnyaku simmered for hours in a light broth. You pick the pieces.",
+   "order": "おでん 、 大根 と 卵 を お願いします=お願いする 。",
+   "order_en": "Oden: daikon and an egg, please."
+  },
+  {
+   "id": "edamame",
+   "cat": "ippin",
+   "what": "Soybeans boiled in the pod and salted. Squeeze them out with your teeth.",
+   "order": "枝豆 を お願いします=お願いする 。",
+   "order_en": "Edamame, please."
+  },
+  {
+   "id": "miso",
+   "cat": "ippin",
+   "what": "A bowl of miso soup on its own, with tofu and wakame.",
+   "order": "味噌汁 を お願いします=お願いする 。",
+   "order_en": "A miso soup, please."
+  },
+  {
+   "id": "onigiri",
+   "cat": "rice",
+   "what": "A rice ball wrapped in nori, with a filling: plum, salmon, bonito or kelp.",
+   "order": "おにぎり 、 鮭 で お願いします=お願いする 。",
+   "order_en": "A salmon onigiri, please."
+  },
+  {
+   "id": "ochazuke",
+   "cat": "rice",
+   "what": "Rice with hot green tea or broth poured over, topped with plum, salmon or nori. The late-night finish.",
+   "order": "お茶漬け 、 梅 で お願いします=お願いする 。",
+   "order_en": "Ochazuke with plum, please."
+  },
+  {
+   "id": "napolitan",
+   "cat": "rice",
+   "what": "Spaghetti fried with ketchup, onion, green pepper and sausage: a Japanese diner classic, nothing to do with Naples.",
+   "order": "ナポリタン 、 粉チーズ たっぷり で お願いします=お願いする 。",
+   "order_en": "Napolitan with lots of grated cheese, please."
+  },
+  {
+   "id": "curry",
+   "cat": "rice",
+   "what": "Thick, mild Japanese curry over rice.",
+   "order": "カレーライス を 大盛り で お願いします=お願いする 。",
+   "order_en": "Curry rice with a big helping, please."
+  },
+  {
+   "id": "beer",
+   "cat": "drink",
+   "what": "A large bottle of beer to share, with small glasses.",
+   "order": "瓶ビール を 一本 、 グラス 二つ で お願いします=お願いする 。",
+   "order_en": "A bottle of beer and two glasses, please."
+  },
+  {
+   "id": "atsukan",
+   "cat": "drink",
+   "what": "Sake warmed in a small flask. Ask for 熱め (hot) or ぬるめ (just warm).",
+   "order": "熱燗 、 ぬるめ で お願いします=お願いする 。",
+   "order_en": "Hot sake, just warm, please."
+  },
+  {
+   "id": "omurice",
+   "cat": "off",
+   "what": "Fried ketchup rice wrapped in an omelette. Not on the menu, but the cook can make it if he has eggs.",
+   "order": "メニュー に ない ん=の です けど 、 オムライス 、 できます=できる か ？",
+   "order_en": "It’s not on the menu, but could you make omurice?"
+  },
+  {
+   "id": "tkg",
+   "cat": "off",
+   "what": "A raw egg stirred into hot rice with a dash of soy sauce. Simple and loved.",
+   "order": "メニュー に ない ん=の です けど 、 卵かけご飯 、 できます=できる か ？",
+   "order_en": "It’s not on the menu, but could you make egg on rice?"
+  },
+  {
+   "id": "yakiudon",
+   "cat": "off",
+   "what": "Thick udon noodles fried with cabbage and pork in soy sauce.",
+   "order": "メニュー に ない ん=の です けど 、 焼きうどん 、 できます=できる か ？",
+   "order_en": "It’s not on the menu, but could you make fried udon?"
+  },
+  {
+   "id": "oyakodon",
+   "cat": "off",
+   "what": "Chicken and egg simmered and served on rice. Ask, and see what the cook says.",
+   "order": "メニュー に ない ん=の です けど 、 親子丼 、 できます=できる か ？",
+   "order_en": "It’s not on the menu, but could you make oyakodon?"
+  }
+ ],
+ "specials": [
+  "tonjiru",
+  "oden",
+  "sakana",
+  "nikujaga",
+  "shogayaki",
+  "karaage",
+  "curry"
+ ],
+ "soldOut": [
+  "napolitan",
+  "potesara",
+  "karaage",
+  "edamame",
+  "curry",
+  "nikujaga",
+  "hiyayakko"
+ ]
+}

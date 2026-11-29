@@ -454,5 +454,53 @@
   "title": "～から (because)",
   "note": "Put から after a reason to say 'because': コーヒーが好きだから (because I like coffee). Add です to answer politely: 好きだからです.",
   "example": "コーヒー が 好き だ から です 。"
+ },
+ {
+  "id": "oomori",
+  "title": "大盛り / 普通 / 少なめ: how much rice",
+  "note": "At a diner the rice comes in three sizes: 大盛り (a big helping), 普通 (regular) and 少なめ (a bit less). Say the size with で: 大盛りでお願いします. 大きい describes how big a thing is, not a helping.",
+  "example": "大盛り で お願いします=お願いする 。"
+ },
+ {
+  "id": "okawari",
+  "title": "おかわり: seconds",
+  "note": "おかわり is a second helping or a refill. Ask with おかわりお願いします or おかわりをください. If you're full: もうお腹いっぱいです.",
+  "example": "おかわり を ください 。"
+ },
+ {
+  "id": "okaikei",
+  "title": "お会計 / お勘定: the bill",
+  "note": "To ask for the bill: お会計お願いします. At diners and bars you'll also hear お勘定お願いします. You often pay at the counter, not the table.",
+  "example": "お会計=会計 お願いします=お願いする 。"
+ },
+ {
+  "id": "betsu",
+  "title": "別で: on the side",
+  "note": "別 means separate. ～は別でお願いします asks for something on the side: レモンは別でお願いします, ソースは別でお願いします.",
+  "example": "レモン は 別 で お願いします=お願いする 。"
+ },
+ {
+  "id": "no_one",
+  "title": "の: the one",
+  "note": "After an adjective, の stands for the thing itself: 甘いの = the sweet one, 大きいの = the big one, 熱いの = a hot one. Without の, 甘いでお願いします doesn't work.",
+  "example": "甘い の で お願いします=お願いする 。"
+ },
+ {
+  "id": "nuki",
+  "title": "～抜きで: hold the ~",
+  "note": "抜き after a food means without it: ネギ抜きで (no green onion), わさび抜きで (no wasabi). Add お願いします to ask politely.",
+  "example": "ネギ 抜き で お願いします=お願いする 。"
+ },
+ {
+  "id": "dekimasuka",
+  "title": "～できますか: can you make ~?",
+  "note": "To ask for something that isn't on the menu: メニューにないんですけど、[dish]、できますか？ ないんですけど (it isn't there, but…) softens the ask. With できる, the dish takes が or no particle, never を.",
+  "example": "オムライス 、 できます=できる か ？"
+ },
+ {
+  "id": "kirashite",
+  "title": "切らしている / ～なら: out of it, but…",
+  "note": "切らしている means a shop has run out of something: 鶏肉を切らしている = we're out of chicken. なら offers what is possible instead: 玉子丼ならできる = a tamagodon, that I can do. Settle for it with で: じゃあ、玉子丼でお願いします.",
+  "example": "卵 なら ある よ 。"
  }
 ]

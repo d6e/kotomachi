@@ -53,6 +53,7 @@ const COUNTERS: Record<string, Pick<Theme, 'counterTop' | 'counterFront' | 'coun
   denki: { counterTop: 'tileA', counterFront: 'roofB', counterBand: 'gold' },
   maidcafe: { counterTop: 'white', counterFront: 'flowerA', counterBand: 'white' },
   arcade: { counterTop: 'tileA', counterFront: 'roofG', counterBand: 'gold' },
+  diner: { counterTop: 'woodHi', counterFront: 'wood', counterBand: 'noren' },
 };
 
 const isWall = (c: string) => c === '#';
@@ -208,6 +209,13 @@ export function drawRoom(room: RoomDef, measure: Measure): RoomArt {
         case 'C':
           crane(b, x, y, tx + ty);
           break;
+        case 'v':
+        case 'V':
+          stool(b, x, y);
+          break;
+        case 'K':
+          specialsBoard(b, x, y);
+          break;
       }
     }
 
@@ -220,12 +228,13 @@ export function drawRoom(room: RoomDef, measure: Measure): RoomArt {
   // Counters, on their own layer over the staff.
   for (let ty = 0; ty < ROOM_ROWS; ty++)
     for (let tx = 0; tx < ROOM_COLS; tx++) {
-      const isCounter = (i: number) => cell(i, ty) === '=' || (cell(i, ty) === 'm' && (cell(i - 1, ty) === '=' || cell(i + 1, ty) === '='));
+      const isCounter = (i: number) => cell(i, ty) === '=' || cell(i, ty) === 'y' || (cell(i, ty) === 'm' && (cell(i - 1, ty) === '=' || cell(i + 1, ty) === '='));
       if (!isCounter(tx) || isCounter(tx - 1)) continue;
       let n = 1;
       while (isCounter(tx + n)) n++;
       counter(front, b, tx * TILE, ty * TILE, n, theme);
       for (let i = 0; i < n; i++) if (cell(tx + i, ty) === 'm') register(front, (tx + i) * TILE, ty * TILE);
+      for (let i = 0; i < n; i++) if (cell(tx + i, ty) === 'y') menuStand(front, (tx + i) * TILE, ty * TILE);
     }
 
   // In the bath, whoever is soaking is in the water up to the shoulders, and steam rises.
@@ -317,6 +326,16 @@ function decorate(b: Buf, signs: SignSpot[], measure: Measure, room: RoomDef, th
       }
       signAt(15 * TILE + 4);
       windowPane(b, 2 * TILE + 2, mid + 2, 28, 18);
+      break;
+    }
+    case 'diner': {
+      // A hatch to the kitchen behind the cook, and paper tags of the dishes along the wall.
+      const x = 6 * TILE + 4;
+      b.box(x, mid, 3 * TILE - 8, wallH - 10, 'darkSh');
+      b.rect(x + 2, mid + 2, 3 * TILE - 12, 2, 'lampLight');
+      for (const [cx, word] of [[168, '豚汁'], [206, '卵焼き'], [250, 'おでん']] as const)
+        signBoard(b, signs, measure, cx, mid + 1, word);
+      signAt(60);
       break;
     }
     case 'station':
@@ -581,6 +600,37 @@ function counter(front: Buf, base: Buf, x: number, y: number, n: number, t: Them
     base.shadow(x + i, y + 16);
     base.shadow(x + i, y + 17);
   }
+}
+
+/** A low round stool at the diner's counter, with a red seat. */
+function stool(b: Buf, x: number, y: number): void {
+  b.ellipseShadow(x + 8, y + 14, 5, 1.6);
+  b.rect(x + 7, y + 8, 2, 6, 'greySh');
+  b.rect(x + 5, y + 13, 6, 1, 'greySh');
+  b.box(x + 3, y + 4, 10, 5, 'roofA');
+  b.rect(x + 4, y + 5, 8, 1, 'roofAHi');
+}
+
+/** The specials board (本日のおすすめ): a chalkboard on an easel. */
+function specialsBoard(b: Buf, x: number, y: number): void {
+  b.ellipseShadow(x + 8, y + 15, 6, 1.5);
+  b.rect(x + 3, y + 10, 1, 5, 'woodSh');
+  b.rect(x + 12, y + 10, 1, 5, 'woodSh');
+  b.box(x + 1, y - 6, 14, 17, 'wood');
+  b.box(x + 2, y - 5, 12, 14, 'chalk');
+  b.rect(x + 4, y - 3, 8, 1, 'white');
+  b.rect(x + 4, y, 6, 1, 'flowerB');
+  b.rect(x + 4, y + 3, 7, 1, 'white');
+  b.rect(x + 4, y + 6, 4, 1, 'flowerA');
+}
+
+/** A little stand-up menu on the counter. */
+function menuStand(front: Buf, x: number, y: number): void {
+  front.box(x + 4, y - 12, 9, 10, 'woodSh');
+  front.rect(x + 5, y - 11, 7, 8, 'sign');
+  front.rect(x + 6, y - 9, 5, 1, 'ink');
+  front.rect(x + 6, y - 7, 4, 1, 'ink');
+  front.rect(x + 6, y - 5, 5, 1, 'ink');
 }
 
 function register(front: Buf, x: number, y: number): void {
@@ -860,6 +910,32 @@ const genericKeepsake: Mini = (b, x, base) => b.box(x + 1, base - 5, 5, 5, 'gold
 export const KEEPSAKE_ART: Record<string, Mini> = {
   // Photos from the first outing with each friend.
   ...Object.fromEntries((['yuki', 'tanaka', 'mori', 'server', 'kobayashi'] as const).map((f) => [`photo_${f}`, photoMini(f)])),
+  // The diner regulars' thank-yous.
+  minicar: (b, x, base) => {
+    b.box(x, base - 4, 7, 3, 'stripe2');
+    b.rect(x + 2, base - 6, 3, 2, 'stripe2');
+    b.set(x + 3, base - 5, 'glass');
+    b.set(x + 1, base - 1, 'out');
+    b.set(x + 5, base - 1, 'out');
+  },
+  hashioki: (b, x, base) => {
+    b.box(x, base - 3, 6, 3, 'white');
+    b.set(x + 1, base - 4, 'white');
+    b.set(x + 4, base - 4, 'white');
+    b.set(x + 2, base - 2, 'eye');
+    b.set(x + 4, base - 2, 'eye');
+  },
+  yunomi: (b, x, base) => {
+    b.box(x + 1, base - 6, 5, 6, 'trunk');
+    b.rect(x + 2, base - 5, 3, 1, 'woodHi');
+    b.rect(x + 2, base - 3, 3, 1, 'trunkSh');
+  },
+  nigaoe: (b, x, base) => {
+    b.box(x, base - 7, 6, 7, 'white');
+    b.rect(x + 2, base - 6, 2, 1, 'hair');
+    b.rect(x + 2, base - 5, 2, 2, 'skin');
+    b.rect(x + 1, base - 3, 4, 2, 'top');
+  },
   mug: (b, x, base) => {
     b.box(x + 1, base - 5, 4, 5, 'white');
     b.rect(x + 5, base - 4, 1, 2, 'out');

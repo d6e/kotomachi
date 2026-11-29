@@ -28,7 +28,10 @@ export type RoomCell = ' ' | '#' | '.' | 'D' | 'S' | '=' | 'h' | 'H' | 'f' | 'm'
   // In 秋葉原: 'B' the tall buildings behind the street, 'R' the road, 'z' the crossing
   // over it (walkable), 'E' the station's front, 'G' a row of capsule-toy machines,
   // 'C' a crane game in the arcade.
-  | 'B' | 'R' | 'z' | 'E' | 'G' | 'C';
+  | 'B' | 'R' | 'z' | 'E' | 'G' | 'C'
+  // At the diner: 'v' a stool at the counter, 'V' the stool a regular sits on, 'y' the menu
+  // stand on the counter, 'K' the specials board.
+  | 'v' | 'V' | 'y' | 'K';
 
 /** The places you can reach by train: the town you arrive in, and the places in it. */
 export type TripPlace = 'kamakura' | 'shrine' | 'omiyage' | 'hakone' | 'ryokan' | 'washitsu' | 'onsen'
@@ -37,7 +40,9 @@ export type TripPlace = 'kamakura' | 'shrine' | 'omiyage' | 'hakone' | 'ryokan' 
 export type Scene = DoorPlace | TripPlace;
 
 /** Things in a room you can use: the catalog at the post office, your shelf at home. */
-export type ThingId = 'catalog' | 'shelf' | 'tickets' | 'baiten' | 'rest' | 'gacha';
+export type ThingId = 'catalog' | 'shelf' | 'tickets' | 'baiten' | 'rest' | 'gacha'
+  // At the diner: the menu on the counter, the specials board, and the regular on the end stool.
+  | 'menu' | 'specials' | 'guest';
 
 /** Something bought for your room, and where it goes. */
 export interface DecorItem {
@@ -163,6 +168,29 @@ export const ROOMS: Record<DoorPlace, RoomDef> = {
       ' #.ctc..ctc..ctc..# ',
       ' #................# ',
       ' #.ctc..ctc..ctc..# ',
+      ' #p..............p# ',
+      ' ########D######### ',
+      '                    ',
+    ],
+  },
+  diner: {
+    place: 'diner',
+    floor: 'wood',
+    wall: 'cream',
+    sign: 'お品書き',
+    staff: 'taisho',
+    things: [{ cell: 'y', id: 'menu' }, { cell: 'K', id: 'specials' }, { cell: 'V', id: 'guest' }],
+    rows: [
+      '                    ',
+      '                    ',
+      ' ################## ',
+      ' ################## ',
+      ' #fhh...S...hhK..p# ',
+      ' #=====y=====.....# ',
+      ' #v.v.v...v.V.....# ',
+      ' #................# ',
+      ' #.ctc.......ctc..# ',
+      ' #................# ',
       ' #p..............p# ',
       ' ########D######### ',
       '                    ',

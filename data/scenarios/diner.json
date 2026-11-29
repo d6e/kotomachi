@@ -1,0 +1,1594 @@
+{
+ "id": "diner_order",
+ "title": "Eating at the diner",
+ "place": "diner",
+ "npc": "taisho",
+ "maxStage": 4,
+ "start": "greet",
+ "variants": [
+  {
+   "id": "tonjiru",
+   "price": 800,
+   "slots": {
+    "dish": "豚汁 定食",
+    "dish_en": "pork miso soup set meal",
+    "hello": "いらっしゃい 。 どうぞ 、 空いて=空く いる 席 に 。",
+    "hello_en": "Welcome. Sit anywhere that’s free.",
+    "served": "豚汁 定食",
+    "served_en": "pork miso soup set meal"
+   }
+  },
+  {
+   "id": "shogayaki",
+   "price": 900,
+   "slots": {
+    "dish": "生姜焼き 定食",
+    "dish_en": "ginger pork set meal",
+    "hello": "いらっしゃい 。 どうぞ 、 空いて=空く いる 席 に 。",
+    "hello_en": "Welcome. Sit anywhere that’s free.",
+    "served": "生姜焼き 定食",
+    "served_en": "ginger pork set meal"
+   }
+  },
+  {
+   "id": "sakana",
+   "price": 900,
+   "slots": {
+    "dish": "焼き魚 定食",
+    "dish_en": "grilled fish set meal",
+    "hello": "いらっしゃい 。 どうぞ 、 空いて=空く いる 席 に 。",
+    "hello_en": "Welcome. Sit anywhere that’s free.",
+    "served": "焼き魚 定食",
+    "served_en": "grilled fish set meal"
+   }
+  },
+  {
+   "id": "karaage",
+   "price": 850,
+   "slots": {
+    "dish": "唐揚げ 定食",
+    "dish_en": "fried chicken set meal",
+    "hello": "いらっしゃい 。 どうぞ 、 空いて=空く いる 席 に 。",
+    "hello_en": "Welcome. Sit anywhere that’s free.",
+    "served": "唐揚げ 定食",
+    "served_en": "fried chicken set meal"
+   }
+  },
+  {
+   "id": "nikujaga",
+   "price": 850,
+   "slots": {
+    "dish": "肉じゃが 定食",
+    "dish_en": "meat and potato stew set meal",
+    "hello": "いらっしゃい 。 どうぞ 、 空いて=空く いる 席 に 。",
+    "hello_en": "Welcome. Sit anywhere that’s free.",
+    "served": "肉じゃが 定食",
+    "served_en": "meat and potato stew set meal"
+   }
+  },
+  {
+   "id": "tamagoyaki",
+   "price": 400,
+   "slots": {
+    "dish": "卵焼き",
+    "dish_en": "rolled omelette",
+    "hello": "いらっしゃい 。 どうぞ 、 空いて=空く いる 席 に 。",
+    "hello_en": "Welcome. Sit anywhere that’s free.",
+    "served": "卵焼き",
+    "served_en": "rolled omelette"
+   }
+  },
+  {
+   "id": "wiener",
+   "price": 350,
+   "slots": {
+    "dish": "タコさんウインナー",
+    "dish_en": "octopus sausages",
+    "hello": "いらっしゃい 。 どうぞ 、 空いて=空く いる 席 に 。",
+    "hello_en": "Welcome. Sit anywhere that’s free.",
+    "served": "タコさんウインナー",
+    "served_en": "octopus sausages"
+   }
+  },
+  {
+   "id": "potesara",
+   "price": 350,
+   "slots": {
+    "dish": "ポテトサラダ",
+    "dish_en": "potato salad",
+    "hello": "いらっしゃい 。 どうぞ 、 空いて=空く いる 席 に 。",
+    "hello_en": "Welcome. Sit anywhere that’s free.",
+    "served": "ポテトサラダ",
+    "served_en": "potato salad"
+   }
+  },
+  {
+   "id": "hiyayakko",
+   "price": 300,
+   "slots": {
+    "dish": "冷奴",
+    "dish_en": "chilled tofu",
+    "hello": "いらっしゃい 。 どうぞ 、 空いて=空く いる 席 に 。",
+    "hello_en": "Welcome. Sit anywhere that’s free.",
+    "served": "冷奴",
+    "served_en": "chilled tofu"
+   }
+  },
+  {
+   "id": "oden",
+   "price": 500,
+   "slots": {
+    "dish": "おでん",
+    "dish_en": "oden",
+    "hello": "いらっしゃい 。 どうぞ 、 空いて=空く いる 席 に 。",
+    "hello_en": "Welcome. Sit anywhere that’s free.",
+    "served": "おでん",
+    "served_en": "oden"
+   }
+  },
+  {
+   "id": "edamame",
+   "price": 300,
+   "slots": {
+    "dish": "枝豆",
+    "dish_en": "edamame",
+    "hello": "いらっしゃい 。 どうぞ 、 空いて=空く いる 席 に 。",
+    "hello_en": "Welcome. Sit anywhere that’s free.",
+    "served": "枝豆",
+    "served_en": "edamame"
+   }
+  },
+  {
+   "id": "onigiri",
+   "price": 200,
+   "slots": {
+    "dish": "おにぎり",
+    "dish_en": "a rice ball",
+    "hello": "いらっしゃい 。 どうぞ 、 空いて=空く いる 席 に 。",
+    "hello_en": "Welcome. Sit anywhere that’s free.",
+    "served": "おにぎり",
+    "served_en": "a rice ball"
+   }
+  },
+  {
+   "id": "ochazuke",
+   "price": 450,
+   "slots": {
+    "dish": "お茶漬け",
+    "dish_en": "ochazuke (rice in tea)",
+    "hello": "いらっしゃい 。 どうぞ 、 空いて=空く いる 席 に 。",
+    "hello_en": "Welcome. Sit anywhere that’s free.",
+    "served": "お茶漬け",
+    "served_en": "ochazuke (rice in tea)"
+   }
+  },
+  {
+   "id": "napolitan",
+   "price": 750,
+   "slots": {
+    "dish": "ナポリタン",
+    "dish_en": "spaghetti napolitan",
+    "hello": "いらっしゃい 。 どうぞ 、 空いて=空く いる 席 に 。",
+    "hello_en": "Welcome. Sit anywhere that’s free.",
+    "served": "ナポリタン",
+    "served_en": "spaghetti napolitan"
+   }
+  },
+  {
+   "id": "curry",
+   "price": 750,
+   "slots": {
+    "dish": "カレーライス",
+    "dish_en": "curry rice",
+    "hello": "いらっしゃい 。 どうぞ 、 空いて=空く いる 席 に 。",
+    "hello_en": "Welcome. Sit anywhere that’s free.",
+    "served": "カレーライス",
+    "served_en": "curry rice"
+   }
+  },
+  {
+   "id": "miso",
+   "price": 150,
+   "slots": {
+    "dish": "味噌汁",
+    "dish_en": "miso soup",
+    "hello": "いらっしゃい 。 どうぞ 、 空いて=空く いる 席 に 。",
+    "hello_en": "Welcome. Sit anywhere that’s free.",
+    "served": "味噌汁",
+    "served_en": "miso soup"
+   }
+  },
+  {
+   "id": "beer",
+   "price": 550,
+   "slots": {
+    "dish": "瓶ビール",
+    "dish_en": "a bottle of beer",
+    "hello": "いらっしゃい 。 どうぞ 、 空いて=空く いる 席 に 。",
+    "hello_en": "Welcome. Sit anywhere that’s free.",
+    "served": "瓶ビール",
+    "served_en": "a bottle of beer"
+   }
+  },
+  {
+   "id": "atsukan",
+   "price": 500,
+   "slots": {
+    "dish": "熱燗",
+    "dish_en": "hot sake",
+    "hello": "いらっしゃい 。 どうぞ 、 空いて=空く いる 席 に 。",
+    "hello_en": "Welcome. Sit anywhere that’s free.",
+    "served": "熱燗",
+    "served_en": "hot sake"
+   }
+  },
+  {
+   "id": "omurice",
+   "price": 800,
+   "slots": {
+    "dish": "オムライス",
+    "dish_en": "omurice",
+    "hello": "いらっしゃい 。 どうぞ 、 空いて=空く いる 席 に 。",
+    "hello_en": "Welcome. Sit anywhere that’s free.",
+    "have": "卵 と ケチャップ",
+    "have_en": "eggs and ketchup",
+    "served": "オムライス",
+    "served_en": "omurice"
+   }
+  },
+  {
+   "id": "tkg",
+   "price": 300,
+   "slots": {
+    "dish": "卵かけご飯",
+    "dish_en": "egg on rice",
+    "hello": "いらっしゃい 。 どうぞ 、 空いて=空く いる 席 に 。",
+    "hello_en": "Welcome. Sit anywhere that’s free.",
+    "have": "いい 卵",
+    "have_en": "good eggs",
+    "served": "卵かけご飯",
+    "served_en": "egg on rice"
+   }
+  },
+  {
+   "id": "yakiudon",
+   "price": 700,
+   "slots": {
+    "dish": "焼きうどん",
+    "dish_en": "fried udon",
+    "hello": "いらっしゃい 。 どうぞ 、 空いて=空く いる 席 に 。",
+    "hello_en": "Welcome. Sit anywhere that’s free.",
+    "have": "うどん と キャベツ",
+    "have_en": "udon and cabbage",
+    "served": "焼きうどん",
+    "served_en": "fried udon"
+   }
+  },
+  {
+   "id": "oyakodon",
+   "price": 600,
+   "slots": {
+    "dish": "親子丼",
+    "dish_en": "oyakodon (chicken and egg on rice)",
+    "hello": "いらっしゃい 。 どうぞ 、 空いて=空く いる 席 に 。",
+    "hello_en": "Welcome. Sit anywhere that’s free.",
+    "served": "玉子丼",
+    "served_en": "tamagodon (egg on rice)"
+   }
+  }
+ ],
+ "nodes": {
+  "greet": {
+   "line": "$hello",
+   "gloss": "$hello_en",
+   "targets": [
+    "いらっしゃい",
+    "こんばんは"
+   ],
+   "grammar": [
+    "greetings_time"
+   ],
+   "maxMode": 2,
+   "choices": [
+    {
+     "text": "こんばんは 。",
+     "gloss": "Good evening.",
+     "result": "success"
+    },
+    {
+     "text": "おはようございます 。",
+     "gloss": "Good morning.",
+     "result": "npc_amused",
+     "reaction": "はは 、 もう 夜 だ よ 。 こんばんは 。",
+     "note": "It’s evening, so こんばんは. おはようございます is for the morning.",
+     "grammar": "greetings_time"
+    },
+    {
+     "text": "ごちそうさまでした 。",
+     "gloss": "Thank you for the meal.",
+     "result": "npc_amused",
+     "reaction": "まだ 何 も 食べて=食べる いない=いる よ 。",
+     "note": "ごちそうさまでした is for after you’ve eaten. Coming in, say こんばんは.",
+     "grammar": "gochisousama"
+    },
+    {
+     "text": "どうも 。",
+     "gloss": "Hi. (very short)",
+     "result": "success",
+     "grade": "okay",
+     "note": "どうも works as a quick hello, but with someone you don’t know yet こんばんは is warmer."
+    }
+   ],
+   "next": {
+    "success": "tea"
+   }
+  },
+  "tea": {
+   "line": "はい 、 お茶 。 熱い から 気をつけて=気をつける ね 。",
+   "gloss": "Here, some tea. It’s hot, so careful.",
+   "targets": [
+    "お茶",
+    "熱い",
+    "気をつける"
+   ],
+   "grammar": [
+    "kiwotsukete",
+    "kara_because"
+   ],
+   "maxMode": 2,
+   "choices": [
+    {
+     "text": "ありがとうございます 。",
+     "gloss": "Thank you.",
+     "result": "success"
+    },
+    {
+     "text": "いってきます 。",
+     "gloss": "I’m off!",
+     "result": "npc_amused",
+     "reaction": "はは 、 今 来た=来る ところ でしょう=です 。",
+     "note": "いってきます is for leaving home. For the tea, say ありがとうございます.",
+     "grammar": "ittekimasu"
+    },
+    {
+     "text": "おやすみなさい 。",
+     "gloss": "Good night.",
+     "result": "npc_amused",
+     "reaction": "まだ 寝ない=寝る で ね 。",
+     "note": "おやすみなさい is for going to bed. For the tea, say ありがとうございます."
+    },
+    {
+     "text": "どうも 。",
+     "gloss": "Thanks. (short)",
+     "result": "success",
+     "grade": "okay",
+     "note": "どうも is a fine quick thanks. ありがとうございます is the full polite one."
+    }
+   ],
+   "next": {
+    "success": "order"
+   }
+  },
+  "order": {
+   "onlyFor": [
+    "tonjiru",
+    "shogayaki",
+    "sakana",
+    "karaage",
+    "nikujaga",
+    "tamagoyaki",
+    "wiener",
+    "potesara",
+    "hiyayakko",
+    "oden",
+    "edamame",
+    "onigiri",
+    "ochazuke",
+    "napolitan",
+    "curry",
+    "miso",
+    "beer",
+    "atsukan"
+   ],
+   "line": "何 に する ？",
+   "gloss": "What’ll it be?",
+   "targets": [
+    "何",
+    "注文",
+    "お願いする"
+   ],
+   "grammar": [
+    "onegai",
+    "wo_object"
+   ],
+   "choices": [
+    {
+     "text": "$dish を お願いします=お願いする 。",
+     "gloss": "$dish_en, please.",
+     "result": "success"
+    },
+    {
+     "text": "$dish が お願いします=お願いする 。",
+     "gloss": "(wrong particle)",
+     "result": "npc_puzzled",
+     "reaction": "$dish ね ？",
+     "note": "The thing you order takes を: [dish]をお願いします.",
+     "grammar": "wo_object"
+    },
+    {
+     "text": "$dish を 食べました=食べる 。",
+     "gloss": "I ate $dish_en.",
+     "result": "npc_amused",
+     "reaction": "はは 、 これ から でしょう=です 。 $dish ね ？",
+     "note": "食べました is past: “I ate”. To order, say [dish]をお願いします.",
+     "grammar": "onegai"
+    },
+    {
+     "text": "$dish 。",
+     "gloss": "$dish_en. (curt)",
+     "result": "success",
+     "grade": "okay",
+     "note": "Right meaning, but just the name is a bit curt: add をお願いします.",
+     "grammar": "onegai"
+    }
+   ],
+   "tiles": {
+    "answers": [
+     [
+      "$dish",
+      "を",
+      "お願いします=お願いする"
+     ],
+     [
+      "$dish",
+      "を",
+      "ください"
+     ]
+    ],
+    "decoys": [
+     "が",
+     "食べました=食べる",
+     "に"
+    ]
+   },
+   "blank": {
+    "before": "$dish",
+    "after": "お願いします=お願いする 。",
+    "answers": [
+     "を"
+    ]
+   },
+   "recast": "何 に する ？",
+   "next": {
+    "success": "order_off"
+   }
+  },
+  "order_off": {
+   "onlyFor": [
+    "omurice",
+    "tkg",
+    "yakiudon",
+    "oyakodon"
+   ],
+   "line": "何 に する ？",
+   "gloss": "What’ll it be?",
+   "targets": [
+    "メニュー",
+    "ない",
+    "できる",
+    "けど"
+   ],
+   "grammar": [
+    "dekimasuka"
+   ],
+   "choices": [
+    {
+     "text": "メニュー に ない ん=の です けど 、 $dish 、 できます=できる か ？",
+     "gloss": "It’s not on the menu, but could you make $dish_en?",
+     "result": "success"
+    },
+    {
+     "text": "$dish を できます=できる か ？",
+     "gloss": "(wrong particle)",
+     "result": "npc_puzzled",
+     "reaction": "$dish が できる か って ？",
+     "note": "With できる the dish takes が, or no particle at all: [dish]、できますか？",
+     "grammar": "dekimasuka"
+    },
+    {
+     "text": "$dish は メニュー です か ？",
+     "gloss": "Is $dish_en a menu?",
+     "result": "npc_puzzled",
+     "reaction": "メニュー に は ない けど … 食べたい=食べる の ？",
+     "note": "To ask for something that isn’t on the menu: メニューにないんですけど、[dish]、できますか？",
+     "grammar": "dekimasuka"
+    },
+    {
+     "text": "$dish 、 作って=作る 。",
+     "gloss": "Make $dish_en. (blunt)",
+     "result": "success",
+     "grade": "okay",
+     "note": "Right meaning, but 作って on its own is an order. Ask: [dish]、できますか？",
+     "grammar": "dekimasuka"
+    }
+   ],
+   "tiles": {
+    "answers": [
+     [
+      "$dish",
+      "できます=できる",
+      "か ？"
+     ],
+     [
+      "$dish",
+      "は",
+      "できます=できる",
+      "か ？"
+     ]
+    ],
+    "decoys": [
+     "を",
+     "作って=作る",
+     "ください"
+    ]
+   },
+   "blank": {
+    "before": "メニュー に ない ん=の です けど 、 $dish 、",
+    "after": "か ？",
+    "answers": [
+     "できます"
+    ]
+   },
+   "recast": "何 が 食べたい=食べる ？",
+   "next": {
+    "success": "off_yes"
+   }
+  },
+  "off_yes": {
+   "onlyFor": [
+    "omurice",
+    "tkg",
+    "yakiudon"
+   ],
+   "line": "$dish か 。 $have 、 ある よ 。 いい よ 、 作る よ 。",
+   "gloss": "$dish_en, huh. I’ve got $have_en. Sure, I’ll make it.",
+   "targets": [
+    "ある",
+    "いい",
+    "作る"
+   ],
+   "maxMode": 2,
+   "choices": [
+    {
+     "text": "ありがとうございます ！ お願いします=お願いする 。",
+     "gloss": "Thank you! Yes, please.",
+     "result": "success"
+    },
+    {
+     "text": "いいえ 、 けっこう です 。",
+     "gloss": "No, thank you.",
+     "result": "npc_confused",
+     "reaction": "え ？ いらない=要る の ？",
+     "note": "いいえ、けっこうです turns the offer down. To say yes: ありがとうございます、お願いします."
+    },
+    {
+     "text": "作りましょう=作る か ？",
+     "gloss": "Shall I make it?",
+     "result": "npc_amused",
+     "reaction": "はは 、 座って=座る いて=いる 。 作る の は 俺 だ よ 。",
+     "note": "作りましょうか offers to make it yourself. The cook is making it: just say お願いします.",
+     "grammar": "volitional"
+    },
+    {
+     "text": "やった 、 お願い=お願いする 。",
+     "gloss": "Yay, please. (casual)",
+     "result": "success",
+     "grade": "okay",
+     "register": "plain",
+     "note": "Right meaning, but お願い on its own is casual. With someone new: お願いします."
+    }
+   ],
+   "next": {
+    "success": "off_no"
+   }
+  },
+  "off_no": {
+   "onlyFor": [
+    "oyakodon"
+   ],
+   "line": "ごめん ね 、 今日 は 鶏肉 を 切らして=切らす いる ん=の だ よ 。 卵 だけ の 玉子丼 なら できる けど 。",
+   "gloss": "Sorry, I’m out of chicken today. I could do a tamagodon, just egg, though.",
+   "targets": [
+    "鶏肉",
+    "切らす",
+    "玉子丼",
+    "なら"
+   ],
+   "grammar": [
+    "kirashite",
+    "de_choice"
+   ],
+   "choices": [
+    {
+     "text": "じゃあ 、 玉子丼 で お願いします=お願いする 。",
+     "gloss": "Then a tamagodon, please.",
+     "result": "success"
+    },
+    {
+     "text": "じゃあ 、 玉子丼 が お願いします=お願いする 。",
+     "gloss": "(wrong particle)",
+     "result": "npc_puzzled",
+     "reaction": "玉子丼 で いい ？",
+     "note": "で marks the option you settle for: 玉子丼でお願いします.",
+     "grammar": "de_choice"
+    },
+    {
+     "text": "じゃあ 、 鶏肉 を お願いします=お願いする 。",
+     "gloss": "Then the chicken, please.",
+     "result": "npc_confused",
+     "reaction": "鶏肉 は ない ん=の だ よ 。 玉子丼 で いい ？",
+     "note": "切らしている means they’ve run out. なら gives the other option: 玉子丼ならできる = a tamagodon, that I can do.",
+     "grammar": "kirashite"
+    },
+    {
+     "text": "じゃあ 、 それ で 。",
+     "gloss": "Then, that. (short)",
+     "result": "success",
+     "grade": "okay",
+     "note": "じゃあ、それで is fine among regulars. With someone new, add お願いします.",
+     "grammar": "de_choice"
+    }
+   ],
+   "tiles": {
+    "answers": [
+     [
+      "じゃあ 、",
+      "玉子丼",
+      "で",
+      "お願いします=お願いする"
+     ]
+    ],
+    "decoys": [
+     "が",
+     "を",
+     "鶏肉"
+    ]
+   },
+   "blank": {
+    "before": "じゃあ 、 玉子丼",
+    "after": "お願いします=お願いする 。",
+    "answers": [
+     "で"
+    ]
+   },
+   "recast": "玉子丼 なら できる けど 、 どう ？",
+   "next": {
+    "success": "size"
+   }
+  },
+  "size": {
+   "onlyFor": [
+    "tonjiru",
+    "shogayaki",
+    "sakana",
+    "karaage",
+    "nikujaga",
+    "curry"
+   ],
+   "line": "ご飯 は 大盛り に する ？ 普通 ？",
+   "gloss": "Big helping of rice? Or regular?",
+   "targets": [
+    "ご飯",
+    "大盛り",
+    "普通",
+    "少なめ"
+   ],
+   "grammar": [
+    "oomori",
+    "de_choice"
+   ],
+   "choices": [
+    {
+     "text": "大盛り で お願いします=お願いする 。",
+     "gloss": "A big helping, please.",
+     "result": "success",
+     "reaction": "はい よ 、 大盛り ね 。"
+    },
+    {
+     "text": "少なめ で お願いします=お願いする 。",
+     "gloss": "A little less, please.",
+     "result": "success",
+     "reaction": "はい よ 、 少なめ ね 。"
+    },
+    {
+     "text": "大きい ご飯 を ください 。",
+     "gloss": "Big rice, please.",
+     "result": "npc_puzzled",
+     "reaction": "大盛り って こと ？",
+     "note": "For a helping: 大盛り (big), 普通 (regular), 少なめ (a bit less). 大きい describes the size of a thing.",
+     "grammar": "oomori"
+    }
+   ],
+   "tiles": {
+    "answers": [
+     [
+      "大盛り",
+      "で",
+      "お願いします=お願いする"
+     ],
+     [
+      "少なめ",
+      "で",
+      "お願いします=お願いする"
+     ],
+     [
+      "普通",
+      "で",
+      "お願いします=お願いする"
+     ]
+    ],
+    "decoys": [
+     "大きい",
+     "が",
+     "を"
+    ]
+   },
+   "blank": {
+    "before": "ご飯 は",
+    "after": "で お願いします=お願いする 。",
+    "answers": [
+     "おおもり",
+     "すくなめ",
+     "ふつう"
+    ]
+   },
+   "recast": "大盛り ？ 普通 ？ 少なめ ？",
+   "next": {
+    "success": "fish"
+   }
+  },
+  "fish": {
+   "onlyFor": [
+    "sakana"
+   ],
+   "maxMode": 2,
+   "line": "今日 は 鮭 と さば が ある けど 、 どっち に する ？",
+   "gloss": "Today I’ve got salmon and mackerel. Which one?",
+   "targets": [
+    "鮭",
+    "さば",
+    "どっち"
+   ],
+   "grammar": [
+    "de_choice"
+   ],
+   "choices": [
+    {
+     "text": "鮭 で お願いします=お願いする 。",
+     "gloss": "Salmon, please.",
+     "result": "success",
+     "reaction": "はい よ 、 鮭 ね 。"
+    },
+    {
+     "text": "さば で お願いします=お願いする 。",
+     "gloss": "Mackerel, please.",
+     "result": "success",
+     "reaction": "はい よ 、 さば ね 。"
+    },
+    {
+     "text": "鮭 と さば です 。",
+     "gloss": "Salmon and mackerel.",
+     "result": "npc_amused",
+     "reaction": "はは 、 どっち か 一つ ね 。",
+     "note": "どっち asks you to pick one: 鮭でお願いします.",
+     "grammar": "de_choice"
+    }
+   ],
+   "next": {
+    "success": "egg"
+   }
+  },
+  "egg": {
+   "onlyFor": [
+    "tamagoyaki"
+   ],
+   "maxMode": 2,
+   "line": "甘い の と 、 だし巻き 、 どっち が いい ？",
+   "gloss": "The sweet kind, or dashimaki (made with stock)?",
+   "targets": [
+    "甘い",
+    "だし巻き",
+    "の",
+    "どっち"
+   ],
+   "grammar": [
+    "no_one"
+   ],
+   "choices": [
+    {
+     "text": "甘い の で お願いします=お願いする 。",
+     "gloss": "The sweet one, please.",
+     "result": "success",
+     "reaction": "はい よ 、 甘い の ね 。"
+    },
+    {
+     "text": "だし巻き で お願いします=お願いする 。",
+     "gloss": "Dashimaki, please.",
+     "result": "success",
+     "reaction": "はい よ 、 だし巻き ね 。"
+    },
+    {
+     "text": "甘い で お願いします=お願いする 。",
+     "gloss": "Sweet, please. (missing の)",
+     "result": "npc_puzzled",
+     "reaction": "甘い の ね ？",
+     "note": "An adjective needs の to stand for the thing: 甘いの = the sweet one.",
+     "grammar": "no_one"
+    }
+   ],
+   "next": {
+    "success": "lemon"
+   }
+  },
+  "lemon": {
+   "onlyFor": [
+    "karaage"
+   ],
+   "maxMode": 2,
+   "line": "レモン 、 かける ？",
+   "gloss": "Lemon on it?",
+   "targets": [
+    "レモン",
+    "かける",
+    "別"
+   ],
+   "grammar": [
+    "betsu"
+   ],
+   "choices": [
+    {
+     "text": "はい 、 お願いします=お願いする 。",
+     "gloss": "Yes, please.",
+     "result": "success",
+     "reaction": "はい よ 。"
+    },
+    {
+     "text": "レモン は 別 で お願いします=お願いする 。",
+     "gloss": "Lemon on the side, please.",
+     "result": "success",
+     "reaction": "はい よ 、 別 ね 。"
+    },
+    {
+     "text": "はい 、 かけません=かける 。",
+     "gloss": "Yes, I won’t put it on.",
+     "result": "npc_confused",
+     "reaction": "え ？ かける ？ かけない=かける ？",
+     "note": "はい with かけません contradicts itself. Yes: はい、お願いします. On the side: レモンは別でお願いします.",
+     "grammar": "betsu"
+    }
+   ],
+   "next": {
+    "success": "tako"
+   }
+  },
+  "tako": {
+   "onlyFor": [
+    "wiener"
+   ],
+   "maxMode": 2,
+   "line": "タコ さん に する ？ カニ さん も できる よ 。",
+   "gloss": "Want them cut like octopuses? I can do crabs too.",
+   "targets": [
+    "タコ",
+    "カニ",
+    "さん"
+   ],
+   "grammar": [
+    "de_choice"
+   ],
+   "choices": [
+    {
+     "text": "タコ さん で お願いします=お願いする 。",
+     "gloss": "Octopuses, please.",
+     "result": "success",
+     "reaction": "はい よ 、 タコ さん ね 。"
+    },
+    {
+     "text": "カニ さん で お願いします=お願いする 。",
+     "gloss": "Crabs, please.",
+     "result": "success",
+     "reaction": "はい よ 、 カニ さん ね 。"
+    },
+    {
+     "text": "タコ さん が お願いします=お願いする 。",
+     "gloss": "(wrong particle)",
+     "result": "npc_puzzled",
+     "reaction": "タコ さん で いい ？",
+     "note": "で marks the option you pick: タコさんでお願いします.",
+     "grammar": "de_choice"
+    }
+   ],
+   "next": {
+    "success": "negi"
+   }
+  },
+  "negi": {
+   "onlyFor": [
+    "hiyayakko"
+   ],
+   "line": "ネギ と しょうが 、 のせる ？",
+   "gloss": "Green onion and ginger on top?",
+   "targets": [
+    "ネギ",
+    "しょうが",
+    "のせる",
+    "抜き"
+   ],
+   "grammar": [
+    "nuki",
+    "tekudasai"
+   ],
+   "choices": [
+    {
+     "text": "はい 、 のせて=のせる ください 。",
+     "gloss": "Yes, please put them on.",
+     "result": "success",
+     "reaction": "はい よ 。"
+    },
+    {
+     "text": "ネギ 抜き で お願いします=お願いする 。",
+     "gloss": "Without the green onion, please.",
+     "result": "success",
+     "reaction": "はい よ 、 ネギ 抜き ね 。"
+    },
+    {
+     "text": "ネギ が 抜き です 。",
+     "gloss": "The onion is without.",
+     "result": "npc_puzzled",
+     "reaction": "ネギ 抜き で いい ？",
+     "note": "[thing]抜きで means “without [thing]”: ネギ抜きでお願いします.",
+     "grammar": "nuki"
+    }
+   ],
+   "tiles": {
+    "answers": [
+     [
+      "ネギ",
+      "抜き",
+      "で",
+      "お願いします=お願いする"
+     ],
+     [
+      "はい 、",
+      "のせて=のせる",
+      "ください"
+     ]
+    ],
+    "decoys": [
+     "が",
+     "を",
+     "です"
+    ]
+   },
+   "blank": {
+    "before": "ネギ",
+    "after": "で お願いします=お願いする 。",
+    "answers": [
+     "ぬき"
+    ]
+   },
+   "recast": "ネギ 、 のせる ？ 抜き ？",
+   "next": {
+    "success": "oden"
+   }
+  },
+  "oden": {
+   "onlyFor": [
+    "oden"
+   ],
+   "line": "何 に する ？ 大根 、 卵 、 ちくわ 、 こんにゃく 。",
+   "gloss": "Which pieces? Daikon, egg, chikuwa, konnyaku.",
+   "targets": [
+    "大根",
+    "卵",
+    "ちくわ",
+    "こんにゃく",
+    "と"
+   ],
+   "grammar": [
+    "to_and"
+   ],
+   "choices": [
+    {
+     "text": "大根 と 卵 を お願いします=お願いする 。",
+     "gloss": "Daikon and an egg, please.",
+     "result": "success",
+     "reaction": "はい よ 、 大根 と 卵 ね 。"
+    },
+    {
+     "text": "ちくわ と こんにゃく を お願いします=お願いする 。",
+     "gloss": "Chikuwa and konnyaku, please.",
+     "result": "success",
+     "reaction": "はい よ 、 ちくわ と こんにゃく ね 。"
+    },
+    {
+     "text": "大根 も 卵 を お願いします=お願いする 。",
+     "gloss": "(wrong particle)",
+     "result": "npc_puzzled",
+     "reaction": "大根 と 卵 ？",
+     "note": "と joins the things you list: 大根と卵 = daikon and egg.",
+     "grammar": "to_and"
+    }
+   ],
+   "tiles": {
+    "answers": [
+     [
+      "大根",
+      "と",
+      "卵",
+      "を",
+      "お願いします=お願いする"
+     ],
+     [
+      "ちくわ",
+      "と",
+      "こんにゃく",
+      "を",
+      "お願いします=お願いする"
+     ]
+    ],
+    "decoys": [
+     "も",
+     "が",
+     "に"
+    ]
+   },
+   "blank": {
+    "before": "大根",
+    "after": "卵 を お願いします=お願いする 。",
+    "answers": [
+     "と"
+    ]
+   },
+   "recast": "何 と 何 ？",
+   "next": {
+    "success": "gu"
+   }
+  },
+  "gu": {
+   "onlyFor": [
+    "onigiri"
+   ],
+   "maxMode": 2,
+   "line": "具 は ？ 梅 、 鮭 、 おかか 、 昆布 。",
+   "gloss": "Filling? Pickled plum, salmon, bonito flakes or kelp.",
+   "targets": [
+    "具",
+    "梅",
+    "鮭",
+    "おかか",
+    "昆布"
+   ],
+   "grammar": [
+    "de_choice"
+   ],
+   "choices": [
+    {
+     "text": "鮭 で お願いします=お願いする 。",
+     "gloss": "Salmon, please.",
+     "result": "success",
+     "reaction": "はい よ 、 鮭 ね 。"
+    },
+    {
+     "text": "梅 で お願いします=お願いする 。",
+     "gloss": "Pickled plum, please.",
+     "result": "success",
+     "reaction": "はい よ 、 梅 ね 。 すっぱい よ 。"
+    },
+    {
+     "text": "鮭 の お願いします=お願いする 。",
+     "gloss": "(wrong particle)",
+     "result": "npc_puzzled",
+     "reaction": "鮭 で いい ？",
+     "note": "で marks the one you pick: 鮭でお願いします.",
+     "grammar": "de_choice"
+    }
+   ],
+   "next": {
+    "success": "zuke"
+   }
+  },
+  "zuke": {
+   "onlyFor": [
+    "ochazuke"
+   ],
+   "maxMode": 2,
+   "line": "梅 と 鮭 と 海苔 が ある けど 、 どれ に する ？",
+   "gloss": "I’ve got plum, salmon and nori. Which one?",
+   "targets": [
+    "梅",
+    "鮭",
+    "海苔",
+    "どれ"
+   ],
+   "grammar": [
+    "de_choice"
+   ],
+   "choices": [
+    {
+     "text": "梅 で お願いします=お願いする 。",
+     "gloss": "Plum, please.",
+     "result": "success",
+     "reaction": "はい よ 、 梅 ね 。"
+    },
+    {
+     "text": "海苔 で お願いします=お願いする 。",
+     "gloss": "Nori, please.",
+     "result": "success",
+     "reaction": "はい よ 、 海苔 ね 。"
+    },
+    {
+     "text": "梅 と 鮭 と 海苔 です 。",
+     "gloss": "Plum, salmon and nori.",
+     "result": "npc_amused",
+     "reaction": "はは 、 一つ だけ ね 。",
+     "note": "どれ asks you to pick one of three or more: 梅でお願いします.",
+     "grammar": "de_choice"
+    }
+   ],
+   "next": {
+    "success": "cheese"
+   }
+  },
+  "cheese": {
+   "onlyFor": [
+    "napolitan"
+   ],
+   "maxMode": 2,
+   "line": "粉チーズ 、 かける ？",
+   "gloss": "Grated cheese on it?",
+   "targets": [
+    "粉チーズ",
+    "かける",
+    "大丈夫",
+    "たっぷり"
+   ],
+   "grammar": [
+    "daijoubu"
+   ],
+   "choices": [
+    {
+     "text": "はい 、 たっぷり お願いします=お願いする 。",
+     "gloss": "Yes, lots, please.",
+     "result": "success",
+     "reaction": "はい よ 、 たっぷり ね 。"
+    },
+    {
+     "text": "いいえ 、 大丈夫 です 。",
+     "gloss": "No, I’m fine, thanks.",
+     "result": "success",
+     "reaction": "はい よ 。"
+    },
+    {
+     "text": "はい 、 大丈夫 です 。",
+     "gloss": "Yes, fine.",
+     "result": "npc_puzzled",
+     "reaction": "え ？ かける ？ かけない=かける ？",
+     "note": "大丈夫です often means “no thanks”, so はい、大丈夫です is unclear. Yes: はい、お願いします. No: いいえ、大丈夫です.",
+     "grammar": "daijoubu"
+    }
+   ],
+   "next": {
+    "success": "glass"
+   }
+  },
+  "glass": {
+   "onlyFor": [
+    "beer"
+   ],
+   "maxMode": 2,
+   "line": "瓶ビール ね 。 グラス は 一つ で いい ？",
+   "gloss": "A bottle of beer. One glass all right?",
+   "targets": [
+    "瓶ビール",
+    "グラス",
+    "一つ"
+   ],
+   "grammar": [
+    "hitotsu"
+   ],
+   "choices": [
+    {
+     "text": "はい 、 一つ で お願いします=お願いする 。",
+     "gloss": "Yes, one, please.",
+     "result": "success"
+    },
+    {
+     "text": "はい 、 一人 です 。",
+     "gloss": "Yes, one person.",
+     "result": "npc_puzzled",
+     "reaction": "グラス 一つ ね ？",
+     "note": "A glass is a thing, so 一つ. 一人 counts people.",
+     "grammar": "hitotsu"
+    },
+    {
+     "text": "はい 、 一つ を 飲みます=飲む 。",
+     "gloss": "Yes, I’ll drink one.",
+     "result": "npc_amused",
+     "reaction": "はは 、 グラス の 話 だ よ 。",
+     "note": "The cook is asking how many glasses: はい、一つでお願いします.",
+     "grammar": "hitotsu"
+    },
+    {
+     "text": "うん 。",
+     "gloss": "Yeah. (casual)",
+     "result": "success",
+     "grade": "okay",
+     "register": "plain",
+     "note": "Right meaning, but うん is casual. With someone new: はい、お願いします."
+    }
+   ],
+   "next": {
+    "success": "kan"
+   }
+  },
+  "kan": {
+   "onlyFor": [
+    "atsukan"
+   ],
+   "maxMode": 2,
+   "line": "熱燗 ね 。 熱め と ぬるめ 、 どっち が いい ？",
+   "gloss": "Hot sake. Nice and hot, or just warm?",
+   "targets": [
+    "熱燗",
+    "熱め",
+    "ぬるめ"
+   ],
+   "grammar": [
+    "de_choice"
+   ],
+   "choices": [
+    {
+     "text": "熱め で お願いします=お願いする 。",
+     "gloss": "Hot, please.",
+     "result": "success",
+     "reaction": "はい よ 、 熱め ね 。"
+    },
+    {
+     "text": "ぬるめ で お願いします=お願いする 。",
+     "gloss": "Just warm, please.",
+     "result": "success",
+     "reaction": "はい よ 、 ぬるめ ね 。"
+    },
+    {
+     "text": "冷たい の で お願いします=お願いする 。",
+     "gloss": "A cold one, please.",
+     "result": "npc_amused",
+     "reaction": "はは 、 熱燗 は 温かい お酒 だ よ 。",
+     "note": "熱燗 is warmed sake: pick 熱め (hotter) or ぬるめ (just warm)."
+    }
+   ],
+   "next": {
+    "success": "served"
+   }
+  },
+  "served": {
+   "line": "はい 、 お待ちどうさま 。 $served 。",
+   "gloss": "Here you go, thanks for waiting: $served_en.",
+   "targets": [
+    "お待ちどうさま",
+    "いただきます"
+   ],
+   "grammar": [
+    "itadakimasu"
+   ],
+   "maxMode": 2,
+   "choices": [
+    {
+     "text": "いただきます 。",
+     "gloss": "Let’s eat! (said before eating)",
+     "result": "success"
+    },
+    {
+     "text": "ごちそうさまでした 。",
+     "gloss": "Thank you for the meal.",
+     "result": "npc_amused",
+     "reaction": "はは 、 まだ 食べて=食べる いない=いる でしょう=です 。",
+     "note": "ごちそうさまでした is for after. Right before you eat: いただきます.",
+     "grammar": "itadakimasu"
+    },
+    {
+     "text": "お待たせしました 。",
+     "gloss": "Sorry to keep you waiting.",
+     "result": "npc_puzzled",
+     "reaction": "それ は 俺 の セリフ だ よ 。",
+     "note": "お待たせしました (お待ちどうさま) is what the one serving says. Before you eat: いただきます.",
+     "grammar": "itadakimasu"
+    }
+   ],
+   "next": {
+    "success": "refill"
+   }
+  },
+  "refill": {
+   "onlyFor": [
+    "tonjiru",
+    "shogayaki",
+    "sakana",
+    "karaage",
+    "nikujaga",
+    "curry"
+   ],
+   "maxMode": 2,
+   "line": "ご飯 、 おかわり ある よ 。 どう ？",
+   "gloss": "There’s more rice if you want it. How about it?",
+   "targets": [
+    "おかわり",
+    "お腹",
+    "いっぱい"
+   ],
+   "grammar": [
+    "okawari"
+   ],
+   "choices": [
+    {
+     "text": "じゃあ 、 おかわり お願いします=お願いする 。",
+     "gloss": "Then another bowl, please.",
+     "result": "success",
+     "reaction": "はい よ 。 よく 食べる ね 。"
+    },
+    {
+     "text": "もう お腹 いっぱい です 。",
+     "gloss": "I’m already full.",
+     "result": "success",
+     "reaction": "そう か 。"
+    },
+    {
+     "text": "おかわり が ください 。",
+     "gloss": "(wrong particle)",
+     "result": "npc_puzzled",
+     "reaction": "おかわり ね ？",
+     "note": "おかわりをください or おかわりお願いします: the thing you ask for takes を.",
+     "grammar": "okawari"
+    }
+   ],
+   "next": {
+    "success": "taste"
+   }
+  },
+  "taste": {
+   "line": "どう だった=だ ？",
+   "gloss": "How was it?",
+   "targets": [
+    "おいしい",
+    "です"
+   ],
+   "grammar": [
+    "i_adj_past"
+   ],
+   "choices": [
+    {
+     "text": "おいしかった=おいしい です 。",
+     "gloss": "It was delicious.",
+     "result": "success",
+     "reaction": "そう か 。 よかった=いい 。"
+    },
+    {
+     "text": "おいしい でした=です 。",
+     "gloss": "(wrong past form)",
+     "result": "npc_puzzled",
+     "reaction": "おいしかった=おいしい ？ よかった=いい 。",
+     "note": "い-adjectives make their own past: おいしかったです, not おいしいでした.",
+     "grammar": "i_adj_past"
+    },
+    {
+     "text": "まずかった=まずい です 。",
+     "gloss": "It tasted bad.",
+     "result": "npc_confused",
+     "reaction": "えっ … そう ？",
+     "note": "まずい means it tasted bad! You mean おいしかったです.",
+     "grammar": "i_adj_past"
+    },
+    {
+     "text": "うまかった=うまい 。",
+     "gloss": "Tasty. (casual, a bit rough)",
+     "result": "success",
+     "grade": "okay",
+     "register": "plain",
+     "note": "うまかった is casual and a bit rough. Politely: おいしかったです."
+    }
+   ],
+   "tiles": {
+    "answers": [
+     [
+      "おいしかった=おいしい",
+      "です"
+     ]
+    ],
+    "decoys": [
+     "おいしい",
+     "でした=です",
+     "まずかった=まずい"
+    ]
+   },
+   "blank": {
+    "before": "",
+    "after": "です 。",
+    "answers": [
+     "おいしかった=おいしい"
+    ]
+   },
+   "recast": "どう だった=だ ？ おいしかった=おいしい ？",
+   "next": {
+    "success": "check"
+   }
+  },
+  "check": {
+   "line": "ほか に 何 か いる ？",
+   "gloss": "Need anything else?",
+   "targets": [
+    "会計",
+    "勘定",
+    "お願いする"
+   ],
+   "grammar": [
+    "okaikei"
+   ],
+   "choices": [
+    {
+     "text": "いいえ 、 お会計=会計 お願いします=お願いする 。",
+     "gloss": "No, the bill, please.",
+     "result": "success"
+    },
+    {
+     "text": "はい 、 お会計=会計 お願いします=お願いする 。",
+     "gloss": "Yes, the bill, please.",
+     "result": "npc_puzzled",
+     "reaction": "え ？ 何 か いる の ？ お会計=会計 ？",
+     "note": "He asked “anything else?”, so no is いいえ. Then: お会計お願いします.",
+     "grammar": "okaikei"
+    },
+    {
+     "text": "いいえ 、 いただきます 。",
+     "gloss": "No, let’s eat.",
+     "result": "npc_amused",
+     "reaction": "はは 、 もう 食べた=食べる でしょう=です 。",
+     "note": "To ask for the bill: お会計お願いします, or お勘定お願いします.",
+     "grammar": "okaikei"
+    },
+    {
+     "text": "お会計=会計 。",
+     "gloss": "Bill. (curt)",
+     "result": "success",
+     "grade": "okay",
+     "note": "Right meaning, but curt: お会計お願いします.",
+     "grammar": "okaikei"
+    }
+   ],
+   "tiles": {
+    "answers": [
+     [
+      "いいえ 、",
+      "お会計=会計",
+      "お願いします=お願いする"
+     ],
+     [
+      "いいえ 、",
+      "お勘定=勘定",
+      "お願いします=お願いする"
+     ]
+    ],
+    "decoys": [
+     "はい 、",
+     "ください",
+     "いただきます"
+    ]
+   },
+   "blank": {
+    "before": "いいえ 、",
+    "after": "お願いします=お願いする 。",
+    "answers": [
+     "おかいけい",
+     "おかんじょう"
+    ]
+   },
+   "recast": "ほか に 何 か いる ？",
+   "next": {
+    "success": "pay"
+   }
+  },
+  "pay": {
+   "line": "はい 、 $price 円 ね 。",
+   "gloss": "Sure, that’s ¥$price.",
+   "targets": [
+    "円",
+    "ごちそうさまでした"
+   ],
+   "grammar": [
+    "gochisousama"
+   ],
+   "maxMode": 2,
+   "effects": {
+    "pay": true
+   },
+   "choices": [
+    {
+     "text": "ごちそうさまでした 。",
+     "gloss": "Thank you for the meal.",
+     "result": "success"
+    },
+    {
+     "text": "いただきます 。",
+     "gloss": "Let’s eat!",
+     "result": "npc_amused",
+     "reaction": "はは 、 逆 だ よ 。",
+     "note": "いただきます is before eating. Paying up after: ごちそうさまでした.",
+     "grammar": "gochisousama"
+    },
+    {
+     "text": "お待たせしました 。",
+     "gloss": "Sorry to keep you waiting.",
+     "result": "npc_puzzled",
+     "reaction": "え ？ 待って=待つ いない=いる よ 。",
+     "note": "When you pay after a meal, thank the cook: ごちそうさまでした.",
+     "grammar": "gochisousama"
+    },
+    {
+     "text": "どうも 。",
+     "gloss": "Thanks. (short)",
+     "result": "success",
+     "grade": "okay",
+     "note": "どうも is fine, but ごちそうさまでした thanks the cook for the food."
+    }
+   ],
+   "next": {
+    "success": "bye"
+   }
+  },
+  "bye": {
+   "line": "まいど 。 また おいで 。",
+   "gloss": "Thanks as always. Come again.",
+   "targets": [
+    "まいど",
+    "また",
+    "来る"
+   ],
+   "grammar": [
+    "iku_kuru"
+   ],
+   "maxMode": 2,
+   "choices": [
+    {
+     "text": "はい 、 また 来ます=来る 。",
+     "gloss": "Yes, I’ll come again.",
+     "result": "success"
+    },
+    {
+     "text": "はい 、 また 行きます=行く 。",
+     "gloss": "Yes, I’ll go again.",
+     "result": "npc_puzzled",
+     "reaction": "また 来る ね 。 待って=待つ いる よ 。",
+     "note": "Coming back to where the cook is: 来ます. 行きます is going somewhere else.",
+     "grammar": "iku_kuru"
+    },
+    {
+     "text": "いってきます 。",
+     "gloss": "I’m off!",
+     "result": "npc_amused",
+     "reaction": "はは 、 いってらっしゃい 。",
+     "note": "いってきます is for leaving home. Leaving a shop: また来ます.",
+     "grammar": "ittekimasu"
+    },
+    {
+     "text": "また ね 。",
+     "gloss": "See you. (casual)",
+     "result": "success",
+     "grade": "okay",
+     "register": "plain",
+     "note": "また ね is for friends. With the cook for now: また来ます."
+    }
+   ],
+   "end": true
+  }
+ }
+}

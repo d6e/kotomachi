@@ -20,6 +20,7 @@ import { ARRIVAL, canTravel, GACHA_PRICE, GACHA_TOYS, gachaPull, LAST_TRAIN_OUT,
 import { canWaitForDinner, checkIn, checkInVariant, checkOut, CHECK_IN_FROM, CHECK_IN_UNTIL, frontDesk, inYukata, keptOut, roomScenario, roomState, spendable, stayPhase, STAY_PRICE, trainHomeBlocked } from './ryokan.ts';
 import { belongings, goodById, goodFor, receive, shelve, SHELF_SIZE, unshelve } from './inventory.ts';
 import { addPoints, canGiveToday, chatPoints, finishInvite, friendAt, friendById, FRIENDS, GIFT_POINTS, give, heartsFor, inviteReady, inviteScenario, isFriend, MAX_HEARTS, photoId, PHOTOS, POINTS, pointsOf, tasteOf, toNextHeart, type FriendId, type HeartChange, type InviteDef, type Taste } from './friends.ts';
+import { afterChat, afterMeal, beatVariant, CATEGORIES, DINER_KEEPSAKES, DINER_ORDER, DISHES, dishById, orderVariant, regularOn, regularScenario, REGULARS, soldOutOn, specialOn, dinerOf } from './diner.ts';
 import { DialogueView } from '../ui/dialogue.ts';
 import { faceCanvas } from '../town/faces.ts';
 import { clear, h } from '../ui/dom.ts';
@@ -41,7 +42,7 @@ const PLACE_NAMES: Record<string, string> = {
   cafe: 'Cafe', konbini: 'Konbini', pharmacy: 'Pharmacy', restaurant: 'Restaurant', station: 'Station', post: 'Post office', street: 'Street',
   shrine: 'Shrine in Kamakura', omiyage: 'Souvenir shop in Kamakura', matsuri: 'Festival in the park',
   hakone: 'Hakone', ryokan: 'Ryokan in Hakone', washitsu: 'Your room at the ryokan', onsen: 'The big bath at the ryokan',
-  akihabara: 'Akihabara', denki: 'Electronics shop in Akihabara', maidcafe: 'Maid cafe in Akihabara', arcade: 'Arcade in Akihabara',
+  diner: 'Diner', akihabara: 'Akihabara', denki: 'Electronics shop in Akihabara', maidcafe: 'Maid cafe in Akihabara', arcade: 'Arcade in Akihabara',
 };
 const SCENARIO_FOR: Partial<Record<Scene, string>> = {
   cafe: 'cafe_order', konbini: 'konbini_buy', pharmacy: 'pharmacy_buy', restaurant: 'restaurant_eat', station: 'station_ticket', post: 'post_send',
@@ -72,7 +73,7 @@ interface Shift {
 }
 
 /** Every keepsake there is: thank-you gifts, souvenirs and photos with friends. */
-const ALL_KEEPSAKES = [...allKeepsakes(requests, TRIP_KEEPSAKES), ...PHOTOS];
+const ALL_KEEPSAKES = [...allKeepsakes(requests, TRIP_KEEPSAKES), ...DINER_KEEPSAKES, ...PHOTOS];
 
 export class Game {
   private readonly input = new Input();
@@ -121,7 +122,10 @@ export class Game {
       neighborAvailable: () => (!this.g.today.greeted || !!inviteReady(this.g, 'tanaka')) && this.g.minutes < 21 * 60,
       busy: () => this.phase !== 'town' || this.notebook.open || this.popup.open,
       staffName: (npc) => (npcs[npc as keyof typeof npcs] ? plainText(parseLine(npcs[npc as keyof typeof npcs].name, vocab)) : ''),
-      thingName: (id) => ({ catalog: 'カタログ', shelf: '棚', tickets: '切符', baiten: '売店', rest: 'ゆっくり', gacha: 'ガチャガチャ' })[id],
+      thingName: (id) => id === 'guest'
+        ? plainText(parseLine(npcs[regularOn(this.g.day)].name, vocab))
+        : ({ catalog: 'カタログ', shelf: '棚', tickets: '切符', baiten: '売店', rest: 'ゆっくり', gacha: 'ガチャガチャ', menu: 'お品書き', specials: 'おすすめ' } as Record<string, string>)[id] ?? '',
+      guest: () => regularOn(this.g.day),
       chatter: (who) => this.chatterFor(who),
       mayEnter: (place) => {
         const why = keptOut(this.g, place, this.g.minutes);
@@ -613,9 +617,16 @@ export class Game {
       if (t.id === 'baiten') return this.startScenario(scenarioById['ryokan_baiten']!);
       if (t.id === 'rest') return this.restInRoom();
       if (t.id === 'gacha') return this.showGacha();
+      if (t.id === 'menu') return this.showDinerMenu();
+      if (t.id === 'specials') return this.showSpecials();
+      if (t.id === 'guest') {
+        const who = regularOn(this.g.day);
+        return this.startScenario(scenarioById[regularScenario(who)]!, beatVariant(this.g, who));
+      }
       return;
     }
     if (t.kind === 'staff' && t.place === 'ryokan') return this.atFrontDesk();
+    if (t.kind === 'staff' && t.place === 'diner') return this.showDinerMenu();
     if (t.kind === 'staff' && t.place === 'washitsu') {
       const id = roomScenario(this.g, this.g.minutes);
       if (id) this.startScenario(scenarioById[id]!);
@@ -623,7 +634,9 @@ export class Game {
     }
     if (t.place === 'home') return this.town.enter('home');
     if (!isOpen(t.place, this.g.minutes)) {
-      this.toast(`準備中: the ${PLACE_NAMES[t.place]!.toLowerCase()} is closed right now.`);
+      this.toast(t.place === 'diner'
+        ? '準備中: the diner opens in the evening, from 17:00.'
+        : `準備中: the ${PLACE_NAMES[t.place]!.toLowerCase()} is closed right now.`);
       return;
     }
     // Walking into a door goes inside; talking to whoever works there starts the errand.
@@ -838,6 +851,16 @@ export class Game {
     const good = run.ended && !run.consequence ? goodFor(def.id, run.variant.id) : undefined;
     const firstKeepsake = good?.keepsake && !this.g.keepsakes.includes(good.id) ? good : undefined;
     const firstGood = good && receive(this.g, good.id) ? good : undefined;
+    // At the diner: a meal counts the dish as tried; a regular's story can end in a present.
+    const meal = def.id === DINER_ORDER && run.ended && !run.consequence ? run.variant.id : undefined;
+    const newDish = meal ? afterMeal(this.g, meal) : false;
+    const regular = REGULARS.find((r) => regularScenario(r.id) === def.id);
+    const present = regular ? afterChat(this.g, regular.id, run.variant.id, run.ended) : null;
+    if (present) {
+      receive(this.g, present.id);
+      this.g.today.promotions.push(`${plainText(parseLine(npcs[present.from as NpcId].name, vocab))} gave you a keepsake: ${this.meaningOf(present.word)}.`);
+      this.refreshHome();
+    }
     if (firstKeepsake) {
       this.g.today.promotions.push(`${firstKeepsake.id === 'kingyo' ? 'A keepsake' : 'A souvenir'} for your shelf: ${this.meaningOf(firstKeepsake.word)}.`);
       this.refreshHome();
@@ -852,6 +875,10 @@ export class Game {
       this.toast(`${plainText(parseLine(npcs[def.npc].name, vocab))} ${TASTE_WORDS[run.variant.id as Taste]}.`);
     } else if (hiredNow) {
       // The card says it.
+    } else if (present) {
+      const onShelf = this.g.shelf.includes(present.id) ? "It's on the shelf in your room." : "Your shelf is full, so it's with your things.";
+      this.toast(`${plainText(parseLine(npcs[present.from as NpcId].name, vocab))} gave you ${this.wordText(present.word)}. ${onShelf}`);
+      this.celebrate(2, 40);
     } else if (shift && (def.id !== CUSTOMERS || !promoted)) {
       // The shift's cards say it.
     } else if (promoted) {
@@ -863,6 +890,9 @@ export class Game {
       this.celebrate(2.5, 50);
     } else if (scene) {
       // The scene says it all.
+    } else if (newDish && meal) {
+      const d = dishById[meal];
+      this.toast(`New dish: ${d ? `${this.wordText(d.word)}, ${d.en}` : meal}. ${dinerOf(this.g).tried.length} of ${DISHES.length} tried. It's ticked on the menu.`);
     } else if (ordered) {
       this.toast(`Ordered: ${vocab.get(ordered.word)?.meaning ?? ordered.word}. It'll be in your room when you get home.`);
     } else if (firstKeepsake) {
@@ -1157,6 +1187,78 @@ export class Game {
     const c = toCanvas(itemIcon(id, kind));
     c.className = `item-icon ${kind}`;
     return c;
+  }
+
+  /** The diner's menu: every dish with what it is and how to ask for it, by section. */
+  private showDinerMenu(): void {
+    this.phase = 'shop';
+    const d = dinerOf(this.g);
+    const out = soldOutOn(this.g.day);
+    const special = specialOn(this.g.day);
+    const tap = { furigana: ALWAYS, onTap: (t: Token, el: HTMLElement) => this.lookup(t, el.getBoundingClientRect(), false), isNew: (t: Token) => this.learner.isFresh(t.lemma) };
+    const sections = CATEGORIES.map((c) => {
+      const rows = DISHES.filter((x) => x.cat === c.id).map((dish) => {
+        const tokens = parseLine(dish.word, vocab);
+        this.seeAll(tokens, 'diner', 'taisho');
+        const soldOut = dish.id === out;
+        const tried = d.tried.includes(dish.id);
+        const action = soldOut
+          ? h('span', { class: 'cat-state' }, '売り切れ')
+          : dish.price > this.g.money
+            ? h('span', { class: 'cat-state' }, 'Not enough ¥')
+            : h('button', { class: 'primary small', onclick: () => this.orderDish(dish.id) }, c.id === 'off' ? 'Ask' : 'Order');
+        const how = h('details', { class: 'dish-how' },
+          h('summary', {}, 'How to order it'),
+          h('p', {}, dish.what),
+          h('div', { class: 'dish-say' }, this.tokens(dish.order, false)),
+          h('p', { class: 'muted' }, dish.order_en),
+        );
+        return h('li', { class: `cat-item dish${soldOut ? ' level' : ''}${tried ? ' tried' : ''}` },
+          h('div', { class: 'cat-word' }, renderTokens(tokens, tap),
+            h('div', { class: 'muted' }, dish.en, tried ? ' · ✓ tried' : '', dish.id === special ? ' · tonight’s pick' : ''), how),
+          h('div', { class: 'cat-buy' }, h('div', { class: 'cat-price' }, c.id === 'off' ? '?' : yen(dish.price)), action),
+        );
+      });
+      return [
+        h('h3', { class: 'shelf-head' }, renderTokens(parseLine(c.word, vocab), tap), h('span', { class: 'muted' }, ` ${c.en}`)),
+        h('ul', { class: 'catalog dishes' }, rows),
+      ];
+    }).flat();
+    this.showScreen(
+      h('h2', {}, renderTokens(parseLine('お品書き', vocab), tap)),
+      h('p', { class: 'muted' }, `Pick something and order it from the cook in Japanese. The last section isn't on the menu: you have to ask. You've tried ${d.tried.length} of ${DISHES.length}. You have ${yen(this.g.money)}.`),
+      ...sections,
+      h('div', { class: 'row' }, h('button', { onclick: () => this.goToTown() }, 'Close')),
+    );
+  }
+
+  /** The board by the door: tonight's pick, what's in season, and what's run out. */
+  private showSpecials(): void {
+    this.phase = 'shop';
+    const special = dishById[specialOn(this.g.day)];
+    const out = dishById[soldOutOn(this.g.day)];
+    const line = (markup: string, en: string) => {
+      const tokens = parseLine(markup, vocab);
+      this.seeAll(tokens, 'diner', 'taisho');
+      return h('div', { class: 'board-line' }, h('div', { class: 'cat-word' }, this.tokens(markup, false)), h('div', { class: 'muted' }, en));
+    };
+    this.showScreen(
+      h('h2', {}, this.tokens('本日 の おすすめ', false)),
+      special ? line(special.word, `Tonight's pick: ${special.en}, ${yen(special.price)}.`) : null,
+      line('おでん 始めました=始める', 'Oden has started (a sign that goes up when the weather turns cold).'),
+      out ? line(`${out.word} 売り切れ`, `Sold out tonight: ${out.en}.`) : null,
+      h('p', { class: 'muted' }, 'A sign like this changes every night. ～始めました means "now serving", and 売り切れ means "sold out".'),
+      h('div', { class: 'row' },
+        special && special.id !== out?.id ? h('button', { class: 'primary', onclick: () => this.orderDish(special.id) }, 'Order it') : null,
+        h('button', { onclick: () => this.showDinerMenu() }, 'Menu'),
+        h('button', { onclick: () => this.goToTown() }, 'Close')),
+    );
+  }
+
+  private orderDish(id: string): void {
+    this.hideScreen();
+    this.phase = 'town';
+    this.startScenario(scenarioById[DINER_ORDER]!, undefined, orderVariant(this.g, id));
   }
 
   /** The catalog on the post office desk: things for your room, ordered at the counter. */

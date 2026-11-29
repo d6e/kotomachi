@@ -101,6 +101,34 @@ export interface GameData {
   savedAt?: number;
   /** Your part-time job at the cafe, once you're hired. Older saves don't have it. */
   job?: JobState;
+  /** The diner: how often you've eaten there, and the regulars you've got to know. Older saves don't have it. */
+  diner?: DinerState;
+}
+
+/** What the diner remembers about you. */
+export interface DinerState {
+  /** Meals eaten there. */
+  visits: number;
+  /** Dishes you've had, by id (the diner_order variants). */
+  tried: string[];
+  /** How far each regular's story has got: beats talked through, 0 to 3. */
+  beats: Record<string, number>;
+  /** The last day you talked with each regular, so a story moves on once a day. */
+  met: Record<string, number>;
+}
+
+/** A diner record from a save, checked; null when there's nothing usable. */
+export function cleanDiner(raw: unknown): DinerState | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const d = raw as Partial<DinerState>;
+  const nums = (o: unknown): Record<string, number> =>
+    o && typeof o === 'object' ? Object.fromEntries(Object.entries(o).filter(([, v]) => typeof v === 'number' && Number.isFinite(v))) : {};
+  return {
+    visits: typeof d.visits === 'number' && d.visits >= 0 ? Math.floor(d.visits) : 0,
+    tried: Array.isArray(d.tried) ? [...new Set(d.tried.filter((x): x is string => typeof x === 'string'))] : [],
+    beats: nums(d.beats),
+    met: nums(d.met),
+  };
 }
 
 export function newDayLog(friendship: GameData['friendship']): DayLog {
@@ -257,6 +285,9 @@ export function migrate(raw: unknown): GameData | null {
   const job = cleanJob(g.job);
   if (job) g.job = job;
   else delete g.job;
+  const diner = cleanDiner(g.diner);
+  if (diner) g.diner = diner;
+  else delete g.diner;
   if (g.stay && (typeof g.stay !== 'object' || typeof g.stay.day !== 'number' || typeof g.stay.dinner !== 'number')) delete g.stay;
   return g;
 }
@@ -283,6 +314,8 @@ export const HOURS: Record<string, [number, number]> = {
   konbini: [0, 24 * 60],
   pharmacy: [9 * 60, 19 * 60],
   restaurant: [11 * 60, 22 * 60],
+  // The diner opens for the evening and stays open until the day ends.
+  diner: [17 * 60, 23 * 60],
   post: [9 * 60, 17 * 60],
   // On the 鎌倉 trip.
   shrine: [9 * 60, 17 * 60],

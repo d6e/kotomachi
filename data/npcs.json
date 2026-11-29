@@ -18,5 +18,10 @@
   { "id": "tencho", "name": "店長 の 松本 さん", "role": "Manages the cafe, and interviews you for the part-time job", "listener": "the cafe's manager" },
   { "id": "kyaku1", "name": "お客=客 さん", "role": "A customer at the cafe", "listener": "a customer" },
   { "id": "kyaku2", "name": "お客=客 さん", "role": "A customer at the cafe", "listener": "a customer" },
-  { "id": "kyaku3", "name": "お客=客 さん", "role": "A customer at the cafe", "listener": "a customer" }
+  { "id": "kyaku3", "name": "お客=客 さん", "role": "A customer at the cafe", "listener": "a customer" },
+  { "id": "taisho", "name": "大将", "role": "Runs the little diner by the station and cooks everything himself", "listener": "the cook at a small diner" },
+  { "id": "ogawa", "name": "小川 さん", "role": "A night taxi driver who eats at the diner", "listener": "someone you’ve just met" },
+  { "id": "chinatsu", "name": "千夏 さん", "role": "A nurse who stops at the diner on her way home", "listener": "someone you’ve just met" },
+  { "id": "kimura", "name": "木村 さん", "role": "A retired tofu maker, a diner regular for years", "listener": "an older person you’ve just met" },
+  { "id": "misaki", "name": "美咲 さん", "role": "A manga artist who eats at the diner before deadlines", "listener": "someone you’ve just met" }
 ]

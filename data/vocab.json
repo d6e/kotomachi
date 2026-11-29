@@ -3772,5 +3772,887 @@
   "reading": "なんじ",
   "meaning": "what time",
   "pos": "question word"
+ },
+ {
+  "id": "大将",
+  "reading": "たいしょう",
+  "meaning": "the boss: what regulars call the cook who runs a small diner",
+  "pos": "noun"
+ },
+ {
+  "id": "小川",
+  "reading": "おがわ",
+  "meaning": "Ogawa (a family name): a night taxi driver at the diner",
+  "pos": "name"
+ },
+ {
+  "id": "千夏",
+  "reading": "ちなつ",
+  "meaning": "Chinatsu (a given name): a nurse at the diner",
+  "pos": "name"
+ },
+ {
+  "id": "木村",
+  "reading": "きむら",
+  "meaning": "Kimura (a family name): a retired tofu maker at the diner",
+  "pos": "name"
+ },
+ {
+  "id": "美咲",
+  "reading": "みさき",
+  "meaning": "Misaki (a given name): a manga artist at the diner",
+  "pos": "name"
+ },
+ {
+  "id": "空く",
+  "reading": "あく",
+  "meaning": "to be free, empty (a seat); 空いている = free",
+  "pos": "verb (u)"
+ },
+ {
+  "id": "席",
+  "reading": "せき",
+  "meaning": "seat",
+  "pos": "noun"
+ },
+ {
+  "id": "はは",
+  "reading": "はは",
+  "meaning": "ha ha (a laugh)",
+  "pos": "interjection"
+ },
+ {
+  "id": "ところ",
+  "reading": "ところ",
+  "meaning": "place; ～たところ = just did; 今来たところ = I've just arrived",
+  "pos": "noun"
+ },
+ {
+  "id": "こと",
+  "reading": "こと",
+  "meaning": "thing (an idea, not an object); ～ってこと？ = you mean ~?",
+  "pos": "noun"
+ },
+ {
+  "id": "って",
+  "reading": "って",
+  "meaning": "casual quoting: “~, you say?” (like と or という)",
+  "pos": "particle"
+ },
+ {
+  "id": "豚汁",
+  "reading": "とんじる",
+  "meaning": "tonjiru: hearty miso soup with pork and vegetables",
+  "pos": "noun"
+ },
+ {
+  "id": "大盛り",
+  "reading": "おおもり",
+  "meaning": "a large helping (of rice or noodles)",
+  "pos": "noun"
+ },
+ {
+  "id": "少なめ",
+  "reading": "すくなめ",
+  "meaning": "a bit less than usual (a smaller helping)",
+  "pos": "noun"
+ },
+ {
+  "id": "大きい",
+  "reading": "おおきい",
+  "meaning": "big",
+  "pos": "adj (i)"
+ },
+ {
+  "id": "お待ちどうさま",
+  "reading": "おまちどうさま",
+  "meaning": "here you go, sorry to keep you waiting (said when serving food)",
+  "pos": "set phrase"
+ },
+ {
+  "id": "俺",
+  "reading": "おれ",
+  "meaning": "I, me (casual; mostly men)",
+  "pos": "pronoun"
+ },
+ {
+  "id": "おかわり",
+  "reading": "おかわり",
+  "meaning": "a second helping, a refill",
+  "pos": "noun"
+ },
+ {
+  "id": "いっぱい",
+  "reading": "いっぱい",
+  "meaning": "full; お腹いっぱい = I'm full",
+  "pos": "adverb"
+ },
+ {
+  "id": "まずい",
+  "reading": "まずい",
+  "meaning": "bad-tasting",
+  "pos": "adj (i)"
+ },
+ {
+  "id": "うまい",
+  "reading": "うまい",
+  "meaning": "tasty (casual, a bit rough); also good at",
+  "pos": "adj (i)"
+ },
+ {
+  "id": "勘定",
+  "reading": "かんじょう",
+  "meaning": "the bill: お勘定 is common at diners and bars",
+  "pos": "noun"
+ },
+ {
+  "id": "逆",
+  "reading": "ぎゃく",
+  "meaning": "the other way round",
+  "pos": "noun"
+ },
+ {
+  "id": "まいど",
+  "reading": "まいど",
+  "meaning": "thanks as always (a shopkeeper's word, short for まいどありがとうございます)",
+  "pos": "set phrase"
+ },
+ {
+  "id": "おいで",
+  "reading": "おいで",
+  "meaning": "come (warm and casual: またおいで = come again)",
+  "pos": "set phrase"
+ },
+ {
+  "id": "生姜焼き",
+  "reading": "しょうがやき",
+  "meaning": "shogayaki: pork fried in ginger and soy sauce",
+  "pos": "noun"
+ },
+ {
+  "id": "焼き魚",
+  "reading": "やきざかな",
+  "meaning": "grilled fish",
+  "pos": "noun"
+ },
+ {
+  "id": "鮭",
+  "reading": "さけ",
+  "meaning": "salmon",
+  "pos": "noun"
+ },
+ {
+  "id": "さば",
+  "reading": "さば",
+  "meaning": "mackerel",
+  "pos": "noun"
+ },
+ {
+  "id": "唐揚げ",
+  "reading": "からあげ",
+  "meaning": "karaage: Japanese fried chicken",
+  "pos": "noun"
+ },
+ {
+  "id": "レモン",
+  "reading": "れもん",
+  "meaning": "lemon",
+  "pos": "noun"
+ },
+ {
+  "id": "かける",
+  "reading": "かける",
+  "meaning": "to pour or sprinkle over (sauce, lemon, cheese)",
+  "pos": "verb (ru)"
+ },
+ {
+  "id": "別",
+  "reading": "べつ",
+  "meaning": "separate; 別で = on the side",
+  "pos": "noun"
+ },
+ {
+  "id": "肉じゃが",
+  "reading": "にくじゃが",
+  "meaning": "nikujaga: beef and potatoes simmered in soy and sugar",
+  "pos": "noun"
+ },
+ {
+  "id": "卵焼き",
+  "reading": "たまごやき",
+  "meaning": "tamagoyaki: rolled omelette",
+  "pos": "noun"
+ },
+ {
+  "id": "だし巻き",
+  "reading": "だしまき",
+  "meaning": "dashimaki: rolled omelette made with dashi stock, not sweet",
+  "pos": "noun"
+ },
+ {
+  "id": "タコさんウインナー",
+  "reading": "たこさんういんなー",
+  "meaning": "little sausages cut to look like octopuses",
+  "pos": "noun"
+ },
+ {
+  "id": "タコ",
+  "reading": "たこ",
+  "meaning": "octopus",
+  "pos": "noun"
+ },
+ {
+  "id": "カニ",
+  "reading": "かに",
+  "meaning": "crab",
+  "pos": "noun"
+ },
+ {
+  "id": "ポテトサラダ",
+  "reading": "ぽてとさらだ",
+  "meaning": "potato salad, Japanese style (mashed, with mayonnaise)",
+  "pos": "noun"
+ },
+ {
+  "id": "冷奴",
+  "reading": "ひややっこ",
+  "meaning": "hiyayakko: chilled tofu with toppings",
+  "pos": "noun"
+ },
+ {
+  "id": "ネギ",
+  "reading": "ねぎ",
+  "meaning": "green onion",
+  "pos": "noun"
+ },
+ {
+  "id": "しょうが",
+  "reading": "しょうが",
+  "meaning": "ginger",
+  "pos": "noun"
+ },
+ {
+  "id": "のせる",
+  "reading": "のせる",
+  "meaning": "to put on top",
+  "pos": "verb (ru)"
+ },
+ {
+  "id": "抜き",
+  "reading": "ぬき",
+  "meaning": "without: ～抜きで = hold the ~",
+  "pos": "suffix"
+ },
+ {
+  "id": "おでん",
+  "reading": "おでん",
+  "meaning": "oden: daikon, eggs and fish cakes simmered in a light broth",
+  "pos": "noun"
+ },
+ {
+  "id": "大根",
+  "reading": "だいこん",
+  "meaning": "daikon radish",
+  "pos": "noun"
+ },
+ {
+  "id": "卵",
+  "reading": "たまご",
+  "meaning": "egg",
+  "pos": "noun"
+ },
+ {
+  "id": "ちくわ",
+  "reading": "ちくわ",
+  "meaning": "chikuwa: a tube-shaped fish cake",
+  "pos": "noun"
+ },
+ {
+  "id": "こんにゃく",
+  "reading": "こんにゃく",
+  "meaning": "konnyaku: a firm jelly made from a root",
+  "pos": "noun"
+ },
+ {
+  "id": "枝豆",
+  "reading": "えだまめ",
+  "meaning": "edamame: soybeans boiled in the pod",
+  "pos": "noun"
+ },
+ {
+  "id": "具",
+  "reading": "ぐ",
+  "meaning": "filling, ingredients (of an onigiri or soup)",
+  "pos": "noun"
+ },
+ {
+  "id": "梅",
+  "reading": "うめ",
+  "meaning": "pickled plum (umeboshi); plum",
+  "pos": "noun"
+ },
+ {
+  "id": "おかか",
+  "reading": "おかか",
+  "meaning": "bonito flakes with soy sauce (an onigiri filling)",
+  "pos": "noun"
+ },
+ {
+  "id": "昆布",
+  "reading": "こんぶ",
+  "meaning": "kombu: kelp (simmered sweet as a filling)",
+  "pos": "noun"
+ },
+ {
+  "id": "すっぱい",
+  "reading": "すっぱい",
+  "meaning": "sour",
+  "pos": "adj (i)"
+ },
+ {
+  "id": "お茶漬け",
+  "reading": "おちゃづけ",
+  "meaning": "ochazuke: rice with green tea or broth poured over",
+  "pos": "noun"
+ },
+ {
+  "id": "海苔",
+  "reading": "のり",
+  "meaning": "nori: dried seaweed",
+  "pos": "noun"
+ },
+ {
+  "id": "ナポリタン",
+  "reading": "なぽりたん",
+  "meaning": "napolitan: spaghetti fried with ketchup, a diner classic",
+  "pos": "noun"
+ },
+ {
+  "id": "粉チーズ",
+  "reading": "こなちーず",
+  "meaning": "grated (powdered) cheese",
+  "pos": "noun"
+ },
+ {
+  "id": "たっぷり",
+  "reading": "たっぷり",
+  "meaning": "plenty, lots",
+  "pos": "adverb"
+ },
+ {
+  "id": "カレーライス",
+  "reading": "かれーらいす",
+  "meaning": "curry rice",
+  "pos": "noun"
+ },
+ {
+  "id": "味噌汁",
+  "reading": "みそしる",
+  "meaning": "miso soup",
+  "pos": "noun"
+ },
+ {
+  "id": "瓶ビール",
+  "reading": "びんびーる",
+  "meaning": "bottled beer",
+  "pos": "noun"
+ },
+ {
+  "id": "グラス",
+  "reading": "ぐらす",
+  "meaning": "glass",
+  "pos": "noun"
+ },
+ {
+  "id": "熱燗",
+  "reading": "あつかん",
+  "meaning": "atsukan: warmed sake",
+  "pos": "noun"
+ },
+ {
+  "id": "熱め",
+  "reading": "あつめ",
+  "meaning": "on the hot side",
+  "pos": "noun"
+ },
+ {
+  "id": "ぬるめ",
+  "reading": "ぬるめ",
+  "meaning": "just warm, lukewarm",
+  "pos": "noun"
+ },
+ {
+  "id": "冷たい",
+  "reading": "つめたい",
+  "meaning": "cold (to the touch)",
+  "pos": "adj (i)"
+ },
+ {
+  "id": "温かい",
+  "reading": "あたたかい",
+  "meaning": "warm (food or drink)",
+  "pos": "adj (i)"
+ },
+ {
+  "id": "お酒",
+  "reading": "おさけ",
+  "meaning": "alcohol; sake",
+  "pos": "noun"
+ },
+ {
+  "id": "けっこう",
+  "reading": "けっこう",
+  "meaning": "fine; いいえ、けっこうです = no, thank you",
+  "pos": "adj (na)"
+ },
+ {
+  "id": "卵かけご飯",
+  "reading": "たまごかけごはん",
+  "meaning": "a raw egg stirred into hot rice with soy sauce",
+  "pos": "noun"
+ },
+ {
+  "id": "焼きうどん",
+  "reading": "やきうどん",
+  "meaning": "fried udon",
+  "pos": "noun"
+ },
+ {
+  "id": "うどん",
+  "reading": "うどん",
+  "meaning": "udon: thick wheat noodles",
+  "pos": "noun"
+ },
+ {
+  "id": "キャベツ",
+  "reading": "きゃべつ",
+  "meaning": "cabbage",
+  "pos": "noun"
+ },
+ {
+  "id": "親子丼",
+  "reading": "おやこどん",
+  "meaning": "oyakodon: chicken and egg on rice (“parent and child bowl”)",
+  "pos": "noun"
+ },
+ {
+  "id": "ごめん",
+  "reading": "ごめん",
+  "meaning": "sorry (casual)",
+  "pos": "interjection"
+ },
+ {
+  "id": "鶏肉",
+  "reading": "とりにく",
+  "meaning": "chicken (the meat)",
+  "pos": "noun"
+ },
+ {
+  "id": "切らす",
+  "reading": "きらす",
+  "meaning": "to run out of: 切らしている = be out of",
+  "pos": "verb (u)"
+ },
+ {
+  "id": "玉子丼",
+  "reading": "たまごどん",
+  "meaning": "tamagodon: egg and onion on rice",
+  "pos": "noun"
+ },
+ {
+  "id": "なら",
+  "reading": "なら",
+  "meaning": "if it's ~: ～ならできる = ~, that I can do",
+  "pos": "particle"
+ },
+ {
+  "id": "顔",
+  "reading": "かお",
+  "meaning": "face",
+  "pos": "noun"
+ },
+ {
+  "id": "タクシー",
+  "reading": "たくしー",
+  "meaning": "taxi",
+  "pos": "noun"
+ },
+ {
+  "id": "運転手",
+  "reading": "うんてんしゅ",
+  "meaning": "driver",
+  "pos": "noun"
+ },
+ {
+  "id": "ずっと",
+  "reading": "ずっと",
+  "meaning": "all the time, the whole time",
+  "pos": "adverb"
+ },
+ {
+  "id": "車",
+  "reading": "くるま",
+  "meaning": "car",
+  "pos": "noun"
+ },
+ {
+  "id": "走る",
+  "reading": "はしる",
+  "meaning": "to run; to drive around (a car)",
+  "pos": "verb (u)"
+ },
+ {
+  "id": "一番",
+  "reading": "いちばん",
+  "meaning": "the best, number one",
+  "pos": "adverb"
+ },
+ {
+  "id": "さて",
+  "reading": "さて",
+  "meaning": "well then, right (moving on)",
+  "pos": "interjection"
+ },
+ {
+  "id": "娘",
+  "reading": "むすめ",
+  "meaning": "daughter",
+  "pos": "noun"
+ },
+ {
+  "id": "春",
+  "reading": "はる",
+  "meaning": "spring",
+  "pos": "noun"
+ },
+ {
+  "id": "大学",
+  "reading": "だいがく",
+  "meaning": "university",
+  "pos": "noun"
+ },
+ {
+  "id": "静か",
+  "reading": "しずか",
+  "meaning": "quiet",
+  "pos": "adj (na)"
+ },
+ {
+  "id": "さびしい",
+  "reading": "さびしい",
+  "meaning": "lonely; to miss someone",
+  "pos": "adj (i)"
+ },
+ {
+  "id": "真っ黒",
+  "reading": "まっくろ",
+  "meaning": "pitch black, burnt black",
+  "pos": "adj (na)"
+ },
+ {
+  "id": "作り方",
+  "reading": "つくりかた",
+  "meaning": "how to make it (a recipe)",
+  "pos": "noun"
+ },
+ {
+  "id": "下手",
+  "reading": "へた",
+  "meaning": "bad at",
+  "pos": "adj (na)"
+ },
+ {
+  "id": "いや",
+  "reading": "いや",
+  "meaning": "no (casual); well…",
+  "pos": "interjection"
+ },
+ {
+  "id": "黄色",
+  "reading": "きいろ",
+  "meaning": "yellow",
+  "pos": "noun"
+ },
+ {
+  "id": "すごい",
+  "reading": "すごい",
+  "meaning": "amazing",
+  "pos": "adj (i)"
+ },
+ {
+  "id": "お礼",
+  "reading": "おれい",
+  "meaning": "a thank-you (a gift or words)",
+  "pos": "noun"
+ },
+ {
+  "id": "ミニカー",
+  "reading": "みにかー",
+  "meaning": "a toy model car",
+  "pos": "noun"
+ },
+ {
+  "id": "大切",
+  "reading": "たいせつ",
+  "meaning": "precious: 大切にします = I'll treasure it",
+  "pos": "adj (na)"
+ },
+ {
+  "id": "ぞ",
+  "reading": "ぞ",
+  "meaning": "forceful sentence ending (rough, mostly older men)",
+  "pos": "particle"
+ },
+ {
+  "id": "知る",
+  "reading": "しる",
+  "meaning": "to come to know: 知っている = know",
+  "pos": "verb (u)"
+ },
+ {
+  "id": "となり",
+  "reading": "となり",
+  "meaning": "next to; the seat next door",
+  "pos": "noun"
+ },
+ {
+  "id": "病院",
+  "reading": "びょういん",
+  "meaning": "hospital",
+  "pos": "noun"
+ },
+ {
+  "id": "看護師",
+  "reading": "かんごし",
+  "meaning": "nurse",
+  "pos": "noun"
+ },
+ {
+  "id": "帰り",
+  "reading": "かえり",
+  "meaning": "the way home",
+  "pos": "noun"
+ },
+ {
+  "id": "疲れる",
+  "reading": "つかれる",
+  "meaning": "to get tired",
+  "pos": "verb (ru)"
+ },
+ {
+  "id": "おやすみ",
+  "reading": "おやすみ",
+  "meaning": "night! (casual おやすみなさい)",
+  "pos": "set phrase"
+ },
+ {
+  "id": "来週",
+  "reading": "らいしゅう",
+  "meaning": "next week",
+  "pos": "noun"
+ },
+ {
+  "id": "夜勤",
+  "reading": "やきん",
+  "meaning": "a night shift",
+  "pos": "noun"
+ },
+ {
+  "id": "一か月",
+  "reading": "いっかげつ",
+  "meaning": "one month",
+  "pos": "noun"
+ },
+ {
+  "id": "話す",
+  "reading": "はなす",
+  "meaning": "to talk",
+  "pos": "verb (u)"
+ },
+ {
+  "id": "箸置き",
+  "reading": "はしおき",
+  "meaning": "a chopstick rest",
+  "pos": "noun"
+ },
+ {
+  "id": "若い",
+  "reading": "わかい",
+  "meaning": "young",
+  "pos": "adj (i)"
+ },
+ {
+  "id": "わし",
+  "reading": "わし",
+  "meaning": "I (used by some older men)",
+  "pos": "pronoun"
+ },
+ {
+  "id": "年",
+  "reading": "ねん",
+  "meaning": "year (counter): 40年 = forty years",
+  "pos": "counter"
+ },
+ {
+  "id": "豆腐",
+  "reading": "とうふ",
+  "meaning": "tofu",
+  "pos": "noun"
+ },
+ {
+  "id": "嫌い",
+  "reading": "きらい",
+  "meaning": "dislike, hate",
+  "pos": "adj (na)"
+ },
+ {
+  "id": "む",
+  "reading": "む",
+  "meaning": "hmph (grumbling)",
+  "pos": "interjection"
+ },
+ {
+  "id": "昔",
+  "reading": "むかし",
+  "meaning": "long ago, in the old days",
+  "pos": "noun"
+ },
+ {
+  "id": "へえ",
+  "reading": "へえ",
+  "meaning": "huh, really? (interested)",
+  "pos": "interjection"
+ },
+ {
+  "id": "起きる",
+  "reading": "おきる",
+  "meaning": "to get up, wake up",
+  "pos": "verb (ru)"
+ },
+ {
+  "id": "よし",
+  "reading": "よし",
+  "meaning": "right!; there, done",
+  "pos": "interjection"
+ },
+ {
+  "id": "湯呑み",
+  "reading": "ゆのみ",
+  "meaning": "a teacup for Japanese tea (no handle)",
+  "pos": "noun"
+ },
+ {
+  "id": "漫画",
+  "reading": "まんが",
+  "meaning": "manga, comics",
+  "pos": "noun"
+ },
+ {
+  "id": "締め切り",
+  "reading": "しめきり",
+  "meaning": "deadline",
+  "pos": "noun"
+ },
+ {
+  "id": "漫画家",
+  "reading": "まんがか",
+  "meaning": "manga artist",
+  "pos": "noun"
+ },
+ {
+  "id": "読む",
+  "reading": "よむ",
+  "meaning": "to read",
+  "pos": "verb (u)"
+ },
+ {
+  "id": "ほう",
+  "reading": "ほう",
+  "meaning": "side: ～ほう = the one who ~",
+  "pos": "noun"
+ },
+ {
+  "id": "こんな",
+  "reading": "こんな",
+  "meaning": "this kind of: もうこんな時間 = look at the time",
+  "pos": "pre-noun"
+ },
+ {
+  "id": "常連",
+  "reading": "じょうれん",
+  "meaning": "a regular (customer)",
+  "pos": "noun"
+ },
+ {
+  "id": "ひどい",
+  "reading": "ひどい",
+  "meaning": "awful; mean",
+  "pos": "adj (i)"
+ },
+ {
+  "id": "ばかり",
+  "reading": "ばかり",
+  "meaning": "just: ～たばかり = have just done",
+  "pos": "particle"
+ },
+ {
+  "id": "絵",
+  "reading": "え",
+  "meaning": "picture, drawing",
+  "pos": "noun"
+ },
+ {
+  "id": "雑誌",
+  "reading": "ざっし",
+  "meaning": "magazine",
+  "pos": "noun"
+ },
+ {
+  "id": "似顔絵",
+  "reading": "にがおえ",
+  "meaning": "a portrait drawing of someone's face",
+  "pos": "noun"
+ },
+ {
+  "id": "一品",
+  "reading": "いっぴん",
+  "meaning": "a small dish, a side (on a menu)",
+  "pos": "noun"
+ },
+ {
+  "id": "麺",
+  "reading": "めん",
+  "meaning": "noodles",
+  "pos": "noun"
+ },
+ {
+  "id": "本日",
+  "reading": "ほんじつ",
+  "meaning": "today (formal, on signs)",
+  "pos": "noun"
+ },
+ {
+  "id": "始める",
+  "reading": "はじめる",
+  "meaning": "to start: おでん始めました = we've started serving oden",
+  "pos": "verb (ru)"
+ },
+ {
+  "id": "お品書き",
+  "reading": "おしながき",
+  "meaning": "the menu (old-style word, often handwritten)",
+  "pos": "noun"
+ },
+ {
+  "id": "食堂",
+  "reading": "しょくどう",
+  "meaning": "a diner, an everyday eatery",
+  "pos": "noun"
+ },
+ {
+  "id": "一本",
+  "reading": "いっぽん",
+  "meaning": "one (long thing: a bottle, a pen)",
+  "pos": "counter"
  }
 ]

@@ -34,6 +34,11 @@ import arcade from '../../data/scenarios/arcade.json' with { type: 'json' };
 import jobInterview from '../../data/scenarios/job_interview.json' with { type: 'json' };
 import cafeShift from '../../data/scenarios/cafe_shift.json' with { type: 'json' };
 import shiftYuki from '../../data/scenarios/shift_yuki.json' with { type: 'json' };
+import diner from '../../data/scenarios/diner.json' with { type: 'json' };
+import regularOgawa from '../../data/scenarios/regular_ogawa.json' with { type: 'json' };
+import regularChinatsu from '../../data/scenarios/regular_chinatsu.json' with { type: 'json' };
+import regularKimura from '../../data/scenarios/regular_kimura.json' with { type: 'json' };
+import regularMisaki from '../../data/scenarios/regular_misaki.json' with { type: 'json' };
 import chatterJson from '../../data/chatter.json' with { type: 'json' };
 import requestsJson from '../../data/requests.json' with { type: 'json' };
 import consequencesJson from '../../data/consequences.json' with { type: 'json' };
@@ -58,6 +63,7 @@ export const scenarios: ScenarioDef[] = [
   ryokanCheckin, ryokanRoom, ryokanDinner, onsen, ryokanCheckout, ryokanBaiten,
   denki, maidCafe, arcade,
   jobInterview, cafeShift, shiftYuki,
+  diner, regularOgawa, regularChinatsu, regularKimura, regularMisaki,
 ] as unknown as ScenarioDef[];
 export const scenarioById: Record<string, ScenarioDef> = Object.fromEntries(scenarios.map((s) => [s.id, s]));
 /** The regulars' stories and everyday requests. */

@@ -482,7 +482,48 @@ function post({ b, signs, measure }: Ctx, x0: number, w: number, bd: Building): 
   b.rect(bx, 79, 10, 1, 'out');
 }
 
-const BUILD = { home, cafe, konbini, pharmacy, restaurant, post, station } as const;
+/** The diner (食堂): a narrow wooden front with a red paper lantern and a navy noren. */
+function diner({ b, signs, measure }: Ctx, x0: number, w: number, bd: Building): void {
+  roof(b, x0, w, bd.roof);
+  wall(b, x0, w, 'wood');
+  for (let x = x0 + 4; x < x0 + w - 2; x += 5) b.rect(x, ROOF_BOTTOM + 2, 1, GROUND - ROOF_BOTTOM - 8, 'woodSh');
+  const cx = x0 + w / 2;
+  signBoard(b, signs, measure, cx, 24, bd.sign);
+  // A red paper lantern (赤ちょうちん) by the door.
+  const lx = x0 + 7;
+  b.rect(lx + 4, 36, 1, 3, 'out');
+  b.shape(lx, 39, 9, 13, (x, y) => ((x - 4) / 4.5) ** 2 + ((y - 6) / 6.5) ** 2 <= 1, (x, y) => (y % 3 === 0 ? 'lanternSh' : x >= 6 ? 'lanternSh' : 'lantern'));
+  b.rect(lx + 2, 39, 5, 1, 'out');
+  b.rect(lx + 2, 51, 5, 1, 'out');
+  b.rect(lx + 3, 44, 3, 2, 'white');
+  // A window with warm light and the counter behind it.
+  const wx = x0 + w - 27;
+  windowPane(b, wx, 46, 22, 15, false);
+  b.rect(wx + 1, 47, 20, 3, 'lampLight');
+  b.rect(wx + 1, 56, 20, 2, 'frame');
+  for (const sx of [wx + 4, wx + 11, wx + 17]) b.set(sx, 55, 'white');
+  // A sliding wooden door under a navy noren (めし).
+  door(b, cx, 50, 'wood');
+  b.rect(cx - 9, 47, 18, 1, 'out');
+  for (let i = 0; i < 2; i++) {
+    const nx = cx - 8 + i * 9;
+    b.box(nx, 48, 8, 10, 'noren');
+    b.rect(nx + 1, 56, 6, 1, 'norenSh');
+    b.rect(nx + 2, 51, 4, 1, 'white');
+    b.rect(nx + 3, 52, 2, 2, 'white');
+  }
+  // A small chalk board of today's dishes on the step.
+  const mx = x0 + 4;
+  b.box(mx, 62, 10, 13, 'bench');
+  b.box(mx + 1, 63, 8, 8, 'chalk');
+  b.rect(mx + 2, 65, 6, 1, 'white');
+  b.rect(mx + 2, 67, 4, 1, 'white');
+  b.rect(mx + 2, 69, 5, 1, 'flowerB');
+  b.rect(mx + 1, 75, 1, 3, 'benchSh');
+  b.rect(mx + 8, 75, 1, 3, 'benchSh');
+}
+
+const BUILD = { home, cafe, konbini, pharmacy, restaurant, post, station, diner } as const;
 
 // ------------------------------------------------------------------ world
 

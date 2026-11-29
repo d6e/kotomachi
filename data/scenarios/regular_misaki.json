@@ -1,0 +1,561 @@
+{
+ "id": "regular_misaki",
+ "title": "Talking with Misaki-san",
+ "place": "diner",
+ "npc": "misaki",
+ "maxStage": 2,
+ "start": "b1_0",
+ "variants": [
+  {
+   "id": "b1",
+   "slots": {}
+  },
+  {
+   "id": "b2",
+   "slots": {}
+  },
+  {
+   "id": "b3",
+   "slots": {}
+  },
+  {
+   "id": "again",
+   "slots": {}
+  }
+ ],
+ "nodes": {
+  "b1_0": {
+   "line": "あ 、 こんばんは ！ ここ 、 空いて=空く います=いる よ 。",
+   "gloss": "Oh, good evening! This seat’s free.",
+   "targets": [
+    "空く",
+    "席"
+   ],
+   "choices": [
+    {
+     "text": "ありがとうございます 。",
+     "gloss": "Thank you.",
+     "result": "success"
+    },
+    {
+     "text": "ごちそうさまでした 。",
+     "gloss": "Thank you for the meal.",
+     "result": "npc_amused",
+     "reaction": "ふふ 、 まだ 何 も 食べて=食べる いない=いる でしょう=です 。",
+     "note": "ごちそうさまでした is for after you’ve eaten. For the seat: ありがとうございます.",
+     "grammar": "gochisousama"
+    },
+    {
+     "text": "すみません 、 空いて=空く いません=いる 。",
+     "gloss": "Sorry, it’s not free.",
+     "result": "npc_confused",
+     "reaction": "え ？ 空いて=空く いる よ ？",
+     "note": "She’s offering you the seat: ありがとうございます."
+    },
+    {
+     "text": "ありがとう 。",
+     "gloss": "Thanks. (casual)",
+     "result": "success",
+     "grade": "okay",
+     "register": "plain",
+     "note": "Fine with a friend. With someone new: ありがとうございます."
+    }
+   ],
+   "onlyFor": [
+    "b1"
+   ],
+   "maxMode": 2,
+   "next": {
+    "success": "b1_1"
+   }
+  },
+  "b1_1": {
+   "line": "私 、 美咲 。 漫画 を 描いて=描く いる ん=の 。 締め切り の 前 は 、 いつも ここ で ナポリタン 。",
+   "gloss": "I’m Misaki. I draw manga. Before a deadline I always have the napolitan here.",
+   "targets": [
+    "漫画",
+    "描く",
+    "締め切り",
+    "漫画家"
+   ],
+   "choices": [
+    {
+     "text": "漫画家 な ん=の です か ！ すごい です ね 。",
+     "gloss": "You’re a manga artist! That’s amazing.",
+     "result": "success"
+    },
+    {
+     "text": "漫画 を 読みます=読む か ？",
+     "gloss": "Do you read manga?",
+     "result": "npc_puzzled",
+     "reaction": "うん 、 読む けど … 描く ほう だ よ 。",
+     "note": "描く is to draw: she draws manga. Try: 漫画家なんですか！"
+    },
+    {
+     "text": "ナポリタン を 描きます=描く か ？",
+     "gloss": "Do you draw napolitan?",
+     "result": "npc_amused",
+     "reaction": "ふふ 、 ナポリタン は 食べる の ！",
+     "note": "She draws manga and eats napolitan. Try: 漫画家なんですか！"
+    },
+    {
+     "text": "へえ 、 すごい ！",
+     "gloss": "Wow, amazing! (casual)",
+     "result": "success",
+     "grade": "okay",
+     "register": "plain",
+     "note": "She talks casually, but with someone new, add です: すごいですね."
+    }
+   ],
+   "onlyFor": [
+    "b1"
+   ],
+   "maxMode": 2,
+   "next": {
+    "success": "b1_2"
+   }
+  },
+  "b1_2": {
+   "line": "ナポリタン は ね 、 粉チーズ たっぷり が 一番 ！",
+   "gloss": "Napolitan is best with loads of grated cheese!",
+   "targets": [
+    "粉チーズ",
+    "たっぷり",
+    "一番"
+   ],
+   "choices": [
+    {
+     "text": "おいしそう=おいしい です ね 。",
+     "gloss": "That sounds delicious.",
+     "result": "success"
+    },
+    {
+     "text": "おいしそう=おいしい でした=です 。",
+     "gloss": "(wrong tense)",
+     "result": "npc_puzzled",
+     "reaction": "え ？ 今 も おいしい よ 。",
+     "note": "Keep it in the present: おいしそうですね."
+    },
+    {
+     "text": "まずそう=まずい です ね 。",
+     "gloss": "That sounds awful.",
+     "result": "npc_confused",
+     "reaction": "え ー 、 おいしい の に ！",
+     "note": "まずそう means it looks bad. You mean おいしそうですね."
+    },
+    {
+     "text": "おいしそう=おいしい ！",
+     "gloss": "Sounds tasty! (casual)",
+     "result": "success",
+     "grade": "okay",
+     "register": "plain",
+     "note": "Fine with a friend. With someone new: おいしそうですね."
+    }
+   ],
+   "onlyFor": [
+    "b1"
+   ],
+   "maxMode": 2,
+   "next": {
+    "success": "b1_3"
+   }
+  },
+  "b1_3": {
+   "line": "あ 、 もう こんな 時間 ！ 締め切り 、 がんばる=頑張る ね 。",
+   "gloss": "Oh, look at the time! Back to my deadline.",
+   "targets": [
+    "時間",
+    "頑張る"
+   ],
+   "choices": [
+    {
+     "text": "がんばって=頑張る ください ！",
+     "gloss": "Good luck!",
+     "result": "success",
+     "grammar": "ganbaru"
+    },
+    {
+     "text": "がんばりました=頑張る 。",
+     "gloss": "I did my best.",
+     "result": "npc_puzzled",
+     "reaction": "え ？ がんばる=頑張る の は 私 だ よ 。",
+     "note": "がんばりました is past, and about you. To cheer her on: がんばってください！",
+     "grammar": "ganbaru"
+    },
+    {
+     "text": "いただきます 。",
+     "gloss": "Let’s eat!",
+     "result": "npc_amused",
+     "reaction": "ふふ 、 もう 食べた=食べる よ 。",
+     "note": "いただきます is before you eat. To cheer her on: がんばってください！",
+     "grammar": "itadakimasu"
+    },
+    {
+     "text": "がんばって=頑張る ね ！",
+     "gloss": "Good luck! (casual)",
+     "result": "success",
+     "grade": "okay",
+     "register": "plain",
+     "note": "Fine with a friend. With someone new: がんばってください.",
+     "grammar": "ganbaru"
+    }
+   ],
+   "grammar": [
+    "ganbaru"
+   ],
+   "end": true,
+   "onlyFor": [
+    "b1"
+   ],
+   "maxMode": 2,
+   "next": {
+    "success": "b2_0"
+   }
+  },
+  "b2_0": {
+   "line": "あ 、 また 会った=会う ね ！",
+   "gloss": "Oh, we meet again!",
+   "targets": [
+    "また",
+    "会う"
+   ],
+   "choices": [
+    {
+     "text": "こんばんは 。 また 会いました=会う ね 。",
+     "gloss": "Good evening. We meet again.",
+     "result": "success"
+    },
+    {
+     "text": "はじめまして 。",
+     "gloss": "Nice to meet you.",
+     "result": "npc_amused",
+     "reaction": "はは 、 もう 会った=会う でしょう=です 。",
+     "note": "初めまして is only for the first time you meet. You’ve met: こんばんは、また会いましたね.",
+     "grammar": "hajimete"
+    },
+    {
+     "text": "うん 、 また 会った=会う ね 。",
+     "gloss": "Yeah, here we are again. (casual)",
+     "result": "success",
+     "grade": "okay",
+     "register": "plain",
+     "note": "Fine with a friend. Politely: また会いましたね."
+    }
+   ],
+   "onlyFor": [
+    "b2"
+   ],
+   "maxMode": 2,
+   "next": {
+    "success": "b2_1"
+   }
+  },
+  "b2_1": {
+   "line": "ねえ 、 ここ の 常連 さん を 描きたい=描く ん=の だ けど 、 あなた も 描いて=描く も いい ？",
+   "gloss": "Hey, I want to draw the regulars here. Can I draw you too?",
+   "targets": [
+    "常連",
+    "描く",
+    "いい"
+   ],
+   "choices": [
+    {
+     "text": "はい 、 いい です よ 。",
+     "gloss": "Yes, sure.",
+     "result": "success",
+     "grammar": "temo_ii"
+    },
+    {
+     "text": "いいえ 、 いい です よ 。",
+     "gloss": "No, sure.",
+     "result": "npc_puzzled",
+     "reaction": "え ？ どっち ？",
+     "note": "いいえ means no, so it clashes with いいですよ. Yes: はい、いいですよ.",
+     "grammar": "temo_ii"
+    },
+    {
+     "text": "はい 、 描きません=描く 。",
+     "gloss": "Yes, I won’t draw.",
+     "result": "npc_confused",
+     "reaction": "え ？ 描く の は 私 だ よ ？",
+     "note": "She’s the one drawing. To say yes: はい、いいですよ."
+    },
+    {
+     "text": "うん 、 いい よ 。",
+     "gloss": "Yeah, sure. (casual)",
+     "result": "success",
+     "grade": "okay",
+     "register": "plain",
+     "note": "She talks casually, so this is fine, but politely: はい、いいですよ."
+    }
+   ],
+   "grammar": [
+    "tai"
+   ],
+   "onlyFor": [
+    "b2"
+   ],
+   "maxMode": 2,
+   "next": {
+    "success": "b2_2"
+   }
+  },
+  "b2_2": {
+   "line": "じゃあ 、 ちょっと 動かないで=動く ね 。 … よし 、 できた=できる ！",
+   "gloss": "Then hold still a moment… there, done!",
+   "targets": [
+    "動く",
+    "上手",
+    "できる"
+   ],
+   "choices": [
+    {
+     "text": "わあ 、 上手 です ね ！",
+     "gloss": "Wow, that’s really good!",
+     "result": "success"
+    },
+    {
+     "text": "わあ 、 下手 です ね ！",
+     "gloss": "Wow, that’s bad!",
+     "result": "npc_confused",
+     "reaction": "え ー 、 ひどい ！",
+     "note": "下手 means bad at something. You mean 上手ですね."
+    },
+    {
+     "text": "わあ 、 上手 でした=です 。",
+     "gloss": "Wow, it was good.",
+     "result": "npc_puzzled",
+     "reaction": "ふふ 、 今 できた=できる ばかり だ よ 。",
+     "note": "It’s right in front of you, so present: 上手ですね."
+    },
+    {
+     "text": "わあ 、 すごい ！",
+     "gloss": "Wow, amazing! (casual)",
+     "result": "success",
+     "grade": "okay",
+     "register": "plain",
+     "note": "Fine with a friend. Politely: 上手ですね."
+    }
+   ],
+   "grammar": [
+    "naide"
+   ],
+   "onlyFor": [
+    "b2"
+   ],
+   "maxMode": 2,
+   "next": {
+    "success": "b2_3"
+   }
+  },
+  "b2_3": {
+   "line": "この 絵 、 雑誌 に 出したい=出す な 。 また ね ！",
+   "gloss": "I’d love to get this into a magazine. See you!",
+   "targets": [
+    "雑誌",
+    "絵",
+    "出す"
+   ],
+   "choices": [
+    {
+     "text": "がんばって=頑張る ください 。",
+     "gloss": "Good luck.",
+     "result": "success",
+     "grammar": "ganbaru"
+    },
+    {
+     "text": "がんばりました=頑張る 。",
+     "gloss": "I did my best.",
+     "result": "npc_puzzled",
+     "reaction": "ふふ 、 これ から だ よ 。",
+     "note": "がんばりました is past. To cheer her on: がんばってください.",
+     "grammar": "ganbaru"
+    },
+    {
+     "text": "はじめまして 。",
+     "gloss": "Nice to meet you.",
+     "result": "npc_amused",
+     "reaction": "ふふ 、 もう 会った=会う でしょう=です 。",
+     "note": "初めまして is for the first time you meet. To cheer her on: がんばってください.",
+     "grammar": "hajimete"
+    },
+    {
+     "text": "がんばって=頑張る ね 。",
+     "gloss": "Good luck. (casual)",
+     "result": "success",
+     "grade": "okay",
+     "register": "plain",
+     "note": "Fine with a friend. Politely: がんばってください.",
+     "grammar": "ganbaru"
+    }
+   ],
+   "end": true,
+   "onlyFor": [
+    "b2"
+   ],
+   "maxMode": 2,
+   "next": {
+    "success": "b3_0"
+   }
+  },
+  "b3_0": {
+   "line": "あ ！ 待って=待つ いた=いる よ ！",
+   "gloss": "Oh! I was waiting for you!",
+   "targets": [
+    "待つ"
+   ],
+   "choices": [
+    {
+     "text": "こんばんは 。 どう しました=する か ？",
+     "gloss": "Good evening. What’s up?",
+     "result": "success"
+    },
+    {
+     "text": "おはようございます 。",
+     "gloss": "Good morning.",
+     "result": "npc_amused",
+     "reaction": "はは 、 もう 夜 だ よ 。",
+     "note": "It’s evening, so こんばんは.",
+     "grammar": "greetings_time"
+    },
+    {
+     "text": "どう した=する の ？",
+     "gloss": "What’s up? (casual)",
+     "result": "success",
+     "grade": "okay",
+     "register": "plain",
+     "note": "Fine among friends. Politely: どうしましたか？"
+    }
+   ],
+   "onlyFor": [
+    "b3"
+   ],
+   "maxMode": 2,
+   "next": {
+    "success": "b3_1"
+   }
+  },
+  "b3_1": {
+   "line": "見て=見る ！ あの 漫画 、 雑誌 に 出た=出る ん=の ！ ここ の みんな が 出て=出る いる よ 。",
+   "gloss": "Look! That manga got into a magazine! Everyone from here is in it.",
+   "targets": [
+    "雑誌",
+    "出る",
+    "みんな",
+    "おめでとう"
+   ],
+   "choices": [
+    {
+     "text": "おめでとうございます ！",
+     "gloss": "Congratulations!",
+     "result": "success"
+    },
+    {
+     "text": "すみません 。",
+     "gloss": "I’m sorry.",
+     "result": "npc_puzzled",
+     "reaction": "え ？ どうして 謝る の ？",
+     "note": "すみません is for apologising. For good news: おめでとうございます！"
+    },
+    {
+     "text": "ごちそうさまでした 。",
+     "gloss": "Thank you for the meal.",
+     "result": "npc_amused",
+     "reaction": "ふふ 、 漫画 は 食べ物 じゃ ない よ 。",
+     "note": "ごちそうさまでした is for after a meal. For good news: おめでとうございます！",
+     "grammar": "gochisousama"
+    },
+    {
+     "text": "おめでとう ！",
+     "gloss": "Congrats! (casual)",
+     "result": "success",
+     "grade": "okay",
+     "register": "plain",
+     "note": "Fine with a friend. Politely: おめでとうございます."
+    }
+   ],
+   "onlyFor": [
+    "b3"
+   ],
+   "maxMode": 2,
+   "next": {
+    "success": "b3_2"
+   }
+  },
+  "b3_2": {
+   "line": "これ 、 あなた の 似顔絵 。 お礼 だ よ 。",
+   "gloss": "This is a portrait of you. A thank you.",
+   "targets": [
+    "似顔絵",
+    "お礼",
+    "大切"
+   ],
+   "choices": [
+    {
+     "text": "ありがとうございます 。 大切 に します=する 。",
+     "gloss": "Thank you. I’ll treasure it.",
+     "result": "success"
+    },
+    {
+     "text": "いいえ 、 けっこう です 。",
+     "gloss": "No, thank you.",
+     "result": "npc_confused",
+     "reaction": "え ー 、 もらって=もらう よ ！",
+     "note": "いいえ、けっこうです turns a gift down. To accept: ありがとうございます、大切にします."
+    },
+    {
+     "text": "ありがとう ！",
+     "gloss": "Thanks! (casual)",
+     "result": "success",
+     "grade": "okay",
+     "register": "plain",
+     "note": "Fine with a friend. ありがとうございます is the polite thank-you."
+    }
+   ],
+   "end": true,
+   "onlyFor": [
+    "b3"
+   ],
+   "maxMode": 2,
+   "next": {
+    "success": "again"
+   }
+  },
+  "again": {
+   "onlyFor": [
+    "again"
+   ],
+   "line": "あ 、 こんばんは ！ 今 、 次 の 漫画 を 描いて=描く いる の 。",
+   "gloss": "Oh, good evening! I’m drawing my next manga.",
+   "targets": [
+    "こんばんは"
+   ],
+   "maxMode": 2,
+   "end": true,
+   "choices": [
+    {
+     "text": "こんばんは 。 がんばって=頑張る ください 。",
+     "gloss": "Good evening. Good luck with it.",
+     "result": "success",
+     "grammar": "ganbaru"
+    },
+    {
+     "text": "はじめまして 。",
+     "gloss": "Nice to meet you.",
+     "result": "npc_amused",
+     "reaction": "はは 、 もう 知って=知る いる よ 。",
+     "note": "初めまして is only for the first time you meet.",
+     "grammar": "hajimete"
+    },
+    {
+     "text": "うん 、 こんばんは 。",
+     "gloss": "Yeah, evening. (casual)",
+     "result": "success",
+     "grade": "okay",
+     "register": "plain",
+     "note": "Fine with a friend. Politely, just こんばんは."
+    }
+   ]
+  }
+ }
+}

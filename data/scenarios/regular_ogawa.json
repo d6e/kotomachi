@@ -1,0 +1,563 @@
+{
+ "id": "regular_ogawa",
+ "title": "Talking with Ogawa-san",
+ "place": "diner",
+ "npc": "ogawa",
+ "maxStage": 2,
+ "start": "b1_0",
+ "variants": [
+  {
+   "id": "b1",
+   "slots": {}
+  },
+  {
+   "id": "b2",
+   "slots": {}
+  },
+  {
+   "id": "b3",
+   "slots": {}
+  },
+  {
+   "id": "again",
+   "slots": {}
+  }
+ ],
+ "nodes": {
+  "b1_0": {
+   "line": "あ 、 初めて 見る 顔 だ ね 。 この 店 は 初めて ？",
+   "gloss": "Oh, a new face. First time here?",
+   "targets": [
+    "初めて",
+    "顔",
+    "店"
+   ],
+   "choices": [
+    {
+     "text": "はい 、 初めて です 。",
+     "gloss": "Yes, it’s my first time.",
+     "result": "success"
+    },
+    {
+     "text": "いいえ 、 初めて です 。",
+     "gloss": "No, it’s my first time.",
+     "result": "npc_puzzled",
+     "reaction": "え ？ 初めて な ん=の だ よ ね ？",
+     "note": "いいえ means no, so it clashes with 初めてです. Answer: はい、初めてです."
+    },
+    {
+     "text": "ごちそうさまでした 。",
+     "gloss": "Thank you for the meal.",
+     "result": "npc_amused",
+     "reaction": "はは 、 まだ 何 も 食べて=食べる いない=いる でしょう=です 。",
+     "note": "ごちそうさまでした is for after you’ve eaten.",
+     "grammar": "gochisousama"
+    },
+    {
+     "text": "うん 、 初めて 。",
+     "gloss": "Yeah, first time. (casual)",
+     "result": "success",
+     "grade": "okay",
+     "register": "plain",
+     "note": "Fine with friends. With someone you’ve just met: はい、初めてです."
+    }
+   ],
+   "grammar": [
+    "hajimete"
+   ],
+   "onlyFor": [
+    "b1"
+   ],
+   "maxMode": 2,
+   "next": {
+    "success": "b1_1"
+   }
+  },
+  "b1_1": {
+   "line": "俺 は 小川 。 タクシー の 運転手 だ よ 。 夜 は ずっと 車 で 走って=走る いる ん=の だ 。",
+   "gloss": "I’m Ogawa. I drive a taxi. I’m out on the roads all night.",
+   "targets": [
+    "運転手",
+    "タクシー",
+    "走る",
+    "よろしく"
+   ],
+   "choices": [
+    {
+     "text": "小川 さん 、 よろしく お願いします=お願いする 。",
+     "gloss": "Nice to meet you, Ogawa-san.",
+     "result": "success"
+    },
+    {
+     "text": "おやすみなさい 。",
+     "gloss": "Good night.",
+     "result": "npc_amused",
+     "reaction": "はは 、 これ から 仕事 だ よ 。",
+     "note": "おやすみなさい is for going to bed. Meeting someone: よろしくお願いします."
+    },
+    {
+     "text": "小川 、 よろしく お願いします=お願いする 。",
+     "gloss": "Ogawa, nice to meet you.",
+     "result": "npc_puzzled",
+     "reaction": "… 小川 さん 、 ね 。 はは 。",
+     "note": "Add さん to other people’s names: 小川さん. Never to your own."
+    },
+    {
+     "text": "よろしく 。",
+     "gloss": "Nice to meet you. (casual)",
+     "result": "success",
+     "grade": "okay",
+     "register": "plain",
+     "note": "Fine among friends. Meeting someone older: よろしくお願いします."
+    }
+   ],
+   "onlyFor": [
+    "b1"
+   ],
+   "maxMode": 2,
+   "next": {
+    "success": "b1_2"
+   }
+  },
+  "b1_2": {
+   "line": "ここ の 生姜焼き 、 大盛り が 一番 だ よ 。",
+   "gloss": "The ginger pork here, with a big helping of rice, is the best.",
+   "targets": [
+    "おいしい",
+    "大盛り",
+    "一番"
+   ],
+   "choices": [
+    {
+     "text": "おいしそう=おいしい です ね 。",
+     "gloss": "That sounds delicious.",
+     "result": "success"
+    },
+    {
+     "text": "おいしかった=おいしい です ね 。",
+     "gloss": "That was delicious.",
+     "result": "npc_puzzled",
+     "reaction": "え ？ まだ 食べて=食べる いない=いる でしょう=です 。",
+     "note": "おいしかった is past: you haven’t eaten it yet. Something that looks or sounds good is おいしそう.",
+     "grammar": "i_adj_past"
+    },
+    {
+     "text": "まずそう=まずい です ね 。",
+     "gloss": "That sounds awful.",
+     "result": "npc_confused",
+     "reaction": "え ？ うまい よ ！",
+     "note": "まずそう means it looks bad. You mean おいしそうですね."
+    },
+    {
+     "text": "おいしそう=おいしい ！",
+     "gloss": "Sounds tasty! (casual)",
+     "result": "success",
+     "grade": "okay",
+     "register": "plain",
+     "note": "Fine with a friend. With someone new, add です: おいしそうですね."
+    }
+   ],
+   "onlyFor": [
+    "b1"
+   ],
+   "maxMode": 2,
+   "next": {
+    "success": "b1_3"
+   }
+  },
+  "b1_3": {
+   "line": "さて 、 仕事 に 行く よ 。",
+   "gloss": "Right, off to work.",
+   "targets": [
+    "仕事",
+    "いってらっしゃい"
+   ],
+   "choices": [
+    {
+     "text": "いってらっしゃい 。",
+     "gloss": "See you later. (to someone leaving)",
+     "result": "success"
+    },
+    {
+     "text": "いってきます 。",
+     "gloss": "I’m off.",
+     "result": "npc_puzzled",
+     "reaction": "それ は 俺 が 言う 言葉 だ よ 。",
+     "note": "いってきます is said by the one leaving. To the person heading out: いってらっしゃい.",
+     "grammar": "ittekimasu"
+    },
+    {
+     "text": "ただいま 。",
+     "gloss": "I’m home.",
+     "result": "npc_amused",
+     "reaction": "はは 、 ここ は 家 じゃ ない よ 。",
+     "note": "ただいま is for coming home. To someone leaving: いってらっしゃい.",
+     "grammar": "tadaima"
+    },
+    {
+     "text": "気をつけて=気をつける 。",
+     "gloss": "Take care. (casual)",
+     "result": "success",
+     "grade": "okay",
+     "register": "plain",
+     "note": "Fine with a friend. Politely: 気をつけてください, or いってらっしゃい."
+    }
+   ],
+   "grammar": [
+    "ittekimasu"
+   ],
+   "end": true,
+   "onlyFor": [
+    "b1"
+   ],
+   "maxMode": 2,
+   "next": {
+    "success": "b2_0"
+   }
+  },
+  "b2_0": {
+   "line": "あ 、 また 会った=会う ね 。",
+   "gloss": "Oh, we meet again.",
+   "targets": [
+    "また",
+    "会う"
+   ],
+   "choices": [
+    {
+     "text": "こんばんは 。 また 会いました=会う ね 。",
+     "gloss": "Good evening. We meet again.",
+     "result": "success"
+    },
+    {
+     "text": "はじめまして 。",
+     "gloss": "Nice to meet you.",
+     "result": "npc_amused",
+     "reaction": "はは 、 もう 会った=会う でしょう=です 。",
+     "note": "初めまして is only for the first time you meet. You’ve met: こんばんは、また会いましたね.",
+     "grammar": "hajimete"
+    },
+    {
+     "text": "うん 、 また 会った=会う ね 。",
+     "gloss": "Yeah, here we are again. (casual)",
+     "result": "success",
+     "grade": "okay",
+     "register": "plain",
+     "note": "Fine with a friend. Politely: また会いましたね."
+    }
+   ],
+   "onlyFor": [
+    "b2"
+   ],
+   "maxMode": 2,
+   "next": {
+    "success": "b2_1"
+   }
+  },
+  "b2_1": {
+   "line": "娘 が ね 、 春 から 東京 の 大学 に 行って=行く いる ん=の だ 。 家 が 静か で 、 さびしい よ 。",
+   "gloss": "My daughter started university in Tokyo this spring. The house is so quiet, I miss her.",
+   "targets": [
+    "娘",
+    "大学",
+    "さびしい",
+    "静か"
+   ],
+   "choices": [
+    {
+     "text": "それ は さびしい です ね 。",
+     "gloss": "That must be lonely.",
+     "result": "success"
+    },
+    {
+     "text": "それ は さびしい でした=です 。",
+     "gloss": "(wrong past form)",
+     "result": "npc_puzzled",
+     "reaction": "え ？ 今 も さびしい よ 。",
+     "note": "He still misses her, so it’s present: さびしいですね. And い-adjectives make their own past: さびしかった.",
+     "grammar": "i_adj_past"
+    },
+    {
+     "text": "それ は 楽しい です ね 。",
+     "gloss": "That sounds fun.",
+     "result": "npc_amused",
+     "reaction": "はは 、 楽しく=楽しい は ない よ 。",
+     "note": "さびしい means lonely: 「それはさびしいですね」 shows you heard him."
+    },
+    {
+     "text": "さびしい ね 。",
+     "gloss": "That’s lonely. (casual)",
+     "result": "success",
+     "grade": "okay",
+     "register": "plain",
+     "note": "Fine among friends. Politely: さびしいですね."
+    }
+   ],
+   "grammar": [
+    "ne_yo"
+   ],
+   "onlyFor": [
+    "b2"
+   ],
+   "maxMode": 2,
+   "next": {
+    "success": "b2_2"
+   }
+  },
+  "b2_2": {
+   "line": "娘 は 今 、 料理 を 練習 して=する いる 。 昨日 、 卵焼き の 写真 が 来た=来る けど 、 真っ黒 だった=だ よ 。",
+   "gloss": "She’s practising cooking. Yesterday she sent me a photo of her tamagoyaki: burnt black.",
+   "targets": [
+    "料理",
+    "練習",
+    "写真",
+    "真っ黒"
+   ],
+   "choices": [
+    {
+     "text": "がんばって=頑張る います=いる ね 。",
+     "gloss": "She’s really trying.",
+     "result": "success",
+     "grammar": "te_iru"
+    },
+    {
+     "text": "おいしそう=おいしい です ね 。",
+     "gloss": "It looks delicious.",
+     "result": "npc_amused",
+     "reaction": "はは 、 真っ黒 だ よ ！",
+     "note": "真っ黒 means burnt black. Something kind instead: がんばっていますね."
+    },
+    {
+     "text": "真っ黒 です か 。 きれい です ね 。",
+     "gloss": "Burnt black? How pretty.",
+     "result": "npc_puzzled",
+     "reaction": "きれい … か な あ ？",
+     "note": "きれい means pretty or clean: not for a burnt omelette. Try: がんばっていますね."
+    },
+    {
+     "text": "がんばって=頑張る いる ね 。",
+     "gloss": "She’s trying. (casual)",
+     "result": "success",
+     "grade": "okay",
+     "register": "plain",
+     "note": "Fine among friends. Politely: がんばっていますね."
+    }
+   ],
+   "grammar": [
+    "te_iru"
+   ],
+   "onlyFor": [
+    "b2"
+   ],
+   "maxMode": 2,
+   "next": {
+    "success": "b2_3"
+   }
+  },
+  "b2_3": {
+   "line": "大将 に 卵焼き の 作り方 を 聞いて=聞く 、 娘 に 教える ん=の だ 。",
+   "gloss": "I’m going to ask the cook how he makes his tamagoyaki and teach her.",
+   "targets": [
+    "作り方",
+    "聞く",
+    "教える"
+   ],
+   "choices": [
+    {
+     "text": "いい です ね 。",
+     "gloss": "That’s a nice idea.",
+     "result": "success"
+    },
+    {
+     "text": "いい でした=です ね 。",
+     "gloss": "(wrong past form)",
+     "result": "npc_puzzled",
+     "reaction": "え ？ これ から だ よ 。",
+     "note": "It hasn’t happened yet, so the present: いいですね.",
+     "grammar": "i_adj_past"
+    },
+    {
+     "text": "いただきます 。",
+     "gloss": "Let’s eat!",
+     "result": "npc_amused",
+     "reaction": "はは 、 卵焼き は まだ だ よ 。",
+     "note": "いただきます is said before you eat. Here: いいですね.",
+     "grammar": "itadakimasu"
+    },
+    {
+     "text": "いい ね 。",
+     "gloss": "Nice. (casual)",
+     "result": "success",
+     "grade": "okay",
+     "register": "plain",
+     "note": "Fine among friends. Politely: いいですね."
+    }
+   ],
+   "end": true,
+   "onlyFor": [
+    "b2"
+   ],
+   "maxMode": 2,
+   "next": {
+    "success": "b3_0"
+   }
+  },
+  "b3_0": {
+   "line": "あ 、 来た=来る ね 。 待って=待つ いた=いる よ 。",
+   "gloss": "Oh, there you are. I was waiting for you.",
+   "targets": [
+    "待つ"
+   ],
+   "choices": [
+    {
+     "text": "こんばんは 。 どう しました=する か ？",
+     "gloss": "Good evening. What’s up?",
+     "result": "success"
+    },
+    {
+     "text": "おはようございます 。",
+     "gloss": "Good morning.",
+     "result": "npc_amused",
+     "reaction": "はは 、 もう 夜 だ よ 。",
+     "note": "It’s evening, so こんばんは.",
+     "grammar": "greetings_time"
+    },
+    {
+     "text": "どう した=する の ？",
+     "gloss": "What’s up? (casual)",
+     "result": "success",
+     "grade": "okay",
+     "register": "plain",
+     "note": "Fine among friends. Politely: どうしましたか？"
+    }
+   ],
+   "onlyFor": [
+    "b3"
+   ],
+   "maxMode": 2,
+   "next": {
+    "success": "b3_1"
+   }
+  },
+  "b3_1": {
+   "line": "見て=見る 。 娘 の 卵焼き 。 今度 は きれい に できた=できる ん=の だ 。",
+   "gloss": "Look. My daughter’s tamagoyaki. This time it came out beautifully.",
+   "targets": [
+    "上手",
+    "下手",
+    "今度",
+    "できる"
+   ],
+   "choices": [
+    {
+     "text": "わあ 、 上手 です ね ！",
+     "gloss": "Wow, she’s good!",
+     "result": "success"
+    },
+    {
+     "text": "わあ 、 下手 です ね ！",
+     "gloss": "Wow, she’s bad at it!",
+     "result": "npc_confused",
+     "reaction": "えっ … 今度 は 上手 だ よ 。",
+     "note": "下手 means bad at something. You mean 上手ですね."
+    },
+    {
+     "text": "わあ 、 真っ黒 です ね 。",
+     "gloss": "Wow, burnt black.",
+     "result": "npc_puzzled",
+     "reaction": "いや 、 今度 は 黄色 だ よ 。",
+     "note": "This time it came out nicely. Praise it: 上手ですね."
+    },
+    {
+     "text": "わあ 、 すごい ！",
+     "gloss": "Wow, amazing! (casual)",
+     "result": "success",
+     "grade": "okay",
+     "register": "plain",
+     "note": "Fine with a friend. Politely: 上手ですね."
+    }
+   ],
+   "onlyFor": [
+    "b3"
+   ],
+   "maxMode": 2,
+   "next": {
+    "success": "b3_2"
+   }
+  },
+  "b3_2": {
+   "line": "これ 、 お礼 。 話 を 聞いて=聞く くれた=くれる から 。 タクシー の ミニカー だ よ 。",
+   "gloss": "This is a thank you, for listening. A little model taxi.",
+   "targets": [
+    "お礼",
+    "ミニカー",
+    "大切"
+   ],
+   "choices": [
+    {
+     "text": "ありがとうございます 。 大切 に します=する 。",
+     "gloss": "Thank you. I’ll treasure it.",
+     "result": "success"
+    },
+    {
+     "text": "いいえ 、 けっこう です 。",
+     "gloss": "No, thank you.",
+     "result": "npc_confused",
+     "reaction": "え ？ そう 言わないで=言う よ 。",
+     "note": "いいえ、けっこうです turns a gift down. To accept: ありがとうございます、大切にします."
+    },
+    {
+     "text": "ありがとう ！",
+     "gloss": "Thanks! (casual)",
+     "result": "success",
+     "grade": "okay",
+     "register": "plain",
+     "note": "Fine with a friend. ありがとうございます is the polite thank-you."
+    }
+   ],
+   "end": true,
+   "onlyFor": [
+    "b3"
+   ],
+   "maxMode": 2,
+   "next": {
+    "success": "again"
+   }
+  },
+  "again": {
+   "onlyFor": [
+    "again"
+   ],
+   "line": "あ 、 今日 も 来た=来る ね 。 生姜焼き 、 うまい ぞ 。",
+   "gloss": "Oh, here again. The ginger pork’s good today.",
+   "targets": [
+    "こんばんは"
+   ],
+   "maxMode": 2,
+   "end": true,
+   "choices": [
+    {
+     "text": "こんばんは 。 じゃあ 、 生姜焼き に します=する 。",
+     "gloss": "Good evening. Then I’ll have the ginger pork.",
+     "result": "success",
+     "grammar": "ni_suru"
+    },
+    {
+     "text": "はじめまして 。",
+     "gloss": "Nice to meet you.",
+     "result": "npc_amused",
+     "reaction": "はは 、 もう 知って=知る いる よ 。",
+     "note": "初めまして is only for the first time you meet.",
+     "grammar": "hajimete"
+    },
+    {
+     "text": "うん 、 こんばんは 。",
+     "gloss": "Yeah, evening. (casual)",
+     "result": "success",
+     "grade": "okay",
+     "register": "plain",
+     "note": "Fine with a friend. Politely, just こんばんは."
+    }
+   ]
+  }
+ }
+}

@@ -74,6 +74,8 @@ export interface TownHooks {
   chatter(who: string): Said | null;
   /** Whether you may go through a door to another place (the ryokan's rooms and bath). Saying why is up to the game. */
   mayEnter?(place: Scene): boolean;
+  /** Who sits on the end stool at the diner tonight (an NPC id), if anyone. */
+  guest?(): string | null;
 }
 
 interface Bubble {
@@ -393,7 +395,7 @@ export class Town {
       if (talk && same(talk, me)) return { kind: 'staff', place: room.place };
       if (bedTiles(room).some((b) => Math.abs(b.tx - me.tx) + Math.abs(b.ty - me.ty) === 1)) return { kind: 'bed' };
       const thing = thingNear(room, me);
-      if (thing) return { kind: 'thing', id: thing };
+      if (thing && (thing !== 'guest' || this.hooks.guest?.())) return { kind: 'thing', id: thing };
       return null;
     }
     const ahead = this.ahead(this.player);
@@ -564,7 +566,7 @@ export class Town {
       return;
     }
     const thing = thingAt(room, tx, Math.floor(p.y / TILE)) ?? thingAt(room, tx, ty);
-    if (thing) {
+    if (thing && (thing !== 'guest' || this.hooks.guest?.())) {
       const spot = thingSpot(room, thing);
       if (spot) this.walkTo(spot, { kind: 'thing', id: thing });
       return;
@@ -1337,6 +1339,11 @@ export class Town {
       const bob = Math.sin(this.time * 2.4) > 0.92 ? 1 : 0;
       g.drawImage(img, staff.tx * TILE, staff.ty * TILE - SPRITE_LIFT - bob);
     }
+    // At the diner, tonight's regular sits on the end stool.
+    const guest = room.things?.some((t) => t.id === 'guest') ? this.hooks.guest?.() : null;
+    const seat = guest ? room.rows.findIndex((r) => r.includes('V')) : -1;
+    const guestImg = guest ? this.staffSprite(guest) : null;
+    if (guestImg && seat >= 0) g.drawImage(guestImg, room.rows[seat]!.indexOf('V') * TILE, seat * TILE - SPRITE_LIFT + 1);
     g.drawImage(art.front, 0, 0);
     const p = this.player;
     const x = Math.round(p.px);

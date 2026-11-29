@@ -468,6 +468,45 @@ export const STAFF: Record<string, StaffArt> = {
     rows: [...SHORT_HAIR, ...FACE, '..OkkCCCCCCkkO..', '.OSOCCCKCCCCOSO.', '..OOcCCCCCCcOO..', BODY[3]!],
     key: staffKey({ H: 'trunk', h: 'hairHi', D: 'trunkSh', C: 'roofG', c: 'roofGSh', k: 'white', K: 'gold' }),
   },
+  // The cook at the diner: a navy headband over short greying hair, a white cook's coat.
+  taisho: {
+    rows: [...HEADBAND, ...FACE, '..OkCCCCCCCCkO..', '.OSOCCkCCkCCOSO.', '..OOcCCCCCCcOO..', BODY[3]!],
+    key: staffKey({ H: 'grey', h: 'white', D: 'greySh', W: 'navy', C: 'white', c: 'greySh', k: 'greySh' }),
+  },
+  // The diner's regulars. 小川さん drives a taxi: a grey cap's worth of short hair, a navy jacket and tie.
+  ogawa: {
+    rows: [...SHORT_HAIR, ...FACE, '..OCCCWRRWCCCO..', '.OSOCCCRRCCCOSO.', '..OOcCCCCCCcOO..', BODY[3]!],
+    key: staffKey({ H: 'greySh', h: 'grey', D: 'hairKSh', C: 'navy', c: 'navySh', R: 'roofB', W: 'white' }),
+  },
+  // 千夏さん, a nurse on her way to or from a night shift: long dark hair, a pale blue top.
+  chinatsu: {
+    rows: [
+      ...SHORT_HAIR.slice(0, 4),
+      '.OHHHHHHHHhHHHO.',
+      '.OHHHHHHHHHHHHO.',
+      '.OHHSSHHHHSSHHO.',
+      '.OHSSSSSSSSSSHO.',
+      '.OHSSESSSSESSHO.',
+      '.OHSSESSSSESSHO.',
+      '.OHSPSSSSSSPSHO.',
+      '.OHOOSSssSSOOHO.',
+      '.OHkCCCCCCCCkHO.',
+      '.OSOCCCcCCCCOSO.',
+      '..OOcCCCCCCcOO..',
+      '...OFFO..OFFO...',
+    ],
+    key: staffKey({ H: 'hairK', h: 'hairKHi', D: 'hairKSh', C: 'roofBHi', c: 'roofB', k: 'white' }),
+  },
+  // 木村さん, who made tofu for fifty years: white hair, a brown work jacket.
+  kimura: {
+    rows: [...SHORT_HAIR, ...FACE, '..OkCCCCCCCCkO..', '.OSOCCCcCCCCOSO.', '..OOcCCCCCCcOO..', BODY[3]!],
+    key: staffKey({ H: 'white', h: 'white', D: 'grey', C: 'trunk', c: 'trunkSh', k: 'greySh' }),
+  },
+  // 美咲さん, who draws manga: short brown hair with a pencil tucked in, a big green sweater.
+  misaki: {
+    rows: [...SHORT_HAIR.slice(0, 3), '..OHHhHHHHHKKO..', ...SHORT_HAIR.slice(4), ...FACE, '..OCCCCCCCCCCO..', '.OSOCCCcCCCCOSO.', '..OOcCCCCCCcOO..', BODY[3]!],
+    key: staffKey({ H: 'hair', h: 'hairHi', D: 'hairSh', C: 'top2', c: 'top2Sh', K: 'gold' }),
+  },
 };
 
 /** Passers-by: the player's and the neighbour's shapes in other clothes and hair. */

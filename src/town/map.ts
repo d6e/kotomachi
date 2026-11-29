@@ -1,10 +1,10 @@
 // The town: one shopping street (商店街) with your apartment, the cafe, the konbini,
-// the pharmacy, the restaurant, the post office and the station, a small park below, and
+// the pharmacy, the restaurant, the post office, the station and a little diner past it, a small park below, and
 // the railway along the bottom where trains go by. The world is a grid of 16 px tiles;
 // you walk from tile to tile. Pure data and logic, no DOM, so it can be tested.
 
 export const TILE = 16;
-export const COLS = 45;
+export const COLS = 51;
 export const ROWS = 13;
 export const WORLD_W = COLS * TILE;
 export const WORLD_H = ROWS * TILE;
@@ -18,11 +18,11 @@ export const GROUND = 80;
 /** First tile row you can walk on (the street). */
 export const STREET_ROW = GROUND / TILE;
 
-export type DoorPlace = 'home' | 'cafe' | 'konbini' | 'pharmacy' | 'restaurant' | 'post' | 'station';
+export type DoorPlace = 'home' | 'cafe' | 'konbini' | 'pharmacy' | 'restaurant' | 'post' | 'station' | 'diner';
 export type RoofRole = 'roofA' | 'roofB' | 'roofC' | 'roofD' | 'roofE' | 'roofF' | 'roofG';
 
 export interface Building {
-  id: 'home' | 'cafe' | 'konbini' | 'pharmacy' | 'restaurant' | 'post' | 'station';
+  id: 'home' | 'cafe' | 'konbini' | 'pharmacy' | 'restaurant' | 'post' | 'station' | 'diner';
   /** Left edge and width in pixels. */
   x: number;
   w: number;
@@ -41,6 +41,7 @@ export const BUILDINGS: Building[] = [
   { id: 'restaurant', x: 400, w: 80, roof: 'roofF', sign: 'レストラン', door: { tx: 27, place: 'restaurant' } },
   { id: 'post', x: 496, w: 80, roof: 'roofG', sign: '郵便局', door: { tx: 33, place: 'post' } },
   { id: 'station', x: 600, w: 96, roof: 'roofE', sign: '駅', door: { tx: 40, place: 'station' } },
+  { id: 'diner', x: 720, w: 80, roof: 'roofE', sign: '食堂', door: { tx: 47, place: 'diner' } },
 ];
 
 export type TileKind = 'block' | 'plaza' | 'grass' | 'dirt' | 'flowers' | 'fence' | 'tree' | 'bench' | 'pond' | 'signpost' | 'lamp' | 'rail' | 'stall';
@@ -48,7 +49,7 @@ export type TileKind = 'block' | 'plaza' | 'grass' | 'dirt' | 'flowers' | 'fence
 export const SOLID: ReadonlySet<TileKind> = new Set(['block', 'fence', 'tree', 'bench', 'pond', 'signpost', 'lamp', 'rail', 'stall']);
 
 /** Trees in the back row, in the gaps between buildings (tile columns). */
-export const BACK_TREES = [0, 6, 12, 18, 24, 30, 36, 44];
+export const BACK_TREES = [0, 6, 12, 18, 24, 30, 36, 44, 50];
 /** Street lamps on the street's first row (tile columns). */
 export const LAMPS = [12, 24, 36];
 /** The park's paths: two ways in from the street, joined along the bottom. */
@@ -106,6 +107,7 @@ const PARK: [number, number, TileKind][] = [
   [4, 9, 'bench'], [23, 9, 'flowers'], [24, 9, 'flowers'], [44, 9, 'tree'],
   [1, 10, 'flowers'], [2, 10, 'flowers'], [19, 10, 'tree'], [31, 10, 'tree'], [33, 9, 'bench'], [41, 10, 'flowers'], [42, 10, 'flowers'],
   [2, 11, 'tree'], [5, 11, 'flowers'], [6, 11, 'flowers'], [41, 11, 'flowers'], [43, 11, 'tree'], [44, 11, 'tree'],
+  [46, 8, 'flowers'], [47, 8, 'flowers'], [50, 8, 'tree'], [48, 9, 'bench'], [45, 10, 'tree'], [49, 11, 'flowers'], [50, 11, 'tree'],
 ];
 
 export type Grid = TileKind[][];
