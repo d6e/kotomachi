@@ -11,7 +11,7 @@ import { parseLine, plainText } from '../src/lang/markup.ts';
 import { ScenarioRun } from '../src/scenario/engine.ts';
 import { drawMemory, isMemoryArt, MEMORY_ARTS } from '../src/town/memoryart.ts';
 import { SCENE_H, SCENE_W } from '../src/town/scenes.ts';
-import { KEEPSAKE_ART } from '../src/town/roomart.ts';
+import { KEEPSAKE_ART } from '../src/town/itemart.ts';
 
 test('hearts fill up at 3, 7, 12, 18 and 25 points, and speech goes casual at two', () => {
   assert.deepEqual([0, 2, 3, 6, 7, 11, 12, 18, 24, 25, 40].map(heartsFor), [0, 0, 1, 1, 2, 2, 3, 4, 4, 5, 5]);

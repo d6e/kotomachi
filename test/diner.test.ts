@@ -9,7 +9,8 @@ import { goodById, receive } from '../src/game/inventory.ts';
 import { parseLine, type ParseIssue } from '../src/lang/markup.ts';
 import { HOURS, isOpen, migrate, newGame } from '../src/game/state.ts';
 import { BUILDINGS } from '../src/town/map.ts';
-import { drawRoom, KEEPSAKE_ART } from '../src/town/roomart.ts';
+import { drawRoom } from '../src/town/roomart.ts';
+import { KEEPSAKE_ART } from '../src/town/itemart.ts';
 import { roomEntrance, roomSolid, ROOMS, talkSpot, thingSpot, type RoomDef } from '../src/town/rooms.ts';
 import { STAFF } from '../src/town/sprites.ts';
 

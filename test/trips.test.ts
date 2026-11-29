@@ -4,7 +4,7 @@ import { npcs, requests, scenarioById, scenarios, vocab } from '../src/game/cont
 import { planRequests } from '../src/game/errands.ts';
 import { ARRIVAL, canTravel, LAST_TRAIN_OUT, ON_SALE, rideMinutes, SOUVENIRS, TRIPS } from '../src/game/trips.ts';
 import { emptyLearner, Learner } from '../src/learner/model.ts';
-import { itemIcon, KEEPSAKE_ART } from '../src/town/roomart.ts';
+import { itemIcon, KEEPSAKE_ART } from '../src/town/itemart.ts';
 import { doorCell, doorTo, roomDoor, roomEntrance, roomFor, ROOMS, roomSolid, talkSpot, thingSpot, TRIP_ROOMS, type RoomDef } from '../src/town/rooms.ts';
 import { STAFF } from '../src/town/sprites.ts';
 import { drawArea } from '../src/town/tripart.ts';

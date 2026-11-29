@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { requests, scenarioById, vocab } from '../src/game/content.ts';
 import { allKeepsakes, canOrder, CATALOG, homeRoom } from '../src/game/room.ts';
 import { bedSpot, roomDoor, ROOMS, roomSolid, thingNear, thingSpot, type RoomDef } from '../src/town/rooms.ts';
-import { FLOOR_DECOR, itemIcon, KEEPSAKE_ART, RUG_DECOR, WALL_DECOR } from '../src/town/roomart.ts';
+import { FLOOR_DECOR, itemIcon, KEEPSAKE_ART, RUG_DECOR, WALL_DECOR } from '../src/town/itemart.ts';
 
 function reachable(room: RoomDef): Set<string> {
   const start = roomDoor(room);

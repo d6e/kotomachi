@@ -4,7 +4,7 @@ import { scenarioById, vocab } from '../src/game/content.ts';
 import { belongings, GOODS, goodFor, receive, SHELF_SIZE, shelve, unshelve } from '../src/game/inventory.ts';
 import { migrate, newGame } from '../src/game/state.ts';
 import { parseLine } from '../src/lang/markup.ts';
-import { itemIcon, KEEPSAKE_ART } from '../src/town/roomart.ts';
+import { itemIcon, KEEPSAKE_ART } from '../src/town/itemart.ts';
 
 test('everything you can own has a word in the dictionary and a picture for the shelf', () => {
   const ids = new Set<string>();

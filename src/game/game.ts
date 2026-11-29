@@ -14,7 +14,7 @@ import type { DoorPlace } from '../town/map.ts';
 import { toCanvas } from '../town/pixels.ts';
 import { drawScene } from '../town/scenes.ts';
 import { drawMemory, isMemoryArt } from '../town/memoryart.ts';
-import { itemIcon } from '../town/roomart.ts';
+import { itemIcon } from '../town/itemart.ts';
 import { allKeepsakes, canOrder, CATALOG, catalogById, homeRoom } from './room.ts';
 import { ARRIVAL, canTravel, GACHA_PRICE, GACHA_TOYS, gachaPull, LAST_TRAIN_OUT, ON_SALE, rideMinutes, SOUVENIRS, TRIP_KEEPSAKES, type Trip } from './trips.ts';
 import { canWaitForDinner, checkIn, checkInVariant, checkOut, CHECK_IN_FROM, CHECK_IN_UNTIL, frontDesk, inYukata, keptOut, roomScenario, roomState, spendable, stayPhase, STAY_PRICE, trainHomeBlocked } from './ryokan.ts';
