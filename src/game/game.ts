@@ -38,9 +38,10 @@ import { PLACE_NAMES, TASTE_WORDS, yen } from './format.ts';
 import * as dinerScreen from './screens/diner.ts';
 import * as friendsScreen from './screens/friends.ts';
 import * as homeScreen from './screens/home.ts';
+import * as shiftScreen from './screens/shift.ts';
 import * as stayScreen from './screens/stay.ts';
 import * as tripsScreen from './screens/trips.ts';
-import { COLLEAGUE, CUSTOMERS, CUSTOMERS_PER_SHIFT, customerVariant, finishShift, hire, INTERVIEW, isHired, JOB_PLACE, lastShiftStart, planShift, shiftBlocked, shiftPay, SHIFT_HOURS, SHIFT_MINUTES, wageFor, type CustomerKind } from './job.ts';
+import { COLLEAGUE, CUSTOMERS, hire, INTERVIEW, isHired, JOB_PLACE, lastShiftStart, shiftBlocked, SHIFT_HOURS, wageFor, type CustomerKind } from './job.ts';
 
 /** In-game minutes per real second of walking around town. */
 const MINUTES_PER_SECOND = 1;
@@ -905,112 +906,16 @@ export class Game {
 
   // ------------------------------------------------------------------ the cafe job
 
-  /** At the cafe counter: order something, or ask about the job, or work a shift. */
   showCounter(): void {
-    this.phase = 'shop';
-    const hired = isHired(this.g);
-    const errand = this.g.errands.some((e) => e.scenario === SCENARIO_FOR.cafe && !e.done && !e.missed);
-    const wage = wageFor(progressFor(this.g, CUSTOMERS).stage);
-    const notice = parseLine('アルバイト 募集 中', vocab);
-    this.seeAll(notice, 'cafe', 'yuki');
-    this.showScreen(
-      h('h2', {}, this.tokens(npcs.yuki.name, false), ' at the counter'),
-      hired
-        ? h('p', {}, `Work a shift: ${SHIFT_HOURS} hours behind the counter with ${plainText(parseLine(npcs.yuki.name, vocab))}, serving ${CUSTOMERS_PER_SHIFT} customers. It pays ${yen(wage)} an hour, and the manager adds ${yen(shiftPay(1, 0).bonus)} for a shift without a miss.`)
-        : h('div', {},
-            h('p', { class: 'job-sign' }, renderTokens(notice, { furigana: ALWAYS, onTap: (t, el) => this.lookup(t, el.getBoundingClientRect(), false), isNew: (t) => this.learner.isFresh(t.lemma) })),
-            h('p', {}, `The cafe is hiring. Ask, and ${plainText(parseLine(npcs.yuki.name, vocab))} will fetch the manager for a short interview in Japanese. Shifts pay ${yen(shiftPay(1, 0).wage)} an hour to start.`)),
-      h('div', { class: 'row' },
-        h('button', { onclick: () => this.goToTown() }, 'Not now'),
-        h('button', { class: errand ? 'primary' : '', onclick: () => { this.hideScreen(); this.phase = 'town'; this.startScenario(scenarioById[SCENARIO_FOR.cafe!]!); } }, 'Order a drink'),
-        hired
-          ? h('button', { class: errand ? '' : 'primary', onclick: () => this.startShift() }, 'Work a shift ▶')
-          : h('button', { class: errand ? '' : 'primary', onclick: () => { this.hideScreen(); this.phase = 'town'; this.startScenario(scenarioById[INTERVIEW]!); } }, 'Ask about the job ▶'),
-      ),
-    );
+    return shiftScreen.showCounter(this);
   }
 
   showHired(): void {
-    this.phase = 'shop';
-    const ok = !shiftBlocked(this.g, this.g.minutes);
-    this.showScreen(
-      h('h2', {}, "You're hired!"),
-      h('p', {}, `You have a part-time job at the cafe. Once a day, talk to ${plainText(parseLine(npcs.yuki.name, vocab))} to work a ${SHIFT_HOURS}-hour shift serving customers, starting any time from 8:00 to ${formatClock(lastShiftStart())}. The better you serve, the more you're paid an hour.`),
-      ok ? null : h('p', { class: 'muted' }, shiftBlocked(this.g, this.g.minutes)),
-      h('div', { class: 'row' },
-        h('button', { onclick: () => this.goToTown() }, ok ? 'Later' : 'Back to town ▶'),
-        ok ? h('button', { class: 'primary', onclick: () => this.startShift() }, 'Start my first shift ▶') : null),
-    );
+    return shiftScreen.showHired(this);
   }
 
-  startShift(): void {
-    const why = shiftBlocked(this.g, this.g.minutes);
-    if (why) {
-      this.goToTown();
-      this.toast(why);
-      return;
-    }
-    this.hideScreen();
-    this.phase = 'town';
-    this.shift = { plan: planShift(), served: 0, stage: progressFor(this.g, CUSTOMERS).stage, grades: { perfect: 0, okay: 0, miss: 0 }, words: this.g.today.newWords.length };
-    this.startScenario(scenarioById[COLLEAGUE]!, 'start');
-  }
-
-  nextCustomer(shift: Shift): void {
-    const base = scenarioById[CUSTOMERS]!;
-    const c = shift.plan[shift.served]!;
-    const def: ScenarioDef = { ...base, npc: c.face };
-    const variant = customerVariant(c.kind, base.variants.find((v) => v.id === c.kind)!);
-    this.startScenario(def, undefined, variant);
-  }
-
-  /** After each part of a shift: the first customer, the next one, ゆき at the end, then pay. */
   nextInShift(shift: Shift, run: ScenarioRun): void {
-    if (run.def.id === COLLEAGUE) {
-      if (run.variant.id === 'start') return this.nextCustomer(shift);
-      return this.endShift(shift);
-    }
-    shift.served += 1;
-    if (shift.served >= shift.plan.length) {
-      this.startScenario(scenarioById[COLLEAGUE]!, 'end');
-      return;
-    }
-    // A breather between customers.
-    this.phase = 'shop';
-    const clean = run.grades.miss === 0;
-    this.showScreen(
-      h('h2', {}, `${shift.served} of ${shift.plan.length} served`),
-      h('p', { class: 'shift-tally' }, ...shift.plan.map((_, i) => h('span', { class: `shift-dot${i < shift.served ? ' done' : ''}`, 'aria-hidden': 'true' }, i < shift.served ? '●' : '○')),
-        ` ${clean ? (run.grades.okay === 0 ? 'Perfect service.' : 'Served, with a line or two to polish.') : 'Served, after a slip.'} Notes are in your notebook tonight.`),
-      h('div', { class: 'row' }, h('button', { class: 'primary', onclick: () => { this.hideScreen(); this.phase = 'town'; this.nextCustomer(shift); } }, 'Next customer ▶')),
-    );
-  }
-
-  endShift(shift: Shift): void {
-    this.shift = null;
-    const pay = shiftPay(shift.stage, shift.grades.miss);
-    finishShift(this.g, shift.served);
-    this.g.minutes = Math.min(DAY_END - 1, this.g.minutes + SHIFT_MINUTES);
-    this.g.today.promotions.push(`You worked a shift at the cafe and earned ${yen(pay.total)}.`);
-    this.phase = 'shop';
-    const words = this.g.today.newWords.length - shift.words;
-    const thanks = parseLine('お疲れ様でした=お疲れ様', vocab);
-    this.showScreen(
-      h('h2', {}, renderTokens(thanks, { furigana: ALWAYS, onTap: (t, el) => this.lookup(t, el.getBoundingClientRect(), false) }), ' Shift done'),
-      h('ul', { class: 'pay' },
-        h('li', {}, h('span', {}, `${pay.hours} hours × ${yen(pay.wage)}`), h('b', {}, yen(pay.base))),
-        pay.bonus ? h('li', {}, h('span', {}, 'No misses: a thank-you from the manager'), h('b', {}, `+${yen(pay.bonus)}`)) : null,
-        h('li', { class: 'pay-total' }, h('span', {}, 'Paid'), h('b', {}, yen(pay.total))),
-      ),
-      h('p', { class: 'muted' }, `${shift.served} customers · ${shift.grades.perfect} perfect, ${shift.grades.okay} okay, ${shift.grades.miss} missed${words > 0 ? ` · ${words} new word${words === 1 ? '' : 's'}` : ''}.`
-        + (shift.raise ? ` From your next shift you're paid ${yen(shift.raise)} an hour.` : '')
-        + (pay.bonus ? '' : ` A shift with no misses earns a ${yen(shiftPay(1, 0).bonus)} bonus.`)),
-      h('div', { class: 'row' }, h('button', { class: 'primary', onclick: () => this.goToTown() }, 'Back to town ▶')),
-    );
-    this.addYen(pay.total);
-    this.renderHud(true);
-    const box = this.screen.querySelector('.pay-total');
-    if (box && !shift.grades.miss) setTimeout(() => box.isConnected && confetti(box.getBoundingClientRect().left + 40, box.getBoundingClientRect().top, 40), 200);
+    return shiftScreen.nextInShift(this, shift, run);
   }
 
   announceHearts(changes: HeartChange[]): void {
