@@ -1,68 +1,133 @@
-// The town: one shopping street (商店街) with your apartment, the cafe, the konbini,
-// the pharmacy, the restaurant, the post office, the station and a little diner past it, a small park below, and
-// the railway along the bottom where trains go by. The world is a grid of 16 px tiles;
-// you walk from tile to tile. Pure data and logic, no DOM, so it can be tested.
+// The town: a small plaza below the station with the shops round it, your apartment in
+// the middle, a lane and the park below, and the railway along the top where trains go
+// by. The world is a grid of 16 px tiles; you walk from tile to tile. Pure data and
+// logic, no DOM, so it can be tested.
 
 export const TILE = 16;
-export const COLS = 51;
-export const ROWS = 13;
+
+/**
+ * The town, a row of characters per tile row. The station stands at the top of a
+ * curved plaza with the shops round it, your apartment in the middle with the
+ * restaurant and the cafe either side, a lane below them and the park below that.
+ * Every door faces down, onto the tile below the building's front.
+ *
+ * '#' the railway, '.' grass, '=' paving (the plaza and the lane), ',' a park path,
+ * 'f' flowers, 'T' a tree, 'L' a street lamp, 'B' the notice board, 'n' a bench,
+ * 's' a signpost, '~' the pond, 'w' the stream, 'b' the footbridge over it, and a
+ * capital letter for a building (see BUILDINGS).
+ */
+export const TOWN: readonly string[] = [
+  '################################',
+  'T.TT.T...T.T.SSSSSS.T..T...T..T.',
+  '.f..f.fNNNNNfSSSSSSfOOOOOf..ff..',
+  'TKKKKK.NNNNN.SSSSSS.OOOOO.PPPPPT',
+  '.KKKKKTNNNNNTSSSSSSTOOOOOTPPPPP.',
+  '.KKKKKfNNNNN.SSSSSS.OOOOOfPPPPP.',
+  'TKKKKK.NNNNN========OOOOO.PPPPPT',
+  '.KKKKK======L======L======PPPPP.',
+  '.==============================.',
+  '.=L============T=============L=.',
+  '.==========B===================.',
+  'T...RRRRR====HHHHH====CCCCC..T..',
+  '..T.RRRRR====HHHHH====CCCCC...fT',
+  '.f..RRRRR====HHHHH====CCCCC..f..',
+  'T.f.RRRRR====HHHHH====CCCCC...T.',
+  '...fRRRRR====HHHHH====CCCCC.f...',
+  '================================',
+  '================================',
+  'Tf.f....f,,.~~~~~~..f,,...s.fT..',
+  '.......n.,,T~~~~~~T..,,..n....f.',
+  '..T......,,.~~~~~~...,,........T',
+  '.f.......,,.ffwwff...,,.T..T....',
+  'T........,,,,,bb,,,,,,,.........',
+  '.....T..T.....ww...T......f...T.',
+  'TTTTTTTTTTTTTTwwTTTTTTTTTTTTTTTT',
+];
+
+export const COLS = TOWN[0]!.length;
+export const ROWS = TOWN.length;
 export const WORLD_W = COLS * TILE;
 export const WORLD_H = ROWS * TILE;
-/** The camera's view, in world pixels. It scrolls sideways to follow you. */
+/** The camera's view, in world pixels. It scrolls to follow you. */
 export const VIEW_W = 320;
 export const VIEW_H = 208;
 
-/** Pixel rows of the shop fronts: roofs end here, and the street starts at GROUND. */
+/** A shop front is drawn in its own frame, GROUND pixels tall: roofs end at ROOF_BOTTOM, and the front's foot is at GROUND. */
 export const ROOF_BOTTOM = 21;
 export const GROUND = 80;
-/** First tile row you can walk on (the street). */
-export const STREET_ROW = GROUND / TILE;
+
+/** The lane below the apartment: two rows right across town, which passers-by walk along. */
+export const LANE_ROW = 16;
+/** The railway runs along the top row, behind the station. */
+export const RAIL_ROW = 0;
+/** The park's rows, where the sparrows peck about. */
+export const PARK_ROWS = { from: 18, to: 23 };
 
 export type DoorPlace = 'home' | 'cafe' | 'konbini' | 'pharmacy' | 'restaurant' | 'post' | 'station' | 'diner';
 export type RoofRole = 'roofA' | 'roofB' | 'roofC' | 'roofD' | 'roofE' | 'roofF' | 'roofG';
 
 export interface Building {
   id: 'home' | 'cafe' | 'konbini' | 'pharmacy' | 'restaurant' | 'post' | 'station' | 'diner';
-  /** Left edge and width in pixels. */
+  /** The letter that marks it in TOWN. */
+  letter: string;
+  /** Left edge, top edge and width in pixels; every front is GROUND pixels tall. */
   x: number;
+  y: number;
   w: number;
   roof: RoofRole;
   /** Sign text as one dictionary word (looked up when clicked). */
   sign: string;
-  /** The door's tile column; the door is in the row above the street. */
+  /** The door's tile column; you go in from the tile below the front. */
   door?: { tx: number; place: DoorPlace };
 }
 
 export const BUILDINGS: Building[] = [
-  { id: 'home', x: 16, w: 80, roof: 'roofD', sign: 'アパート', door: { tx: 3, place: 'home' } },
-  { id: 'cafe', x: 112, w: 80, roof: 'roofA', sign: 'カフェ', door: { tx: 9, place: 'cafe' } },
-  { id: 'konbini', x: 208, w: 80, roof: 'roofB', sign: 'コンビニ', door: { tx: 15, place: 'konbini' } },
-  { id: 'pharmacy', x: 304, w: 80, roof: 'roofC', sign: '薬局', door: { tx: 21, place: 'pharmacy' } },
-  { id: 'restaurant', x: 400, w: 80, roof: 'roofF', sign: 'レストラン', door: { tx: 27, place: 'restaurant' } },
-  { id: 'post', x: 496, w: 80, roof: 'roofG', sign: '郵便局', door: { tx: 33, place: 'post' } },
-  { id: 'station', x: 600, w: 96, roof: 'roofE', sign: '駅', door: { tx: 40, place: 'station' } },
-  { id: 'diner', x: 720, w: 80, roof: 'roofE', sign: '食堂', door: { tx: 47, place: 'diner' } },
+  { id: 'station', letter: 'S', x: 208, y: 16, w: 96, roof: 'roofE', sign: '駅', door: { tx: 15, place: 'station' } },
+  { id: 'diner', letter: 'N', x: 112, y: 32, w: 80, roof: 'roofE', sign: '食堂', door: { tx: 9, place: 'diner' } },
+  { id: 'post', letter: 'O', x: 320, y: 32, w: 80, roof: 'roofG', sign: '郵便局', door: { tx: 22, place: 'post' } },
+  { id: 'konbini', letter: 'K', x: 16, y: 48, w: 80, roof: 'roofB', sign: 'コンビニ', door: { tx: 3, place: 'konbini' } },
+  { id: 'pharmacy', letter: 'P', x: 416, y: 48, w: 80, roof: 'roofC', sign: '薬局', door: { tx: 28, place: 'pharmacy' } },
+  { id: 'restaurant', letter: 'R', x: 64, y: 176, w: 80, roof: 'roofF', sign: 'レストラン', door: { tx: 6, place: 'restaurant' } },
+  { id: 'home', letter: 'H', x: 208, y: 176, w: 80, roof: 'roofD', sign: 'アパート', door: { tx: 15, place: 'home' } },
+  { id: 'cafe', letter: 'C', x: 352, y: 176, w: 80, roof: 'roofA', sign: 'カフェ', door: { tx: 24, place: 'cafe' } },
 ];
 
-export type TileKind = 'block' | 'plaza' | 'grass' | 'dirt' | 'flowers' | 'fence' | 'tree' | 'bench' | 'pond' | 'signpost' | 'lamp' | 'rail' | 'stall';
+export type TileKind = 'block' | 'plaza' | 'grass' | 'dirt' | 'flowers' | 'fence' | 'tree' | 'bench' | 'pond' | 'signpost' | 'lamp' | 'rail' | 'stall' | 'board' | 'bridge';
 
-export const SOLID: ReadonlySet<TileKind> = new Set(['block', 'fence', 'tree', 'bench', 'pond', 'signpost', 'lamp', 'rail', 'stall']);
+export const SOLID: ReadonlySet<TileKind> = new Set(['block', 'fence', 'tree', 'bench', 'pond', 'signpost', 'lamp', 'rail', 'stall', 'board']);
 
-/** Trees in the back row, in the gaps between buildings (tile columns). */
-export const BACK_TREES = [0, 6, 12, 18, 24, 30, 36, 44, 50];
-/** Street lamps on the street's first row (tile columns). */
-export const LAMPS = [12, 24, 36];
-/** The park's paths: two ways in from the street, joined along the bottom. */
-export const PATH_COLS = [9, 10, 26, 27, 38, 39];
-export const PATH_ROW = 11;
-export const POND = { tx: 13, ty: 8, tw: 5, th: 3 };
-/** The railway runs along the bottom row, behind a low fence. */
-export const RAIL_ROW = ROWS - 1;
+const KIND: Record<string, TileKind> = {
+  '#': 'rail', '.': 'grass', '=': 'plaza', ',': 'dirt', f: 'flowers', T: 'tree', L: 'lamp', B: 'board',
+  n: 'bench', s: 'signpost', '~': 'pond', w: 'pond', b: 'bridge',
+};
+
+/** Every tile marked with this character in TOWN. */
+function marked(ch: string): TilePos[] {
+  const out: TilePos[] = [];
+  TOWN.forEach((row, ty) => [...row].forEach((c, tx) => c === ch && out.push({ tx, ty })));
+  return out;
+}
+
+/** The extent of the tiles marked with this character, in tiles. */
+function extent(ch: string): { tx: number; ty: number; tw: number; th: number } {
+  const at = marked(ch);
+  const xs = at.map((p) => p.tx);
+  const ys = at.map((p) => p.ty);
+  const tx = Math.min(...xs);
+  const ty = Math.min(...ys);
+  return { tx, ty, tw: Math.max(...xs) - tx + 1, th: Math.max(...ys) - ty + 1 };
+}
+
+/** Street lamps (tiles). */
+export const LAMPS: TilePos[] = marked('L');
+export const POND = extent('~');
+/** The stream running from the pond out of town, under the footbridge. */
+export const STREAM = extent('w');
 /** The bench the cat naps on. */
-export const CAT_BENCH = { tx: 4, ty: 9 };
-/** The notice board (掲示板) stands in the gap between the apartment and the cafe; you read it from the street. */
-export const BOARD = { tx: 6, ty: STREET_ROW - 1 };
-export const BOARD_SPOT = { tx: 6, ty: STREET_ROW };
+export const CAT_BENCH = { tx: 7, ty: 19 };
+/** The notice board (掲示板) stands in the plaza by the apartment; you read it from the tile below. */
+export const BOARD: TilePos = marked('B')[0]!;
+export const BOARD_SPOT = { tx: BOARD.tx, ty: BOARD.ty + 1 };
 
 export type StallId = 'kingyo' | 'takoyaki' | 'kakigoori';
 
@@ -75,9 +140,9 @@ export interface Stall {
 }
 
 export const STALLS: Stall[] = [
-  { id: 'kingyo', tx: 6, ty: 9, sign: '金魚すくい' },
-  { id: 'takoyaki', tx: 28, ty: 9, sign: 'たこ焼き' },
-  { id: 'kakigoori', tx: 40, ty: 9, sign: 'かき氷' },
+  { id: 'kingyo', tx: 4, ty: 20, sign: '金魚すくい' },
+  { id: 'takoyaki', tx: 23, ty: 19, sign: 'たこ焼き' },
+  { id: 'kakigoori', tx: 28, ty: 21, sign: 'かき氷' },
 ];
 
 /** Where you stand to be served at a stall: just in front of the counter's left half. */
@@ -101,39 +166,10 @@ export function festivalGrid(grid: Grid): Grid {
   return g;
 }
 
-// Things in the park, as [column, row, kind].
-const PARK: [number, number, TileKind][] = [
-  [0, 8, 'tree'], [1, 8, 'flowers'], [2, 8, 'flowers'], [3, 8, 'flowers'], [12, 8, 'signpost'], [21, 8, 'bench'], [30, 8, 'tree'], [34, 8, 'flowers'], [35, 8, 'flowers'], [42, 8, 'tree'],
-  [4, 9, 'bench'], [23, 9, 'flowers'], [24, 9, 'flowers'], [44, 9, 'tree'],
-  [1, 10, 'flowers'], [2, 10, 'flowers'], [19, 10, 'tree'], [31, 10, 'tree'], [33, 9, 'bench'], [41, 10, 'flowers'], [42, 10, 'flowers'],
-  [2, 11, 'tree'], [5, 11, 'flowers'], [6, 11, 'flowers'], [41, 11, 'flowers'], [43, 11, 'tree'], [44, 11, 'tree'],
-  [46, 8, 'flowers'], [47, 8, 'flowers'], [50, 8, 'tree'], [48, 9, 'bench'], [45, 10, 'tree'], [49, 11, 'flowers'], [50, 11, 'tree'],
-];
-
 export type Grid = TileKind[][];
 
 export function buildGrid(): Grid {
-  const g: Grid = [];
-  for (let y = 0; y < ROWS; y++) {
-    const row: TileKind[] = [];
-    for (let x = 0; x < COLS; x++) {
-      let k: TileKind = 'grass';
-      if (y < STREET_ROW) k = 'block';
-      else if (y < STREET_ROW + 2) k = 'plaza';
-      else if (y === STREET_ROW + 2) k = PATH_COLS.includes(x) ? 'dirt' : 'fence';
-      else if (y === RAIL_ROW) k = 'rail';
-      else if (PATH_COLS.includes(x) || (y === PATH_ROW && x >= PATH_COLS[0]! && x <= PATH_COLS[PATH_COLS.length - 1]!)) k = 'dirt';
-      row.push(k);
-    }
-    g.push(row);
-  }
-  for (const x of LAMPS) g[STREET_ROW]![x] = 'lamp';
-  for (let y = POND.ty; y < POND.ty + POND.th; y++) for (let x = POND.tx; x < POND.tx + POND.tw; x++) g[y]![x] = 'pond';
-  for (const [x, y, k] of PARK) {
-    if (g[y]![x] !== 'grass') throw new Error(`park item ${k} at ${x},${y} overlaps ${g[y]![x]}`);
-    g[y]![x] = k;
-  }
-  return g;
+  return TOWN.map((row) => [...row].map((c) => KIND[c] ?? 'block'));
 }
 
 export function isSolid(grid: Grid, tx: number, ty: number): boolean {
@@ -148,14 +184,15 @@ export interface TilePos {
 
 /** The tile you stand on to go in through a building's door. */
 export function doorSpot(b: Building): TilePos | null {
-  return b.door ? { tx: b.door.tx, ty: STREET_ROW } : null;
+  return b.door ? { tx: b.door.tx, ty: (b.y + GROUND) / TILE } : null;
 }
 
 export function buildingFor(place: DoorPlace): Building {
   return BUILDINGS.find((b) => b.door?.place === place)!;
 }
 
-export const START: TilePos = { tx: 3, ty: STREET_ROW };
+/** You start the day outside your front door. */
+export const START: TilePos = { tx: 15, ty: 16 };
 
 export const DIRS = {
   up: { dx: 0, dy: -1 },
@@ -202,5 +239,5 @@ export function findPath(blocked: (tx: number, ty: number) => boolean, from: Til
   return null;
 }
 
-/** The neighbour walks the street's second row between these columns. */
-export const NEIGHBOUR_ROUTE = { ty: STREET_ROW + 1, from: 2, to: 22, start: 6 };
+/** The neighbour walks the lane's lower row between these columns. */
+export const NEIGHBOUR_ROUTE = { ty: LANE_ROW + 1, from: 1, to: 12, start: 5 };

@@ -8,7 +8,7 @@ import { keeperAt } from './festart.ts';
 import { StreetLife, type Walker } from './life.ts';
 import {
   BOARD, BOARD_SPOT, BUILDINGS, buildGrid, buildingFor, CAT_BENCH, DIRS, doorSpot, facingTo, festivalGrid, findPath, GROUND, isSolid,
-  NEIGHBOUR_ROUTE, stallAt, STALLS, stallSpot, START, STREET_ROW, TILE, VIEW_H, VIEW_W, WORLD_W,
+  NEIGHBOUR_ROUTE, stallAt, STALLS, stallSpot, START, TILE, VIEW_H, VIEW_W, COLS,
   type DoorPlace, type Facing, type Grid, type TilePos,
 } from './map.ts';
 import { bedSpot, bedTiles, cellAt, doorCell, doorTo, roomDoor, roomEntrance, roomFor, ROOMS, roomSolid, staffSpot, talkSpot, thingAt, thingNear, thingSpot, type RoomDef, type Scene } from './rooms.ts';
@@ -341,7 +341,7 @@ export class Town {
 
   private toWorld(e: { clientX: number; clientY: number }): { x: number; y: number } {
     const r = this.canvas.getBoundingClientRect();
-    return { x: ((e.clientX - r.left) / r.width) * VIEW_W + this.painter.camX, y: ((e.clientY - r.top) / r.height) * VIEW_H };
+    return { x: ((e.clientX - r.left) / r.width) * VIEW_W + this.painter.camX, y: ((e.clientY - r.top) / r.height) * VIEW_H + this.painter.camY };
   }
 
   private onPointer(e: PointerEvent): void {
@@ -401,19 +401,16 @@ export class Town {
         return;
       }
     }
-    // The notice board, in the gap by the apartment.
-    if (p.y < GROUND && p.y > GROUND - 30 && Math.floor(p.x / TILE) === BOARD.tx) {
+    // The notice board, in the plaza by the apartment.
+    const foot = (BOARD.ty + 1) * TILE;
+    if (p.y < foot && p.y > foot - 28 && Math.floor(p.x / TILE) === BOARD.tx) {
       this.walkTo(BOARD_SPOT, { kind: 'board' });
       return;
     }
     // Clicking a building walks to its door and goes in.
-    if (p.y < GROUND) {
-      const b = BUILDINGS.find((bd) => p.x >= bd.x && p.x < bd.x + bd.w);
-      if (b?.door) {
-        this.walkTo(doorSpot(b)!, { kind: 'door', place: b.door.place });
-        return;
-      }
-      this.walkTo({ tx: Math.floor(p.x / TILE), ty: STREET_ROW });
+    const b = BUILDINGS.find((bd) => p.x >= bd.x && p.x < bd.x + bd.w && p.y >= bd.y && p.y < bd.y + GROUND);
+    if (b?.door) {
+      this.walkTo(doorSpot(b)!, { kind: 'door', place: b.door.place });
       return;
     }
     this.walkTo({ tx: Math.floor(p.x / TILE), ty: Math.floor(p.y / TILE) });
@@ -657,7 +654,7 @@ export class Town {
     });
     // Someone passing close by says something (one at a time).
     if (!this.painter.speech.passerTalking) {
-      const a = this.life.passers.find((w) => !w.talked && !w.dest && Math.abs(w.tx - me.tx) <= 2 && Math.abs(w.ty - me.ty) <= 1 && w.tx >= 0 && w.tx < WORLD_W / TILE);
+      const a = this.life.passers.find((w) => !w.talked && !w.dest && Math.abs(w.tx - me.tx) <= 2 && Math.abs(w.ty - me.ty) <= 1 && w.tx >= 0 && w.tx < COLS);
       if (a) this.passerSays(a);
     }
   }

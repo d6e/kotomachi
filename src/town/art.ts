@@ -1,9 +1,9 @@
-// Draws the whole town into one pixel buffer: grass, trees, flowers, the shop fronts,
-// the street and the park. Ported from the art mockups (style D). All original art.
+// Draws the whole town into one pixel buffer from the tile map: grass, paving, trees,
+// flowers, the shop fronts round the plaza, the lane and the park. Ported from the art mockups (style D). All original art.
 // Sign lettering isn't drawn here: each board is left blank and its text is drawn
 // crisply on top by the town, so it stays readable at any size.
 
-import { BACK_TREES, BOARD, BUILDINGS, buildGrid, GROUND, LAMPS, POND, RAIL_ROW, ROOF_BOTTOM, ROWS, TILE, WORLD_H, WORLD_W, type Building, type Grid, type RoofRole } from './map.ts';
+import { BUILDINGS, buildGrid, CAT_BENCH, GROUND, POND, RAIL_ROW, ROOF_BOTTOM, ROWS, STREAM, TILE, WORLD_H, WORLD_W, type Building, type Grid, type RoofRole } from './map.ts';
 import type { Role } from './palette.ts';
 import { Buf, hash, roundRect } from './pixels.ts';
 import { CAT, KEY } from './sprites.ts';
@@ -74,22 +74,10 @@ export function flowerPatch(b: Buf, x0: number, y0: number, w: number, h: number
     }
 }
 
-function plaza(b: Buf, x0: number, y0: number, w: number, h: number): void {
-  b.rect(x0, y0, w, h, 'path');
-  for (let y = y0; y < y0 + h; y++)
-    for (let x = x0; x < x0 + w; x++) {
-      const lx = x - x0;
-      const ly = y - y0;
-      const off = Math.floor(ly / 6) % 2 ? 6 : 0;
-      if (ly % 6 === 0 || (lx + off) % 12 === 0) b.set(x, y, 'pathSh');
-      else if (ly % 6 === 1 && (lx + off) % 12 < 4) b.set(x, y, 'pathHi');
-    }
-}
-
 function dirtTile(b: Buf, grid: Grid, tx: number, ty: number): void {
   const x0 = tx * TILE;
   const y0 = ty * TILE;
-  const isDirt = (x: number, y: number) => grid[y]?.[x] === 'dirt' || (y === ty - 1 && grid[y]?.[x] === 'plaza');
+  const isDirt = (x: number, y: number) => grid[y]?.[x] === 'dirt' || grid[y]?.[x] === 'bridge' || (y === ty - 1 && grid[y]?.[x] === 'plaza');
   for (let y = y0; y < y0 + TILE; y++)
     for (let x = x0; x < x0 + TILE; x++) {
       const r = hash(x, y, 3);
@@ -115,18 +103,6 @@ export function tree(b: Buf, x0: number, y0: number): void {
     if (x + y > 18 || y > 10) return 'leafSh';
     return 'leaf';
   });
-}
-
-function fence(b: Buf, x0: number, y0: number, w: number): void {
-  b.box(x0, y0 + 5, w, 3, 'fence');
-  b.box(x0, y0 + 10, w, 3, 'fence');
-  for (let x = x0; x < x0 + w; x += 8) {
-    b.box(x, y0 + 2, 4, 13, 'fence');
-    b.set(x, y0 + 2, 'path');
-    b.set(x + 3, y0 + 2, 'path');
-    b.rect(x + 1, y0 + 12, 2, 2, 'fenceSh');
-  }
-  for (let x = x0; x < x0 + w; x++) b.shadow(x, y0 + 15);
 }
 
 function lamp(b: Buf, cx: number, yTop: number, yBottom: number): void {
@@ -533,21 +509,6 @@ export interface World {
   windows: Lit[];
 }
 
-/** The railway along the bottom: a low wire fence, then sleepers and two rails on gravel. */
-function railway(b: Buf, y0: number): void {
-  b.rect(0, y0, WORLD_W, 3, 'grassSh');
-  b.rect(0, y0 + 3, WORLD_W, TILE - 3, 'stone');
-  for (let x = 0; x < WORLD_W; x++) for (let y = y0 + 3; y < y0 + TILE; y++) if (hash(x, y, 77) < 0.12) b.set(x, y, 'stoneSh');
-  for (let x = 1; x < WORLD_W; x += 6) b.rect(x, y0 + 5, 3, 10, 'trunk');
-  for (const ry of [y0 + 7, y0 + 12]) {
-    b.rect(0, ry, WORLD_W, 1, 'greySh');
-    b.rect(0, ry + 1, WORLD_W, 1, 'lamp');
-  }
-  // The fence: posts with a wire between.
-  b.rect(0, y0 + 1, WORLD_W, 1, 'fenceSh');
-  for (let x = 4; x < WORLD_W; x += 16) b.box(x, y0 - 2, 3, 6, 'fence');
-}
-
 /** The notice board (掲示板): a little roofed board on two posts, with papers pinned to it. */
 function noticeBoard(b: Buf, x0: number, groundY: number): void {
   const top = groundY - 26;
@@ -567,64 +528,120 @@ function noticeBoard(b: Buf, x0: number, groundY: number): void {
   b.set(x0 + 11, top + 11, 'white');
 }
 
+/** The railway along the top: gravel, sleepers and two rails, then a low wire fence on the town side. */
+function railway(b: Buf, y0: number): void {
+  b.rect(0, y0, WORLD_W, TILE - 2, 'stone');
+  for (let x = 0; x < WORLD_W; x++) for (let y = y0; y < y0 + TILE - 2; y++) if (hash(x, y, 77) < 0.12) b.set(x, y, 'stoneSh');
+  for (let x = 1; x < WORLD_W; x += 6) b.rect(x, y0 + 2, 3, 10, 'trunk');
+  for (const ry of [y0 + 4, y0 + 9]) {
+    b.rect(0, ry, WORLD_W, 1, 'greySh');
+    b.rect(0, ry + 1, WORLD_W, 1, 'lamp');
+  }
+  b.rect(0, y0 + TILE - 2, WORLD_W, 2, 'grassSh');
+  // The fence: posts with a wire between.
+  b.rect(0, y0 + TILE - 2, WORLD_W, 1, 'fenceSh');
+  for (let x = 4; x < WORLD_W; x += 16) b.box(x, y0 + TILE - 5, 3, 6, 'fence');
+  for (let x = 0; x < WORLD_W; x++) b.shadow(x, y0 + TILE);
+}
+
+/** One tile of the brick plaza; the pattern follows the world, so tiles join up. A curb where it meets grass. */
+function plazaTile(b: Buf, grid: Grid, tx: number, ty: number): void {
+  const x0 = tx * TILE;
+  const y0 = ty * TILE;
+  for (let y = y0; y < y0 + TILE; y++)
+    for (let x = x0; x < x0 + TILE; x++) {
+      const off = Math.floor(y / 6) % 2 ? 6 : 0;
+      b.set(x, y, y % 6 === 0 || (x + off) % 12 === 0 ? 'pathSh' : y % 6 === 1 && (x + off) % 12 < 4 ? 'pathHi' : 'path');
+    }
+  const paved = (x: number, y: number) => {
+    const k = grid[y]?.[x];
+    return k === undefined || k === 'plaza' || k === 'lamp' || k === 'board' || k === 'block' || k === 'rail';
+  };
+  if (!paved(tx - 1, ty)) b.rect(x0, y0, 1, TILE, 'pathSh');
+  if (!paved(tx + 1, ty)) b.rect(x0 + TILE - 1, y0, 1, TILE, 'pathSh');
+  if (!paved(tx, ty - 1)) b.rect(x0, y0, TILE, 1, 'pathSh');
+  if (!paved(tx, ty + 1)) b.rect(x0, y0 + TILE - 1, TILE, 2, 'pathSh');
+}
+
+/** The stream out of the pond, running down off the edge of town. */
+function stream(b: Buf, x0: number, y0: number, w: number, y1: number): void {
+  b.rect(x0, y0, w, y1 - y0, 'water');
+  b.rect(x0, y0, 1, y1 - y0, 'out');
+  b.rect(x0 + w - 1, y0, 1, y1 - y0, 'out');
+  b.rect(x0 + 1, y0, 2, y1 - y0, 'waterSh');
+  for (let y = y0 + 6; y < y1 - 2; y += 9) {
+    const x = x0 + 5 + Math.floor(hash(x0, y, 8) * (w - 12));
+    b.rect(x, y, 3, 1, 'waterHi');
+  }
+}
+
+/** A plank footbridge across the stream, with a rail along each side. */
+function bridge(b: Buf, x0: number, y0: number, w: number): void {
+  b.ellipseShadow(x0 + w / 2, y0 + 15, w / 2 + 2, 1.5);
+  b.box(x0, y0 + 2, w, 12, 'wood');
+  for (let x = x0 + 4; x < x0 + w - 1; x += 4) b.rect(x, y0 + 3, 1, 10, 'woodSh');
+  for (const ry of [y0, y0 + 12]) b.box(x0 - 1, ry, w + 2, 3, 'bench');
+}
+
 export function drawWorld(measure: Measure, grid: Grid = buildGrid()): World {
   const b = new Buf(WORLD_W, WORLD_H);
   const signs: SignSpot[] = [];
-  // Back row: grass, with trees and flowers between the buildings.
-  grass(b, 0, 0, WORLD_W, GROUND);
-  for (const t of BACK_TREES) {
-    const x = t * TILE;
-    tree(b, x, 4);
-    if (t === 0 || t === BACK_TREES[BACK_TREES.length - 1]) tree(b, x, 30);
-    flowerPatch(b, x, 46, 16, 32, t);
-  }
   const windows: Lit[] = [];
-  lights = windows;
-  for (const bd of BUILDINGS) {
-    litBuilding = bd.id;
-    BUILD[bd.id]({ b, signs, measure }, bd.x, bd.w, bd);
-  }
-  lights = null;
-  noticeBoard(b, BOARD.tx * TILE, GROUND);
 
-  // The street: a brick plaza in front of the shops, with the buildings' shade along it.
-  plaza(b, 0, GROUND, WORLD_W, 2 * TILE);
-  for (const bd of BUILDINGS) for (let x = bd.x; x < bd.x + bd.w; x++) b.shadow(x, GROUND);
-  for (const t of LAMPS) lamp(b, t * TILE + 7, GROUND - 16, GROUND + 16);
-
-  // The park.
-  const parkTop = GROUND + 2 * TILE;
-  grass(b, 0, parkTop, WORLD_W, WORLD_H - parkTop);
+  // The ground: grass, the paving and the park's paths.
+  grass(b, 0, 0, WORLD_W, WORLD_H);
   for (let ty = 0; ty < grid.length; ty++)
-    for (let tx = 0; tx < grid[ty]!.length; tx++) if (grid[ty]![tx] === 'dirt') dirtTile(b, grid, tx, ty);
-  // Fence runs along the park's top row, broken by the paths.
-  const fenceRow = grid[parkTop / TILE]!;
-  for (let tx = 0; tx < fenceRow.length; ) {
-    if (fenceRow[tx] !== 'fence') {
-      tx++;
-      continue;
+    for (let tx = 0; tx < grid[ty]!.length; tx++) {
+      const k = grid[ty]![tx];
+      if (k === 'plaza' || k === 'lamp' || k === 'board') plazaTile(b, grid, tx, ty);
+      else if (k === 'dirt' || k === 'bridge') dirtTile(b, grid, tx, ty);
     }
-    let end = tx;
-    while (fenceRow[end] === 'fence') end++;
-    fence(b, tx * TILE, parkTop, (end - tx) * TILE);
-    tx = end;
-  }
+  railway(b, RAIL_ROW * TILE);
+  stream(b, STREAM.tx * TILE + 3, (POND.ty + POND.th) * TILE - 4, STREAM.tw * TILE - 6, WORLD_H);
   pond(b, POND.tx * TILE, POND.ty * TILE, POND.tw * TILE, POND.th * TILE);
+  // The buildings' shade along the ground in front of them.
+  for (const bd of BUILDINGS) for (let x = bd.x; x < bd.x + bd.w; x++) b.shadow(x, bd.y + GROUND);
+
+  // Everything standing up, back to front: each building drawn in its own frame at its place.
+  const things: { foot: number; draw: () => void }[] = BUILDINGS.map((bd) => ({
+    foot: bd.y + GROUND,
+    draw: () => {
+      const s0 = signs.length;
+      const w0 = windows.length;
+      lights = windows;
+      litBuilding = bd.id;
+      b.oy = bd.y;
+      BUILD[bd.id]({ b, signs, measure }, bd.x, bd.w, bd);
+      b.oy = 0;
+      lights = null;
+      for (const s of signs.slice(s0)) s.y += bd.y;
+      for (const wd of windows.slice(w0)) wd.y += bd.y;
+    },
+  }));
   for (let ty = 0; ty < grid.length; ty++)
     for (let tx = 0; tx < grid[ty]!.length; tx++) {
       const k = grid[ty]![tx];
       const x = tx * TILE;
       const y = ty * TILE;
-      if (k === 'flowers') flowerPatch(b, x, y, TILE, TILE, tx * 31 + ty);
-      else if (k === 'tree') tree(b, x, y);
-      else if (k === 'signpost') signpost(b, x, y);
-      else if (k === 'bench') {
-        bench(b, x, y);
-        // A cat naps on the first bench.
-        if (tx === 4) b.sprite(CAT, x + 4, y - 6, { ...KEY, G: 'grey', g: 'greySh', E: 'eye', P: 'blush' });
-      }
+      const at = (draw: () => void) => things.push({ foot: y + TILE, draw });
+      if (k === 'flowers') at(() => flowerPatch(b, x, y, TILE, TILE, tx * 31 + ty));
+      else if (k === 'tree') at(() => tree(b, x, y));
+      else if (k === 'signpost') at(() => signpost(b, x, y));
+      else if (k === 'lamp') at(() => lamp(b, x + 7, y - 16, y + TILE));
+      else if (k === 'board') at(() => noticeBoard(b, x, y + TILE));
+      else if (k === 'bridge' && grid[ty]![tx - 1] !== 'bridge') {
+        let w = 0;
+        while (grid[ty]![tx + w] === 'bridge') w++;
+        at(() => bridge(b, x, y, w * TILE));
+      } else if (k === 'bench')
+        at(() => {
+          bench(b, x, y);
+          // A cat naps on one of the park's benches.
+          if (tx === CAT_BENCH.tx && ty === CAT_BENCH.ty) b.sprite(CAT, x + 4, y - 6, { ...KEY, G: 'grey', g: 'greySh', E: 'eye', P: 'blush' });
+        });
     }
-  railway(b, RAIL_ROW * TILE);
+  things.sort((a, c) => a.foot - c.foot);
+  for (const t of things) t.draw();
   return { buf: b, signs, windows };
 }
 

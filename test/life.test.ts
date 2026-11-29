@@ -4,7 +4,7 @@ import { chatter, scenarioById } from '../src/game/content.ts';
 import { boardNotes, daysToFestival, fits, isFestival, pickChatter, timeOfDay, weatherFor } from '../src/game/weather.ts';
 import { drawFestival } from '../src/town/festart.ts';
 import { StreetLife, LANES } from '../src/town/life.ts';
-import { BOARD, BOARD_SPOT, buildGrid, COLS, festivalGrid, findPath, isSolid, RAIL_ROW, STALLS, stallSpot, START, STREET_ROW, TILE } from '../src/town/map.ts';
+import { BOARD, BOARD_SPOT, buildGrid, COLS, festivalGrid, findPath, isSolid, RAIL_ROW, STALLS, stallSpot, START, LANE_ROW, PARK_ROWS, TILE } from '../src/town/map.ts';
 
 const seeded = (seed: number) => () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648);
 
@@ -59,7 +59,8 @@ test('the board, the stalls and the railway fit the street', () => {
     assert.ok(findPath(blocked, START, stallSpot(s)), `can walk up to the ${s.id} stall`);
   }
   // The stalls don't cut off the park's paths.
-  assert.ok(findPath(blocked, START, { tx: 39, ty: 11 }));
+  assert.ok(findPath(blocked, START, { tx: 29, ty: PARK_ROWS.to }));
+  assert.ok(findPath(blocked, START, { tx: 1, ty: PARK_ROWS.to }));
   const art = drawFestival((t) => t.length * 10);
   assert.deepEqual(art.signs.map((s) => s.word), STALLS.map((s) => s.sign));
   assert.ok(art.lanterns.length > 20);
@@ -68,7 +69,7 @@ test('the board, the stalls and the railway fit the street', () => {
 test('passers-by keep to the street, never walk into you, and leave at the far end', () => {
   const g = buildGrid();
   const life = new StreetLife(g, seeded(3));
-  const player = { tx: 12, ty: STREET_ROW + 1 };
+  const player = { tx: 12, ty: LANE_ROW + 1 };
   let seen = 0;
   for (let i = 0; i < 4000; i++) {
     life.update(0.05, { player, neighbour: null, minutes: 12 * 60, rain: false, festival: false, still: false });
@@ -86,7 +87,7 @@ test('passers-by keep to the street, never walk into you, and leave at the far e
 test('birds fly off when you come close; with reduced motion nothing flies and no train runs', () => {
   const g = buildGrid();
   const life = new StreetLife(g, seeded(5));
-  const far = { tx: 0, ty: STREET_ROW };
+  const far = { tx: 0, ty: LANE_ROW };
   for (let i = 0; i < 100; i++) life.update(0.1, { player: far, neighbour: null, minutes: 10 * 60, rain: false, festival: false, still: false });
   const bird = life.birds.find((b) => b.state === 'sit')!;
   assert.ok(bird);

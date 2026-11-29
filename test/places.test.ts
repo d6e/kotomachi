@@ -79,8 +79,9 @@ test('the three new buildings stand on the street with a door you can reach and 
     assert.ok(findPath(blocked, START, spot), `no way to the ${place}`);
   }
   // Buildings don't overlap.
-  const sorted = [...BUILDINGS].sort((a, b) => a.x - b.x);
-  for (let i = 1; i < sorted.length; i++) assert.ok(sorted[i]!.x >= sorted[i - 1]!.x + sorted[i - 1]!.w, `${sorted[i]!.id} overlaps`);
+  for (const a of BUILDINGS)
+    for (const b of BUILDINGS)
+      if (a !== b) assert.ok(a.x >= b.x + b.w || b.x >= a.x + a.w || a.y >= b.y + 80 || b.y >= a.y + 80, `${a.id} overlaps ${b.id}`);
 });
 
 test('opening hours: the restaurant opens for lunch, the post office closes at five, the station never closes', () => {

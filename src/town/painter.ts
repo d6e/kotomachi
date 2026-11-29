@@ -7,7 +7,7 @@ import { Ambient } from './ambient.ts';
 import { drawWorld, SIGN_TEXT, type Lit, type SignSpot } from './art.ts';
 import { drawFestival, keeperAt } from './festart.ts';
 import type { StreetLife } from './life.ts';
-import { STALLS, TILE, VIEW_H, VIEW_W, WORLD_W } from './map.ts';
+import { STALLS, TILE, VIEW_H, VIEW_W, WORLD_H, WORLD_W } from './map.ts';
 import type { Role } from './palette.ts';
 import { Buf, toCanvas } from './pixels.ts';
 import { drawRoom } from './roomart.ts';
@@ -52,8 +52,9 @@ export class Painter {
   readonly speech: Speech;
   /** Whole-number zoom from world pixels to canvas pixels. */
   private k = 3;
-  /** The world x at the left edge of the screen. */
+  /** The world x at the left edge of the screen, and the world y at its top. */
   camX = 0;
+  camY = 0;
   private world: HTMLCanvasElement | null = null;
   /** The street's signs, for tapping. */
   signs: SignSpot[] = [];
@@ -187,8 +188,13 @@ export class Painter {
     const k = this.k;
     const p = v.player;
     this.camX = Math.round(Math.max(0, Math.min(WORLD_W - VIEW_W, p.px + TILE / 2 - VIEW_W / 2)));
+    this.camY = Math.round(Math.max(0, Math.min(WORLD_H - VIEW_H, p.py + TILE / 2 - VIEW_H / 2)));
     const cam = this.camX;
+    const camY = this.camY;
     g.imageSmoothingEnabled = false;
+    // Everything in the world is drawn shifted up by camY; the weather and the screen's tints aren't.
+    g.save();
+    g.translate(0, -camY);
     g.drawImage(this.world!, -cam, 0);
 
     // Closed plates on shop doors.
@@ -221,24 +227,30 @@ export class Painter {
     actors.sort((a, b) => a[2].py - b[2].py);
     for (const [name, art, a, skin, brolly] of actors) {
       const x = Math.round(a.px) - cam;
-      if (x < -TILE || x > VIEW_W) continue;
       const y = Math.round(a.py);
+      if (x < -TILE || x > VIEW_W || y < camY - TILE || y > camY + VIEW_H + TILE) continue;
       g.drawImage(this.shadow(), x + 1, y + 10);
       const s = this.sprite(name, art, a, skin);
       g.drawImage(s.img, x, y - SPRITE_LIFT - s.lift);
       if (rain) g.drawImage(this.ambient.umbrella(brolly), x - 2, y - SPRITE_LIFT - s.lift - 7);
     }
+    g.restore();
     if (rain) this.ambient.drawRain(g, v.time, v.still);
 
     // Scale up, then letter the signs crisply on top.
     const c = this.ctx;
     c.imageSmoothingEnabled = false;
     c.drawImage(this.low, 0, 0, VIEW_W * k, VIEW_H * k);
+    c.save();
+    c.translate(0, -camY * k);
     this.speech.letterSigns(this.signs, cam);
     if (fest) this.speech.letterSigns(fest.signs, cam);
     this.speech.letterPlates(plates, cam);
+    c.restore();
 
     this.ambient.tint(c, k, v.minutes, v.weather);
+    c.save();
+    c.translate(0, -camY * k);
     this.ambient.lights(c, k, cam, {
       minutes: v.minutes,
       windows: this.windows,
@@ -247,6 +259,7 @@ export class Painter {
     });
     this.speech.drawBubbles(cam);
     this.drawHint(v, cam);
+    c.restore();
     this.ambient.drawFade(this.ctx, this.canvas.width, this.canvas.height, v.fade);
   }
 
@@ -255,6 +268,7 @@ export class Painter {
     const k = this.k;
     const art = this.roomArt(room.place);
     this.camX = 0;
+    this.camY = 0;
     g.imageSmoothingEnabled = false;
     g.clearRect(0, 0, VIEW_W, VIEW_H);
     g.drawImage(art.base, 0, 0);

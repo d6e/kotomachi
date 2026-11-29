@@ -14,6 +14,9 @@ export class Buf {
   readonly h: number;
   readonly px: Int16Array;
   readonly sh: Uint8Array;
+  /** Added to every x and y drawn, so a piece of art made in its own frame can be put anywhere. */
+  ox = 0;
+  oy = 0;
 
   constructor(w: number, h: number) {
     this.w = w;
@@ -23,8 +26,8 @@ export class Buf {
   }
 
   set(x: number, y: number, role: Role): void {
-    x |= 0;
-    y |= 0;
+    x = (x + this.ox) | 0;
+    y = (y + this.oy) | 0;
     if (x < 0 || y < 0 || x >= this.w || y >= this.h) return;
     this.px[y * this.w + x] = ROLE_INDEX.get(role)!;
     // Anything drawn over a shadow sits above it.
@@ -32,6 +35,8 @@ export class Buf {
   }
 
   is(x: number, y: number, role: Role): boolean {
+    x = (x + this.ox) | 0;
+    y = (y + this.oy) | 0;
     return x >= 0 && y >= 0 && x < this.w && y < this.h && this.px[y * this.w + x] === ROLE_INDEX.get(role);
   }
 
@@ -46,8 +51,8 @@ export class Buf {
   }
 
   shadow(x: number, y: number): void {
-    x |= 0;
-    y |= 0;
+    x = (x + this.ox) | 0;
+    y = (y + this.oy) | 0;
     if (x >= 0 && y >= 0 && x < this.w && y < this.h) this.sh[y * this.w + x] = 1;
   }
 

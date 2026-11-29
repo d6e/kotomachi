@@ -101,7 +101,7 @@ export class Speech {
       const word = '準備中';
       const pl = this.plateFor(word, measure);
       const x = b.door.tx * TILE + TILE / 2 - Math.floor(pl.w / 2);
-      const y = 54;
+      const y = b.y + 54;
       g.drawImage(pl.img, x - cam, y);
       plates.push({ text: this.hooks.sign(word).text, x, y: y + 2, w: pl.w, h: pl.h });
       this.plateRects.push({ word, x, y: y + 2, w: pl.w, h: pl.h });

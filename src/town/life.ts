@@ -3,7 +3,7 @@
 // fly off when you come close, and a train along the railway now and then. Pure state
 // and logic with no DOM, so it can be tested; the town draws it.
 
-import { COLS, isSolid, RAIL_ROW, STREET_ROW, TILE, WORLD_W, type Facing, type Grid, type TilePos } from './map.ts';
+import { COLS, isSolid, LANE_ROW, PARK_ROWS, TILE, WORLD_W, type Facing, type Grid, type TilePos } from './map.ts';
 import { PASSERS } from './sprites.ts';
 
 export interface Walker {
@@ -59,8 +59,8 @@ export interface LifeInput {
 
 /** Seconds per tile for someone out for a stroll. */
 export const PASSER_STEP = 0.36;
-/** The street's two rows; passers keep to them. */
-export const LANES = [STREET_ROW, STREET_ROW + 1];
+/** The lane's two rows; passers keep to them. */
+export const LANES = [LANE_ROW, LANE_ROW + 1];
 export const TRAIN_CARS = 3;
 export const CAR_W = 46;
 export const TRAIN_LEN = TRAIN_CARS * CAR_W + (TRAIN_CARS - 1) * 2;
@@ -202,8 +202,8 @@ export class StreetLife {
   private birdSpot(w: LifeInput): { x: number; y: number } | null {
     for (let tries = 0; tries < 12; tries++) {
       const tx = Math.floor(this.rnd() * COLS);
-      const ty = STREET_ROW + 1 + Math.floor(this.rnd() * (RAIL_ROW - STREET_ROW - 1));
-      if (isSolid(this.grid, tx, ty) || this.grid[ty]![tx] === 'flowers') continue;
+      const ty = PARK_ROWS.from + Math.floor(this.rnd() * (PARK_ROWS.to - PARK_ROWS.from + 1));
+      if (isSolid(this.grid, tx, ty) || this.grid[ty]![tx] === 'flowers' || this.grid[ty]![tx] === 'bridge') continue;
       const x = tx * TILE + 3 + Math.floor(this.rnd() * 6);
       const y = ty * TILE + 6 + Math.floor(this.rnd() * 4);
       if (Math.hypot(x - (w.player.tx * TILE + 8), y - (w.player.ty * TILE + 8)) < SCARE * 2.5) continue;

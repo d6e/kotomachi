@@ -1,5 +1,5 @@
 // The festival (祭り) on every 7th day: three stalls (屋台) in the park and a string of
-// paper lanterns (提灯) along the shop fronts. Drawn once into layers the size of the
+// paper lanterns (提灯) across the fronts of the apartment row. Drawn once into layers the size of the
 // world that go over it: the stalls' roofs and posts behind their keepers, the counters
 // in front. Sign lettering is drawn crisply on top, like the shops'. All original art.
 
@@ -11,8 +11,10 @@ import type { Measure, SignSpot } from './art.ts';
 
 /** Sign text size on the stalls' banners, in world pixels. */
 export const STALL_TEXT = 7;
-/** Where the lantern string hangs across the shop fronts. */
-export const LANTERN_Y = 43;
+/** Where the lantern string hangs, across the fronts of the apartment row, and how far it runs. */
+export const LANTERN_Y = 176 + 43;
+const LANTERN_FROM = 48;
+const LANTERN_TO = 448;
 
 export interface FestivalArt {
   base: Buf;
@@ -98,13 +100,13 @@ export function drawFestival(measure: Measure): FestivalArt {
   const front = new Buf(WORLD_W, WORLD_H);
   const signs: SignSpot[] = [];
   const lanterns: { x: number; y: number }[] = [];
-  // A string of lanterns along the whole street, sagging a little between hooks.
+  // A string of lanterns along the apartment row, sagging a little between hooks.
   const span = 48;
-  for (let x = 0; x < WORLD_W; x++) {
+  for (let x = LANTERN_FROM; x < LANTERN_TO; x++) {
     const t = (x % span) / span;
     base.set(x, LANTERN_Y + Math.round(Math.sin(t * Math.PI) * 3), 'out');
   }
-  for (let x = 8; x < WORLD_W; x += 16) {
+  for (let x = LANTERN_FROM + 8; x < LANTERN_TO; x += 16) {
     const t = (x % span) / span;
     const y = LANTERN_Y + Math.round(Math.sin(t * Math.PI) * 3);
     lantern(base, x, y);

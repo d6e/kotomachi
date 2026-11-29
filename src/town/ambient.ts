@@ -5,7 +5,7 @@
 
 import type { Lit } from './art.ts';
 import { CAR_W, TRAIN_CARS, TRAIN_LEN, type StreetLife } from './life.ts';
-import { CAT_BENCH, GROUND, LAMPS, RAIL_ROW, TILE, VIEW_H, VIEW_W, type DoorPlace } from './map.ts';
+import { CAT_BENCH, LAMPS, RAIL_ROW, TILE, VIEW_H, VIEW_W, type DoorPlace } from './map.ts';
 import { PALETTE, UI, type Role } from './palette.ts';
 import { Buf, roundRect, toCanvas } from './pixels.ts';
 import { BIRD, BIRD_FLY, BIRD_KEY } from './sprites.ts';
@@ -67,7 +67,7 @@ export class Ambient {
     }
     const x = Math.round(t.x) - cam;
     if (x > VIEW_W || x + TRAIN_LEN < 0) return;
-    g.drawImage(this.trainImg, x, RAIL_ROW * TILE - 3);
+    g.drawImage(this.trainImg, x, RAIL_ROW * TILE - 2);
   }
 
   drawBirds(g: CanvasRenderingContext2D, life: StreetLife, time: number, cam: number): void {
@@ -129,7 +129,7 @@ export class Ambient {
       const phase = still ? 0.5 : (t * 1.7 + i * 0.37) % 1;
       if (phase > 0.4) continue;
       const x = (i * 131 + Math.floor(t * 1.7 + i * 0.37) * 57) % VIEW_W;
-      const y = GROUND + 4 + ((i * 71) % (VIEW_H - GROUND - 8));
+      const y = 4 + ((i * 71) % (VIEW_H - 8));
       g.fillRect(x, y, 3, 1);
     }
   }
@@ -190,7 +190,7 @@ export class Ambient {
       const s = size * k;
       c.drawImage(glow, (x - cam) * k - s / 2, y * k - s / 2, s, s);
     };
-    for (const t of LAMPS) spot(t * TILE + 7.5, GROUND - 12, 40);
+    for (const t of LAMPS) spot(t.tx * TILE + 7.5, t.ty * TILE - 12, 40);
     if (at.lanterns) for (const l of at.lanterns) spot(l.x, l.y, 16);
   }
 
