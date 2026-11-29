@@ -223,6 +223,12 @@ export class Game {
     });
   }
 
+  icon(id: string, kind: 'floor' | 'wall' | 'rug' | 'keepsake'): HTMLCanvasElement {
+    const c = toCanvas(itemIcon(id, kind));
+    c.className = `item-icon ${kind}`;
+    return c;
+  }
+
   // ------------------------------------------------------------------ rewards
 
   /** Experience, with a little "+N XP" off the level badge, and a fanfare on a new level. */
@@ -308,14 +314,6 @@ export class Game {
 
   // ------------------------------------------------------------------ phases
 
-  showTitle(): void {
-    return titleScreen.showTitle(this);
-  }
-
-  switchPlayer(): void {
-    return titleScreen.switchPlayer(this);
-  }
-
   /**
    * Asked on the page itself: the game runs in a sandboxed frame where the browser's
    * confirm() is blocked and returns false at once, so it must never be used.
@@ -328,38 +326,6 @@ export class Game {
         h('button', { class: 'primary', onclick: onYes }, yes),
       ),
     );
-  }
-
-  autosave(): void {
-    return titleScreen.autosave(this);
-  }
-
-  planDay(): void {
-    return dayScreen.planDay(this);
-  }
-
-  showMorning(): void {
-    return dayScreen.showMorning(this);
-  }
-
-  setDay(): void {
-    return dayScreen.setDay(this);
-  }
-
-  chatterFor(who: string): Said | null {
-    return dayScreen.chatterFor(this, who);
-  }
-
-  showBoard(): void {
-    return dayScreen.showBoard(this);
-  }
-
-  goToTown(): void {
-    return dayScreen.goToTown(this);
-  }
-
-  confirmSleep(): void {
-    return dayScreen.confirmSleep(this);
   }
 
   interact(t: Interactable): void {
@@ -413,24 +379,77 @@ export class Game {
     if (id) this.startScenario(scenarioById[id]!);
   }
 
-  startInvite(friend: FriendId): void {
-    return friendsScreen.startInvite(this, friend);
+  // ------------------------------------------------------------------ screens
+  // Each screen lives in screens/; these are the ones the rest of the game calls.
+
+  // the title screen and save slots (screens/title.ts)
+  showTitle(): void {
+    return titleScreen.showTitle(this);
   }
 
-  giftable(): { id: string; word: string; count: number }[] {
-    return friendsScreen.giftable(this);
+  switchPlayer(): void {
+    return titleScreen.switchPlayer(this);
   }
 
-  showGiftPicker(friend: FriendId): void {
-    return friendsScreen.showGiftPicker(this, friend);
+  autosave(): void {
+    return titleScreen.autosave(this);
   }
 
+  // the day (screens/day.ts)
+  planDay(): void {
+    return dayScreen.planDay(this);
+  }
+
+  showMorning(): void {
+    return dayScreen.showMorning(this);
+  }
+
+  setDay(): void {
+    return dayScreen.setDay(this);
+  }
+
+  chatterFor(who: string): Said | null {
+    return dayScreen.chatterFor(this, who);
+  }
+
+  showBoard(): void {
+    return dayScreen.showBoard(this);
+  }
+
+  goToTown(): void {
+    return dayScreen.goToTown(this);
+  }
+
+  confirmSleep(): void {
+    return dayScreen.confirmSleep(this);
+  }
+
+  goToNight(): void {
+    return dayScreen.goToNight(this);
+  }
+
+  // conversations (screens/talk.ts)
   startScenario(def: ScenarioDef, variantId?: string, variantOverride?: VariantDef): void {
     return talkScreen.startScenario(this, def, variantId, variantOverride);
   }
 
-  // ------------------------------------------------------------------ the cafe job
+  seeAll(tokens: Token[], place: PlaceId, npc: NpcId): void {
+    return talkScreen.seeAll(this, tokens, place, npc);
+  }
 
+  meaningOf(word: string): string {
+    return talkScreen.meaningOf(this, word);
+  }
+
+  celebrate(shake: number, n: number): void {
+    return talkScreen.celebrate(this, shake, n);
+  }
+
+  showLevelUps(words: string[]): void {
+    return talkScreen.showLevelUps(this, words);
+  }
+
+  // the cafe job (screens/shift.ts)
   showCounter(): void {
     return shiftScreen.showCounter(this);
   }
@@ -443,6 +462,19 @@ export class Game {
     return shiftScreen.nextInShift(this, shift, run);
   }
 
+  // friends (screens/friends.ts)
+  startInvite(friend: FriendId): void {
+    return friendsScreen.startInvite(this, friend);
+  }
+
+  giftable(): { id: string; word: string; count: number }[] {
+    return friendsScreen.giftable(this);
+  }
+
+  showGiftPicker(friend: FriendId): void {
+    return friendsScreen.showGiftPicker(this, friend);
+  }
+
   announceHearts(changes: HeartChange[]): void {
     return friendsScreen.announceHearts(this, changes);
   }
@@ -451,26 +483,9 @@ export class Game {
     return friendsScreen.showMemory(this, friend, invite);
   }
 
-  seeAll(tokens: Token[], place: PlaceId, npc: NpcId): void {
-    return talkScreen.seeAll(this, tokens, place, npc);
-  }
-
+  // your room (screens/home.ts)
   refreshHome(): void {
     return homeScreen.refreshHome(this);
-  }
-
-  icon(id: string, kind: 'floor' | 'wall' | 'rug' | 'keepsake'): HTMLCanvasElement {
-    const c = toCanvas(itemIcon(id, kind));
-    c.className = `item-icon ${kind}`;
-    return c;
-  }
-
-  showDinerMenu(): void {
-    return dinerScreen.showDinerMenu(this);
-  }
-
-  showSpecials(): void {
-    return dinerScreen.showSpecials(this);
   }
 
   showCatalog(): void {
@@ -481,14 +496,20 @@ export class Game {
     return homeScreen.order(this, id);
   }
 
-  meaningOf(word: string): string {
-    return talkScreen.meaningOf(this, word);
-  }
-
   showShelf(): void {
     return homeScreen.showShelf(this);
   }
 
+  // the diner (screens/diner.ts)
+  showDinerMenu(): void {
+    return dinerScreen.showDinerMenu(this);
+  }
+
+  showSpecials(): void {
+    return dinerScreen.showSpecials(this);
+  }
+
+  // trips (screens/trips.ts)
   showTrips(): void {
     return tripsScreen.showTrips(this);
   }
@@ -501,8 +522,7 @@ export class Game {
     return tripsScreen.rideHome(this);
   }
 
-  // ------------------------------------------------------------------ the ryokan
-
+  // the ryokan (screens/stay.ts)
   wake(): void {
     return stayScreen.wake(this);
   }
@@ -521,18 +541,6 @@ export class Game {
 
   afterStayScenario(run: ScenarioRun): string | null {
     return stayScreen.afterStayScenario(this, run);
-  }
-
-  celebrate(shake: number, n: number): void {
-    return talkScreen.celebrate(this, shake, n);
-  }
-
-  showLevelUps(words: string[]): void {
-    return talkScreen.showLevelUps(this, words);
-  }
-
-  goToNight(): void {
-    return dayScreen.goToNight(this);
   }
 
   // ------------------------------------------------------------------ testing hooks
