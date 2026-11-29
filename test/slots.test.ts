@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { adoptOldSave, cleanName, clearSave, lastPlayed, listSlots, load, newGame, save, SAVE_KEY, slotKey, SLOT_COUNT, NAME_MAX } from '../src/game/state.ts';
 import { Learner } from '../src/learner/model.ts';
 import { vocab } from '../src/game/content.ts';
@@ -144,7 +144,11 @@ test('names are trimmed, kept short and can be Japanese', () => {
 });
 
 test('the game saves into the slot being played, never the old single save key', () => {
-  const src = readFileSync('src/game/game.ts', 'utf8');
-  assert.ok(!/\bsave\(this\.g\)/.test(src), 'every save names the slot');
-  assert.ok(!/SAVE_KEY/.test(src));
+  // The game and every screen it shows, since a screen can save too.
+  const screens = existsSync('src/game/screens') ? readdirSync('src/game/screens').filter((f) => f.endsWith('.ts')).map((f) => `src/game/screens/${f}`) : [];
+  for (const file of ['src/game/game.ts', ...screens]) {
+    const src = readFileSync(file, 'utf8');
+    assert.ok(!/\bsave\((this|game)\.g\)/.test(src), `every save in ${file} names the slot`);
+    assert.ok(!/SAVE_KEY/.test(src), file);
+  }
 });

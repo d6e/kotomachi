@@ -50,10 +50,10 @@ const MINUTES_PER_SCENARIO = 20;
 const MINUTES_PER_INVITE = 60;
 const TASTE_WORDS: Record<Taste, string> = { love: 'loved it', like: 'liked it', ok: 'said thanks', odd: 'was puzzled' };
 
-type Phase = 'title' | 'morning' | 'town' | 'talk' | 'gift' | 'oops' | 'shop' | 'night';
+export type Phase = 'title' | 'morning' | 'town' | 'talk' | 'gift' | 'oops' | 'shop' | 'night';
 
 /** A shift at the cafe while you work it. */
-interface Shift {
+export interface Shift {
   plan: { kind: CustomerKind; face: NpcId }[];
   /** Customers served so far. */
   served: number;
@@ -70,35 +70,35 @@ interface Shift {
 const ALL_KEEPSAKES = [...allKeepsakes(requests, TRIP_KEEPSAKES), ...DINER_KEEPSAKES, ...PHOTOS];
 
 export class Game {
-  private readonly input = new Input();
-  private readonly town: Town;
-  private readonly popup: Popup;
-  private readonly dialogue: DialogueView;
-  private readonly notebook: Notebook;
-  private readonly hud: HTMLElement;
-  private readonly screen: HTMLElement;
-  private readonly toastEl: HTMLElement;
-  private readonly judge: FreeformJudge = new UnavailableJudge();
-  private g: GameData = newGame();
+  readonly input = new Input();
+  readonly town: Town;
+  readonly popup: Popup;
+  readonly dialogue: DialogueView;
+  readonly notebook: Notebook;
+  readonly hud: HTMLElement;
+  readonly screen: HTMLElement;
+  readonly toastEl: HTMLElement;
+  readonly judge: FreeformJudge = new UnavailableJudge();
+  g: GameData = newGame();
   /** Which save slot (1 to 3) this game lives in. */
-  private slot = 1;
-  private learner = new Learner(this.g.learner, vocab);
-  private phase: Phase = 'title';
-  private pad: TouchPad;
-  private activeRun: ScenarioRun | null = null;
-  private hudKey = '';
+  slot = 1;
+  learner = new Learner(this.g.learner, vocab);
+  phase: Phase = 'title';
+  pad: TouchPad;
+  activeRun: ScenarioRun | null = null;
+  hudKey = '';
   /** Right answers in a row today (any wrong answer resets it). */
-  private combo = 0;
+  combo = 0;
   /** Errands already shown ticked in the HUD, so a new tick can pop. */
-  private shownDone = new Set<string>();
-  private readonly levelUps: HTMLElement;
-  private metBefore = new Set<string>();
+  shownDone = new Set<string>();
+  readonly levelUps: HTMLElement;
+  metBefore = new Set<string>();
   /** Lines passers-by have said today, so they say something else next. */
-  private said = new Set<string>();
+  said = new Set<string>();
   /** Level-up cards held back while a gift or a scene is on screen. */
-  private pendingUps: string[] = [];
+  pendingUps: string[] = [];
   /** A shift at the cafe while it's being worked: who comes in, and how it's going. */
-  private shift: Shift | null = null;
+  shift: Shift | null = null;
 
   constructor(root: HTMLElement) {
     const canvas = h('canvas', { id: 'town', 'aria-label': 'The town. Walk with the arrow keys or WASD, or tap where to go.' });
@@ -167,7 +167,7 @@ export class Game {
 
   // ------------------------------------------------------------------ frame
 
-  private frame(dt: number): void {
+  frame(dt: number): void {
     const busy = this.town.paused;
     const { walked } = this.town.update(dt, this.input);
     if (this.phase === 'town' && !busy && walked > 0) {
@@ -189,14 +189,14 @@ export class Game {
 
   // ------------------------------------------------------------------ helpers
 
-  private toast(text: string): void {
+  toast(text: string): void {
     this.toastEl.textContent = text;
     this.toastEl.hidden = false;
     clearTimeout((this.toastEl as unknown as { _t?: number })._t);
     (this.toastEl as unknown as { _t?: number })._t = window.setTimeout(() => (this.toastEl.hidden = true), 3200);
   }
 
-  private notebookCtx(): NotebookContext {
+  notebookCtx(): NotebookContext {
     return {
       vocab, learner: this.learner, npcs, grammar, scenarios,
       placeName: (p) => PLACE_NAMES[p] ?? p,
@@ -207,12 +207,12 @@ export class Game {
     };
   }
 
-  private openNotebook(): void {
+  openNotebook(): void {
     this.notebook.show(this.notebookCtx(), this.g);
   }
 
   /** A word lookup. Outside a conversation (`penalize`) it counts as a failed review once a day. */
-  private lookup(t: Token, anchor: { left: number; top: number; bottom: number }, penalize: boolean): void {
+  lookup(t: Token, anchor: { left: number; top: number; bottom: number }, penalize: boolean): void {
     if (!t.lemma || !vocab.has(t.lemma)) return;
     this.popup.show(t, anchor);
     this.g.today.lookups += 1;
@@ -223,7 +223,7 @@ export class Game {
     } else this.learner.lookup(t.lemma, this.g.day, penalize);
   }
 
-  private tokens(markup: string, penalize = true): HTMLElement {
+  tokens(markup: string, penalize = true): HTMLElement {
     return renderTokens(parseLine(markup, vocab), {
       furigana: (t) => this.learner.showFurigana(t.lemma, 2),
       onTap: (t, el) => this.lookup(t, el.getBoundingClientRect(), penalize),
@@ -234,7 +234,7 @@ export class Game {
   // ------------------------------------------------------------------ rewards
 
   /** Experience, with a little "+N XP" off the level badge, and a fanfare on a new level. */
-  private addXp(n: number): void {
+  addXp(n: number): void {
     if (n <= 0) return;
     const before = levelFor(this.g.xp);
     this.g.xp += n;
@@ -246,14 +246,14 @@ export class Game {
     this.renderHud(true);
   }
 
-  private levelUp(level: number): void {
+  levelUp(level: number): void {
     this.g.today.promotions.push(`You reached level ${level}.`);
     this.toast(`Level ${level}! Keep it up.`);
     this.celebrate(2, 40);
   }
 
   /** Yen in, with coins off the clock. */
-  private addYen(n: number, label = `+${yen(n)}`): void {
+  addYen(n: number, label = `+${yen(n)}`): void {
     if (n === 0) return;
     this.g.money += n;
     if (n > 0) this.g.today.yen = (this.g.today.yen ?? 0) + n;
@@ -266,25 +266,25 @@ export class Game {
   }
 
   /** A small name tag for whoever asked: ゆき, 田中さん... */
-  private asker(e: Errand): HTMLElement | null {
+  asker(e: Errand): HTMLElement | null {
     if (!e.from || !npcs[e.from]) return null;
     return h('span', { class: `asker${e.arc ? ' story' : ''}` }, this.tokens(npcs[e.from].name, false));
   }
 
-  private showScreen(...children: (Node | null)[]): void {
+  showScreen(...children: (Node | null)[]): void {
     clear(this.screen);
     this.screen.append(h('div', { class: 'card' }, ...children.filter((c): c is Node => c !== null)));
     this.screen.hidden = false;
   }
 
-  private hideScreen(): void {
+  hideScreen(): void {
     this.screen.hidden = true;
     clear(this.screen);
   }
 
   // ------------------------------------------------------------------ HUD
 
-  private renderHud(force = false): void {
+  renderHud(force = false): void {
     const key = `${this.phase}|${Math.floor(this.g.minutes / 10)}|${this.g.money}|${this.g.xp}|${this.g.errands.map((e) => (e.done ? 1 : e.missed ? 2 : 0)).join()}|${this.g.day}|${stayPhase(this.g)}`;
     if (!force && key === this.hudKey) return;
     this.hudKey = key;
@@ -316,7 +316,7 @@ export class Game {
 
   // ------------------------------------------------------------------ phases
 
-  private showTitle(): void {
+  showTitle(): void {
     this.phase = 'title';
     this.renderHud(true);
     const slots = listSlots();
@@ -335,7 +335,7 @@ export class Game {
   }
 
   /** One save slot on the title screen: who it is, how far they've got, and what you can do with it. */
-  private slotRow(s: SlotSummary): HTMLElement {
+  slotRow(s: SlotSummary): HTMLElement {
     const g = s.game;
     if (!g) {
       return h('li', { class: 'slot empty', 'data-slot': String(s.slot) },
@@ -358,7 +358,7 @@ export class Game {
   }
 
   /** Name a new player, or rename one. The name only labels the slot. */
-  private askName(slot: number, existing?: GameData): void {
+  askName(slot: number, existing?: GameData): void {
     const input = h('input', { type: 'text', class: 'name-input', maxlength: String(NAME_MAX), autocomplete: 'off', autocapitalize: 'words', spellcheck: 'false', placeholder: defaultName(slot), 'aria-label': 'Name', value: existing?.name ?? '' });
     const done = () => {
       const name = cleanName(input.value);
@@ -384,7 +384,7 @@ export class Game {
     input.focus();
   }
 
-  private confirmDelete(s: SlotSummary): void {
+  confirmDelete(s: SlotSummary): void {
     this.ask(`Delete ${s.name}'s game (day ${s.game?.day ?? 1})? This can't be undone.`, 'Delete', 'Keep it', () => {
       clearSave(s.slot);
       this.showTitle();
@@ -392,7 +392,7 @@ export class Game {
   }
 
   /** Save the day so far and go back to the save slots, so someone else can play. */
-  private switchPlayer(): void {
+  switchPlayer(): void {
     this.autosave();
     this.showTitle();
   }
@@ -401,7 +401,7 @@ export class Game {
    * Asked on the page itself: the game runs in a sandboxed frame where the browser's
    * confirm() is blocked and returns false at once, so it must never be used.
    */
-  private ask(question: string, yes: string, no: string, onYes: () => void, onNo: () => void): void {
+  ask(question: string, yes: string, no: string, onYes: () => void, onNo: () => void): void {
     this.showScreen(
       h('p', { class: 'ask' }, question),
       h('div', { class: 'row' },
@@ -411,14 +411,14 @@ export class Game {
     );
   }
 
-  private startNewGame(slot: number, name: string): void {
+  startNewGame(slot: number, name: string): void {
     clearSave(slot);
     this.begin(newGame(name || undefined), slot);
     // Claim the slot straight away, so it shows on the title screen even if the app is closed now.
     save(this.g, this.slot);
   }
 
-  private begin(g: GameData, slot: number): void {
+  begin(g: GameData, slot: number): void {
     this.g = g;
     this.slot = slot;
     // Someone else may have been playing a moment ago: nothing of theirs carries over.
@@ -447,11 +447,11 @@ export class Game {
    * Save the day so far. Only between conversations: mid-conversation the day is
    * half-updated, and the last save from walking about is the one to keep.
    */
-  private autosave(): void {
+  autosave(): void {
     if (this.phase === 'town' || this.phase === 'morning') save(this.g, this.slot);
   }
 
-  private planDay(): void {
+  planDay(): void {
     const recent = (this.g.recentErrands ??= {});
     // A request that went wrong yesterday comes back first, for another go.
     const carried = this.g.errands.filter((e) => e.missed && !e.done).map((e) => ({ ...e, missed: false, retry: true }));
@@ -459,7 +459,7 @@ export class Game {
     for (const e of this.g.errands) recent[`${e.scenario}/${e.variant}`] = this.g.day;
   }
 
-  private showMorning(): void {
+  showMorning(): void {
     this.phase = 'morning';
     const due = this.learner.dueWords(this.g.day).length;
     this.showScreen(
@@ -491,21 +491,21 @@ export class Game {
   }
 
   /** Your shift at the cafe, once you have the job. */
-  private jobNote(): HTMLElement | null {
+  jobNote(): HTMLElement | null {
     if (!isHired(this.g) || stayPhase(this.g) === 'morning') return null;
     const wage = wageFor(progressFor(this.g, CUSTOMERS).stage);
     return h('p', { class: 'muted job-note' }, `Your job at the cafe: talk to ${plainText(parseLine(npcs.yuki.name, vocab))} to work a ${SHIFT_HOURS}-hour shift, starting any time from 8:00 to ${formatClock(lastShiftStart())}. It pays ${yen(wage)} an hour.`);
   }
 
   /** Where the trains go, once you can buy a ticket. */
-  private trainNote(): string {
+  trainNote(): string {
     const towns = ON_SALE.filter((t) => levelFor(this.g.xp) >= t.level).map((t) => t.name);
     if (!towns.length) return '';
     return ` Trains to ${towns.join(' and ')} leave the station until ${formatClock(LAST_TRAIN_OUT)}.`;
   }
 
   /** Friends who'd like to take you somewhere, and where to find them. */
-  private inviteNote(): HTMLElement | null {
+  inviteNote(): HTMLElement | null {
     const ready = FRIENDS.filter((f) => inviteReady(this.g, f.id));
     if (!ready.length) return null;
     return h('ul', { class: 'invites' }, ready.map((f) => h('li', { class: 'invite-note' },
@@ -515,19 +515,19 @@ export class Game {
   }
 
   /** Today's weather, the festival, or that it's tomorrow, in Japanese with the English under it. */
-  private dayNote(): HTMLElement {
+  dayNote(): HTMLElement {
     const n = morningNote(this.g.day);
     return h('div', { class: `day-note${isFestival(this.g.day) ? ' festival' : ''}` }, this.tokens(n.jp), h('div', { class: 'muted' }, n.en));
   }
 
   /** The weather and the festival for the town, from the day. */
-  private setDay(): void {
+  setDay(): void {
     this.said.clear();
     this.town.setDay({ weather: weatherFor(this.g.day), festival: isFestival(this.g.day) });
   }
 
   /** What someone in town says, with furigana where you still need it and due words marked. */
-  private chatterFor(who: string): Said | null {
+  chatterFor(who: string): Said | null {
     let line: ChatterLine | null;
     if (who === 'cat') line = chatter.cat;
     else if (who.startsWith('stall:')) line = chatter.stalls[who.slice(6)] ?? null;
@@ -553,7 +553,7 @@ export class Game {
   }
 
   /** The notice board on the street: today's weather, and when the festival is. */
-  private showBoard(): void {
+  showBoard(): void {
     this.phase = 'shop';
     const title = parseLine('掲示板', vocab);
     this.seeAll(title, 'street', 'tanaka');
@@ -567,12 +567,12 @@ export class Game {
     );
   }
 
-  private storyLabel(e: Errand): string {
+  storyLabel(e: Errand): string {
     const arc = requests.arcs.find((a) => a.id === e.arc);
     return arc ? `Story ${(e.step ?? 0) + 1}/${arc.steps.length}` : '';
   }
 
-  private goToTown(): void {
+  goToTown(): void {
     this.hideScreen();
     this.phase = 'town';
     this.autosave();
@@ -584,7 +584,7 @@ export class Game {
     }
   }
 
-  private confirmSleep(): void {
+  confirmSleep(): void {
     if (this.phase !== 'town') return;
     const left = this.g.errands.filter((e) => !e.done && !e.missed).length;
     const where = stayPhase(this.g) === 'tonight' ? 'Go to bed at the ryokan' : 'Go home';
@@ -593,7 +593,7 @@ export class Game {
     this.ask(`${left} errand${left === 1 ? '' : 's'} left. ${where} and end the day?`, where, 'Not yet', () => this.goToNight(), () => this.goToTown());
   }
 
-  private interact(t: Interactable): void {
+  interact(t: Interactable): void {
     if (this.phase !== 'town') return;
     if (t.kind === 'npc') return inviteReady(this.g, 'tanaka') ? this.startInvite('tanaka') : this.startScenario(scenarioById['neighbor_greet']!);
     if (t.kind === 'bed') return this.confirmSleep();
@@ -644,19 +644,19 @@ export class Game {
     if (id) this.startScenario(scenarioById[id]!);
   }
 
-  private startInvite(friend: FriendId): void {
+  startInvite(friend: FriendId): void {
     const invite = inviteReady(this.g, friend);
     const def = scenarioById[inviteScenario(friend)];
     if (invite && def) this.startScenario(def, invite.variant);
   }
 
   /** Things you could give a friend: anything you have that isn't a keepsake. */
-  private giftable(): { id: string; word: string; count: number }[] {
+  giftable(): { id: string; word: string; count: number }[] {
     return belongings(this.g).filter((b) => !b.good.keepsake).map((b) => ({ id: b.good.id, word: b.good.word, count: b.count }));
   }
 
   /** Pick something from your things to give. */
-  private showGiftPicker(friend: FriendId): void {
+  showGiftPicker(friend: FriendId): void {
     this.phase = 'shop';
     const name = plainText(parseLine(npcs[friend].name, vocab));
     const given = this.g.giftsGiven?.[friend] ?? [];
@@ -676,7 +676,7 @@ export class Game {
     );
   }
 
-  private giveGift(friend: FriendId, id: string): void {
+  giveGift(friend: FriendId, id: string): void {
     const good = goodById[id];
     const base = scenarioById['gift_give'];
     if (!good || !base) return;
@@ -692,7 +692,7 @@ export class Game {
     this.startScenario(def, undefined, variant);
   }
 
-  private startScenario(def: ScenarioDef, variantId?: string, variantOverride?: VariantDef): void {
+  startScenario(def: ScenarioDef, variantId?: string, variantOverride?: VariantDef): void {
     // Words already met before this conversation: only these can "level up" at its end.
     this.metBefore = new Set(vocab.all().filter((e) => this.learner.status(e.id) !== 'unseen').map((e) => e.id));
     const errand = this.g.errands.find((e) => e.scenario === def.id && !e.done && !e.missed);
@@ -763,7 +763,7 @@ export class Game {
     });
   }
 
-  private finishScenario(run: ScenarioRun, then?: string): void {
+  finishScenario(run: ScenarioRun, then?: string): void {
     const def = run.def;
     // On a shift the cafe's own cards say how it went; nothing else needs saying in between.
     const shift = this.shift && (def.id === CUSTOMERS || def.id === COLLEAGUE) ? this.shift : null;
@@ -947,7 +947,7 @@ export class Game {
   // ------------------------------------------------------------------ the cafe job
 
   /** At the cafe counter: order something, or ask about the job, or work a shift. */
-  private showCounter(): void {
+  showCounter(): void {
     this.phase = 'shop';
     const hired = isHired(this.g);
     const errand = this.g.errands.some((e) => e.scenario === SCENARIO_FOR.cafe && !e.done && !e.missed);
@@ -971,7 +971,7 @@ export class Game {
     );
   }
 
-  private showHired(): void {
+  showHired(): void {
     this.phase = 'shop';
     const ok = !shiftBlocked(this.g, this.g.minutes);
     this.showScreen(
@@ -984,7 +984,7 @@ export class Game {
     );
   }
 
-  private startShift(): void {
+  startShift(): void {
     const why = shiftBlocked(this.g, this.g.minutes);
     if (why) {
       this.goToTown();
@@ -997,7 +997,7 @@ export class Game {
     this.startScenario(scenarioById[COLLEAGUE]!, 'start');
   }
 
-  private nextCustomer(shift: Shift): void {
+  nextCustomer(shift: Shift): void {
     const base = scenarioById[CUSTOMERS]!;
     const c = shift.plan[shift.served]!;
     const def: ScenarioDef = { ...base, npc: c.face };
@@ -1006,7 +1006,7 @@ export class Game {
   }
 
   /** After each part of a shift: the first customer, the next one, ゆき at the end, then pay. */
-  private nextInShift(shift: Shift, run: ScenarioRun): void {
+  nextInShift(shift: Shift, run: ScenarioRun): void {
     if (run.def.id === COLLEAGUE) {
       if (run.variant.id === 'start') return this.nextCustomer(shift);
       return this.endShift(shift);
@@ -1027,7 +1027,7 @@ export class Game {
     );
   }
 
-  private endShift(shift: Shift): void {
+  endShift(shift: Shift): void {
     this.shift = null;
     const pay = shiftPay(shift.stage, shift.grades.miss);
     finishShift(this.g, shift.served);
@@ -1055,7 +1055,7 @@ export class Game {
   }
 
   /** Say so when someone's hearts go up, when they start talking casually, and when they'd like to invite you. */
-  private announceHearts(changes: HeartChange[]): void {
+  announceHearts(changes: HeartChange[]): void {
     const said: string[] = [];
     for (const c of changes) {
       const name = plainText(parseLine(npcs[c.npc].name, vocab));
@@ -1077,7 +1077,7 @@ export class Game {
   }
 
   /** The outing with a friend: a picture, what happened, and a photo after the first one. */
-  private showMemory(friend: FriendId, invite: InviteDef): void {
+  showMemory(friend: FriendId, invite: InviteDef): void {
     this.phase = 'gift';
     const name = npcs[friend].name;
     const art = isMemoryArt(invite.art) ? toCanvas(drawMemory(invite.art, friend)) : null;
@@ -1119,7 +1119,7 @@ export class Game {
   }
 
   /** A wrong pick played out: a little scene, the right answer, and when it comes back. */
-  private showConsequence(run: ScenarioRun, scene: ConsequenceDef, errand: Errand | undefined): void {
+  showConsequence(run: ScenarioRun, scene: ConsequenceDef, errand: Errand | undefined): void {
     this.phase = 'oops';
     const slots = run.slots;
     // English slots ($bad_en) go in as they are; Japanese ones ($num) as plain text.
@@ -1161,7 +1161,7 @@ export class Game {
     play(art, 'wobble');
   }
 
-  private seeAll(tokens: Token[], place: PlaceId, npc: NpcId): void {
+  seeAll(tokens: Token[], place: PlaceId, npc: NpcId): void {
     let fresh = 0;
     for (const l of lemmasOf(tokens)) {
       if (this.learner.see(l, { day: this.g.day, place, npc })) {
@@ -1173,18 +1173,18 @@ export class Game {
   }
 
   /** Your room, redrawn with what you own. */
-  private refreshHome(): void {
+  refreshHome(): void {
     this.town.setHome(homeRoom(this.g.furniture, this.g.shelf));
   }
 
-  private icon(id: string, kind: 'floor' | 'wall' | 'rug' | 'keepsake'): HTMLCanvasElement {
+  icon(id: string, kind: 'floor' | 'wall' | 'rug' | 'keepsake'): HTMLCanvasElement {
     const c = toCanvas(itemIcon(id, kind));
     c.className = `item-icon ${kind}`;
     return c;
   }
 
   /** The diner's menu: every dish with what it is and how to ask for it, by section. */
-  private showDinerMenu(): void {
+  showDinerMenu(): void {
     this.phase = 'shop';
     const d = dinerOf(this.g);
     const out = soldOutOn(this.g.day);
@@ -1227,7 +1227,7 @@ export class Game {
   }
 
   /** The board by the door: tonight's pick, what's in season, and what's run out. */
-  private showSpecials(): void {
+  showSpecials(): void {
     this.phase = 'shop';
     const special = dishById[specialOn(this.g.day)];
     const out = dishById[soldOutOn(this.g.day)];
@@ -1249,14 +1249,14 @@ export class Game {
     );
   }
 
-  private orderDish(id: string): void {
+  orderDish(id: string): void {
     this.hideScreen();
     this.phase = 'town';
     this.startScenario(scenarioById[DINER_ORDER]!, undefined, orderVariant(this.g, id));
   }
 
   /** The catalog on the post office desk: things for your room, ordered at the counter. */
-  private showCatalog(): void {
+  showCatalog(): void {
     this.phase = 'shop';
     const level = levelFor(this.g.xp);
     const rows = CATALOG.map((it) => {
@@ -1281,27 +1281,27 @@ export class Game {
     );
   }
 
-  private order(id: string): void {
+  order(id: string): void {
     this.hideScreen();
     this.phase = 'town';
     this.startScenario(scenarioById['post_catalog']!, id);
   }
 
   /** A thing's word with its reading, for a toast: お茶 (おちゃ). */
-  private wordText(word: string): string {
+  wordText(word: string): string {
     const tokens = parseLine(word, vocab);
     const text = plainText(tokens);
     const reading = tokens.map((t) => t.ruby.map((r) => r.rt ?? r.text).join('')).join('');
     return reading && reading !== text ? `${text} (${reading})` : text;
   }
 
-  private meaningOf(word: string): string {
+  meaningOf(word: string): string {
     const lemma = parseLine(word, vocab)[0]?.lemma ?? word;
     return vocab.get(lemma)?.meaning ?? word;
   }
 
   /** Your shelf at home: what's on it, and everything you have to put there. */
-  private showShelf(): void {
+  showShelf(): void {
     this.phase = 'shop';
     const mine = belongings(this.g);
     const full = this.g.shelf.length >= SHELF_SIZE;
@@ -1341,13 +1341,13 @@ export class Game {
   }
 
   /** Who gave you a keepsake, as a short line. */
-  private fromLine(id: string): (string | Node)[] {
+  fromLine(id: string): (string | Node)[] {
     const k = ALL_KEEPSAKES.find((x) => x.id === id);
     return k ? [' · from ', this.tokens(npcs[k.from as NpcId]?.name ?? k.from, false)] : [];
   }
 
   /** The ticket machines at the station: where the trains go, and what you need to go. */
-  private showTrips(): void {
+  showTrips(): void {
     this.phase = 'shop';
     const level = levelFor(this.g.xp);
     const rows = ON_SALE.map((trip) => {
@@ -1376,7 +1376,7 @@ export class Game {
   }
 
   /** Buy the ticket and ride out. */
-  private travel(trip: Trip): void {
+  travel(trip: Trip): void {
     const to = ARRIVAL[trip.id];
     if (!to || canTravel(trip, levelFor(this.g.xp), this.g.money, this.g.minutes) !== 'ok') return;
     this.hideScreen();
@@ -1393,7 +1393,7 @@ export class Game {
   }
 
   /** The capsule-toy machines on the street in 秋葉原: three 100-yen coins a turn, a little toy in each capsule. */
-  private showGacha(won?: (typeof GACHA_TOYS)[number]): void {
+  showGacha(won?: (typeof GACHA_TOYS)[number]): void {
     this.phase = 'shop';
     const line = (jp: string) => {
       const tokens = parseLine(jp, vocab);
@@ -1419,7 +1419,7 @@ export class Game {
     );
   }
 
-  private turnGacha(): void {
+  turnGacha(): void {
     if (this.g.money < GACHA_PRICE) return;
     this.addYen(-GACHA_PRICE, `-${yen(GACHA_PRICE)}`);
     const toy = gachaPull(this.g.keepsakes);
@@ -1433,7 +1433,7 @@ export class Game {
   }
 
   /** The train back from a trip, into the station. */
-  private rideHome(): void {
+  rideHome(): void {
     const blocked = trainHomeBlocked(this.g);
     if (blocked) {
       this.toast(blocked);
@@ -1452,20 +1452,20 @@ export class Game {
   // ------------------------------------------------------------------ the ryokan
 
   /** Where a day starts: at home, or on the futon at the ryokan the morning after a night there. */
-  private wake(): void {
+  wake(): void {
     this.refreshStay();
     if (stayPhase(this.g) === 'morning') this.town.wakeAt('washitsu');
     else this.town.resetPlayer();
   }
 
   /** Your room at the ryokan and what you're wearing, as the stay has them now. */
-  private refreshStay(): void {
+  refreshStay(): void {
     this.town.setRoom('washitsu', washitsuFor(roomState(this.g, this.g.minutes)));
     this.town.setOutfit(inYukata(this.g) ? 'yukata' : 'clothes');
   }
 
   /** Talking to the 女将 at the front desk: check in, check out, or a word about your stay. */
-  private atFrontDesk(): void {
+  atFrontDesk(): void {
     const desk = frontDesk(this.g, this.g.minutes);
     if (desk === 'checkin') return this.startScenario(scenarioById['ryokan_checkin']!, checkInVariant(this.g.minutes));
     if (desk === 'checkout') return this.startScenario(scenarioById['ryokan_checkout']!, 'stay');
@@ -1479,7 +1479,7 @@ export class Game {
   }
 
   /** At the low table in your room: wait for dinner, or just sit a while. */
-  private restInRoom(): void {
+  restInRoom(): void {
     if (canWaitForDinner(this.g, this.g.minutes) && this.g.stay) {
       this.g.minutes = this.g.stay.dinner;
       this.refreshStay();
@@ -1493,7 +1493,7 @@ export class Game {
   }
 
   /** What a finished conversation at the ryokan changes about your stay, and what to say about it. */
-  private afterStayScenario(run: ScenarioRun): string | null {
+  afterStayScenario(run: ScenarioRun): string | null {
     const id = run.def.id;
     if (id === 'ryokan_checkin' && run.ended) {
       const stay = checkIn(this.g, this.g.minutes);
@@ -1521,7 +1521,7 @@ export class Game {
   }
 
   /** The end of a regular's story: their thanks and a keepsake. */
-  private showGift(arc: (typeof requests.arcs)[number]): void {
+  showGift(arc: (typeof requests.arcs)[number]): void {
     if (!this.g.keepsakes.includes(arc.gift.id)) receive(this.g, arc.gift.id);
     this.refreshHome();
     this.g.today.promotions.push(`A gift from ${plainText(parseLine(npcs[arc.from].name, vocab))}: ${vocab.get(arc.gift.word)?.meaning ?? arc.gift.word}.`);
@@ -1548,7 +1548,7 @@ export class Game {
   }
 
   /** Confetti over the town, a flash and a little shake. */
-  private celebrate(shake: number, n: number): void {
+  celebrate(shake: number, n: number): void {
     const r = this.town.canvas.getBoundingClientRect();
     this.town.flash(0.3);
     this.town.shake(shake, 0.4);
@@ -1557,7 +1557,7 @@ export class Game {
   }
 
   /** A card flips in for each word that went up a level (two, then a count). */
-  private showLevelUps(words: string[]): void {
+  showLevelUps(words: string[]): void {
     const NAMES: Partial<Record<WordStatus, string>> = { recognized: 'Recognized', produced: 'Can use it' };
     words.slice(0, 2).forEach((w, i) => {
       const status = this.learner.status(w);
@@ -1584,7 +1584,7 @@ export class Game {
    * the best combo, and the bonus added to your level bar. The bonus is given as soon
    * as the screen opens, so skipping the animation loses nothing.
    */
-  private results(): HTMLElement {
+  results(): HTMLElement {
     const t = this.g.today;
     const done = this.g.errands.filter((e) => e.done).length;
     const lines: [string, number, number][] = [
@@ -1667,7 +1667,7 @@ export class Game {
     return box;
   }
 
-  private goToNight(): void {
+  goToNight(): void {
     this.phase = 'night';
     this.popup.hide();
     this.notebook.close();
@@ -1706,7 +1706,7 @@ export class Game {
     );
   }
 
-  private sleep(): void {
+  sleep(): void {
     this.combo = 0;
     this.shownDone.clear();
     // A whole day went by after a night at the ryokan without checking out: the bill is settled for you.
