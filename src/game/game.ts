@@ -14,13 +14,12 @@ import { type Scene } from '../town/rooms.ts';
 import type { DoorPlace } from '../town/map.ts';
 import { toCanvas } from '../town/pixels.ts';
 import { drawScene } from '../town/scenes.ts';
-import { drawMemory, isMemoryArt } from '../town/memoryart.ts';
 import { itemIcon } from '../town/itemart.ts';
 import { catalogById} from './room.ts';
 import { GACHA_TOYS, LAST_TRAIN_OUT, ON_SALE, SOUVENIRS} from './trips.ts';
 import { checkOut, keptOut, roomScenario, spendable, stayPhase, STAY_PRICE} from './ryokan.ts';
-import { belongings, goodById, goodFor, receive} from './inventory.ts';
-import { addPoints, canGiveToday, chatPoints, finishInvite, friendAt, friendById, FRIENDS, GIFT_POINTS, give, heartsFor, inviteReady, inviteScenario, isFriend, MAX_HEARTS, photoId, POINTS, pointsOf, tasteOf, toNextHeart, type FriendId, type HeartChange, type InviteDef, type Taste } from './friends.ts';
+import { belongings, goodFor, receive} from './inventory.ts';
+import { addPoints, canGiveToday, chatPoints, finishInvite, friendAt, friendById, FRIENDS, GIFT_POINTS, heartsFor, inviteReady, inviteScenario, isFriend, MAX_HEARTS, POINTS, pointsOf, type FriendId, type HeartChange, type InviteDef, type Taste } from './friends.ts';
 import { afterChat, afterMeal, beatVariant, DINER_ORDER, DISHES, dishById, regularOn, regularScenario, REGULARS, dinerOf } from './diner.ts';
 import { DialogueView } from '../ui/dialogue.ts';
 import { faceCanvas } from '../town/faces.ts';
@@ -35,7 +34,8 @@ import { boardNotes, isFestival, morningNote, pickChatter, weatherFor } from './
 import { pickVariant, planRequests, type Errand } from './errands.ts';
 import { DAY_END, DAY_START, NAME_MAX, cleanName, defaultName, isOpen, lastPlayed, listSlots, newDayLog, newGame, progressFor, save, clearSave, formatClock, type GameData, type SlotSummary } from './state.ts';
 import { TouchPad } from '../ui/pad.ts';
-import { PLACE_NAMES, yen } from './format.ts';
+import { PLACE_NAMES, TASTE_WORDS, yen } from './format.ts';
+import * as friends from './screens/friends.ts';
 import * as home from './screens/home.ts';
 import * as trips from './screens/trips.ts';
 import * as stay from './screens/stay.ts';
@@ -52,7 +52,6 @@ const MINUTES_PER_SECOND = 1;
 const MINUTES_PER_SCENARIO = 20;
 /** An outing with a friend takes an hour. */
 const MINUTES_PER_INVITE = 60;
-const TASTE_WORDS: Record<Taste, string> = { love: 'loved it', like: 'liked it', ok: 'said thanks', odd: 'was puzzled' };
 
 export type Phase = 'title' | 'morning' | 'town' | 'talk' | 'gift' | 'oops' | 'shop' | 'night';
 
@@ -646,51 +645,15 @@ export class Game {
   }
 
   startInvite(friend: FriendId): void {
-    const invite = inviteReady(this.g, friend);
-    const def = scenarioById[inviteScenario(friend)];
-    if (invite && def) this.startScenario(def, invite.variant);
+    return friends.startInvite(this, friend);
   }
 
-  /** Things you could give a friend: anything you have that isn't a keepsake. */
   giftable(): { id: string; word: string; count: number }[] {
-    return belongings(this.g).filter((b) => !b.good.keepsake).map((b) => ({ id: b.good.id, word: b.good.word, count: b.count }));
+    return friends.giftable(this);
   }
 
-  /** Pick something from your things to give. */
   showGiftPicker(friend: FriendId): void {
-    this.phase = 'shop';
-    const name = plainText(parseLine(npcs[friend].name, vocab));
-    const given = this.g.giftsGiven?.[friend] ?? [];
-    const rows = this.giftable().map((item) => h('li', { class: 'shelf-item' },
-      this.icon(item.id, 'keepsake'),
-      h('div', { class: 'cat-word' },
-        renderTokens(parseLine(item.word, vocab), { furigana: ALWAYS, onTap: (t, el) => this.lookup(t, el.getBoundingClientRect(), false), isNew: (t) => this.learner.isFresh(t.lemma) }),
-        h('div', { class: 'muted' }, this.meaningOf(item.word), item.count > 1 ? ` · ×${item.count}` : '',
-          given.includes(item.id) ? ` · ${name} ${TASTE_WORDS[tasteOf(friend, item.id)]} last time` : '')),
-      h('div', { class: 'cat-buy' }, h('button', { class: 'primary small', onclick: () => this.giveGift(friend, item.id) }, 'Give')),
-    ));
-    this.showScreen(
-      h('h2', {}, 'A present for ', this.tokens(npcs[friend].name, false)),
-      h('p', { class: 'muted' }, `One present a day. Everyone has favourites: what ${name} loves counts for more.`),
-      h('ul', { class: 'catalog shelf' }, rows),
-      h('div', { class: 'row' }, h('button', { onclick: () => this.goToTown() }, 'Not now')),
-    );
-  }
-
-  giveGift(friend: FriendId, id: string): void {
-    const good = goodById[id];
-    const base = scenarioById['gift_give'];
-    if (!good || !base) return;
-    const taste = give(this.g, friend, id);
-    if (!taste) return;
-    this.refreshHome();
-    this.hideScreen();
-    this.phase = 'town';
-    const place = friendById[friend].place as PlaceId;
-    const def: ScenarioDef = { ...base, npc: friend, place };
-    const v = base.variants.find((x) => x.id === taste)!;
-    const variant: VariantDef = { ...v, slots: { ...v.slots, item: good.word, item_en: this.meaningOf(good.word) } };
-    this.startScenario(def, undefined, variant);
+    return friends.showGiftPicker(this, friend);
   }
 
   startScenario(def: ScenarioDef, variantId?: string, variantOverride?: VariantDef): void {
@@ -1055,68 +1018,12 @@ export class Game {
     if (box && !shift.grades.miss) setTimeout(() => box.isConnected && confetti(box.getBoundingClientRect().left + 40, box.getBoundingClientRect().top, 40), 200);
   }
 
-  /** Say so when someone's hearts go up, when they start talking casually, and when they'd like to invite you. */
   announceHearts(changes: HeartChange[]): void {
-    const said: string[] = [];
-    for (const c of changes) {
-      const name = plainText(parseLine(npcs[c.npc].name, vocab));
-      if (c.after > c.before) {
-        let msg = `${name} ${'♥'.repeat(c.after)}${c.after >= MAX_HEARTS ? ': best friends.' : '.'}`;
-        if (c.speech[1] === 2 && c.speech[0] < 2) msg += ` ${name} talks to you casually now, without です and ます.`;
-        else if (c.speech[1] === 1 && c.speech[0] < 1) msg += ` ${name} is friendlier with you now.`;
-        if (inviteReady(this.g, c.npc)) msg += ` ${name} would like to invite you somewhere.`;
-        said.push(msg);
-        this.g.today.promotions.push(msg);
-      } else if (c.after < c.before) said.push(`${name} seems a little hurt.`);
-    }
-    if (!said.length) return;
-    // After whatever the conversation itself said.
-    setTimeout(() => this.toast(said.join(' ')), 1800);
-    const up = changes.some((c) => c.after > c.before);
-    const r = this.town.canvas.getBoundingClientRect();
-    floatText({ x: r.left + r.width / 2, y: r.top + r.height / 3 }, up ? '♥' : '…', up ? 'heart' : 'sad');
+    return friends.announceHearts(this, changes);
   }
 
-  /** The outing with a friend: a picture, what happened, and a photo after the first one. */
   showMemory(friend: FriendId, invite: InviteDef): void {
-    this.phase = 'gift';
-    const name = npcs[friend].name;
-    const art = isMemoryArt(invite.art) ? toCanvas(drawMemory(invite.art, friend)) : null;
-    if (art) art.className = 'oops-art memory-art';
-    const place = friendById[friend].place as PlaceId;
-    const lines = invite.lines.map((l) => {
-      const tokens = parseLine(l.text, vocab);
-      this.seeAll(tokens, place, friend);
-      return h('div', { class: `oops-line who-${l.who}` },
-        l.who === 'narration' ? null : h('span', { class: 'oops-who' }, l.who === 'me' ? 'You' : this.tokens(name, false)),
-        h('div', { class: 'oops-jp' }, renderTokens(tokens, { furigana: ALWAYS, onTap: (t, el) => this.lookup(t, el.getBoundingClientRect(), false), isNew: (t) => this.learner.isFresh(t.lemma) })),
-        h('div', { class: 'oops-en' }, l.en),
-      );
-    });
-    const photo = invite.variant === 'first' && !this.g.keepsakes.includes(photoId(friend)) ? photoId(friend) : undefined;
-    if (photo) {
-      receive(this.g, photo);
-      this.refreshHome();
-      this.g.today.promotions.push(`A photo with ${plainText(parseLine(name, vocab))} for your shelf.`);
-    }
-    const points = pointsOf(this.g, friend);
-    const hearts = heartsFor(points);
-    const next = toNextHeart(points);
-    const more = friendById[friend].invites[this.g.invites?.[friend] ?? 0];
-    this.showScreen(
-      h('h2', {}, invite.title),
-      h('div', { class: 'oops memory' },
-        art,
-        h('div', { class: 'oops-lines' }, lines),
-        h('p', { class: 'memory-hearts' }, h('span', { class: 'hearts' }, '♥'.repeat(hearts), h('span', { class: 'hearts-empty' }, '♥'.repeat(MAX_HEARTS - hearts))),
-          next === null ? ' Best friends.' : more ? ` ${hearts < more.hearts ? 'Another invitation at ' + '♥'.repeat(more.hearts) + '.' : ''}` : ''),
-        photo ? h('p', { class: 'muted' }, 'You took a photo together: ', this.tokens('写真', false), ". It's on the shelf in your room.") : null,
-      ),
-      h('div', { class: 'row' }, h('button', { class: 'primary', onclick: () => this.goToTown() }, 'Back to town ▶')),
-    );
-    if (art) play(art, 'stamp');
-    const box = this.screen.querySelector('.memory-hearts');
-    if (box) setTimeout(() => box.isConnected && confetti(box.getBoundingClientRect().left + 40, box.getBoundingClientRect().top, 40), 200);
+    return friends.showMemory(this, friend, invite);
   }
 
   /** A wrong pick played out: a little scene, the right answer, and when it comes back. */
