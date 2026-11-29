@@ -35,16 +35,9 @@ import { boardNotes, isFestival, morningNote, pickChatter, weatherFor } from './
 import { pickVariant, planRequests, type Errand } from './errands.ts';
 import { DAY_END, DAY_START, NAME_MAX, cleanName, defaultName, isOpen, lastPlayed, listSlots, newDayLog, newGame, progressFor, save, clearSave, formatClock, type GameData, type SlotSummary } from './state.ts';
 import { TouchPad } from '../ui/pad.ts';
+import { PLACE_NAMES, yen } from './format.ts';
 import { COLLEAGUE, CUSTOMERS, CUSTOMERS_PER_SHIFT, customerVariant, finishShift, hire, INTERVIEW, isHired, JOB_PLACE, lastShiftStart, planShift, shiftBlocked, shiftPay, SHIFT_HOURS, SHIFT_MINUTES, wageFor, type CustomerKind } from './job.ts';
 
-const yen = (n: number): string => `¥${n.toLocaleString('en-US')}`;
-
-const PLACE_NAMES: Record<string, string> = {
-  cafe: 'Cafe', konbini: 'Konbini', pharmacy: 'Pharmacy', restaurant: 'Restaurant', station: 'Station', post: 'Post office', street: 'Street',
-  shrine: 'Shrine in Kamakura', omiyage: 'Souvenir shop in Kamakura', matsuri: 'Festival in the park',
-  hakone: 'Hakone', ryokan: 'Ryokan in Hakone', washitsu: 'Your room at the ryokan', onsen: 'The big bath at the ryokan',
-  diner: 'Diner', akihabara: 'Akihabara', denki: 'Electronics shop in Akihabara', maidcafe: 'Maid cafe in Akihabara', arcade: 'Arcade in Akihabara',
-};
 const SCENARIO_FOR: Partial<Record<Scene, string>> = {
   cafe: 'cafe_order', konbini: 'konbini_buy', pharmacy: 'pharmacy_buy', restaurant: 'restaurant_eat', station: 'station_ticket', post: 'post_send',
   shrine: 'shrine_visit', omiyage: 'omiyage_buy', onsen: 'onsen_bath',
