@@ -6,20 +6,21 @@
 // walk back out through the door.
 
 import type { Input } from '../engine/input.ts';
+import { Ambient } from './ambient.ts';
 import { drawWorld, plate, SIGN_TEXT, type Lit, type SignSpot } from './art.ts';
 import { drawFestival, keeperAt } from './festart.ts';
-import { CAR_W, StreetLife, TRAIN_CARS, TRAIN_LEN, type Walker } from './life.ts';
+import { StreetLife, type Walker } from './life.ts';
 import {
-  BOARD, BOARD_SPOT, BUILDINGS, buildGrid, buildingFor, CAT_BENCH, DIRS, doorSpot, facingTo, festivalGrid, findPath, GROUND, isSolid, LAMPS,
-  NEIGHBOUR_ROUTE, RAIL_ROW, stallAt, STALLS, stallSpot, START, STREET_ROW, TILE, VIEW_H, VIEW_W, WORLD_W,
+  BOARD, BOARD_SPOT, BUILDINGS, buildGrid, buildingFor, CAT_BENCH, DIRS, doorSpot, facingTo, festivalGrid, findPath, GROUND, isSolid,
+  NEIGHBOUR_ROUTE, stallAt, STALLS, stallSpot, START, STREET_ROW, TILE, VIEW_H, VIEW_W, WORLD_W,
   type DoorPlace, type Facing, type Grid, type TilePos,
 } from './map.ts';
-import { PALETTE, UI, type Role } from './palette.ts';
-import { Buf, roundRect, toCanvas } from './pixels.ts';
+import { UI, type Role } from './palette.ts';
+import { Buf, toCanvas } from './pixels.ts';
 import { drawRoom } from './roomart.ts';
 import { drawArea } from './tripart.ts';
 import { bedSpot, bedTiles, cellAt, doorCell, doorTo, roomDoor, roomEntrance, roomFor, ROOMS, roomSolid, staffSpot, talkSpot, thingAt, thingNear, thingSpot, type RoomDef, type Scene } from './rooms.ts';
-import { BIRD, BIRD_FLY, BIRD_KEY, KEY, NEIGHBOUR, PASSERS, PLAYER, PLAYER_YUKATA, STAFF, walkFrames, type CharacterArt } from './sprites.ts';
+import { KEY, NEIGHBOUR, PASSERS, PLAYER, PLAYER_YUKATA, STAFF, walkFrames, type CharacterArt } from './sprites.ts';
 import type { Actor, Interactable, Said, TownHooks, Weather } from './types.ts';
 
 interface Bubble {
@@ -74,11 +75,9 @@ export class Town {
   private festival = false;
   private fest: { base: HTMLCanvasElement; front: HTMLCanvasElement; signs: SignSpot[]; lanterns: { x: number; y: number }[] } | null = null;
   private windows: Lit[] = [];
+  private readonly ambient = new Ambient();
   private bubbles: Bubble[] = [];
   private bubbleRects: { lemma: string; x: number; y: number; w: number; h: number }[] = [];
-  private trainImg: HTMLCanvasElement | null = null;
-  private glowImg: { k: number; img: HTMLCanvasElement } | null = null;
-  private umbrellas = new Map<string, HTMLCanvasElement>();
   private world: HTMLCanvasElement | null = null;
   private signs: SignSpot[] = [];
   private plates = new Map<string, { img: HTMLCanvasElement; w: number; h: number }>();
@@ -876,10 +875,9 @@ export class Town {
   render(dt = 0): void {
     this.resize();
     this.fade = Math.max(0, this.fade - dt);
-    this.shakeT = Math.max(0, this.shakeT - dt);
-    this.flashT = Math.max(0, this.flashT - dt);
+    this.ambient.tick(dt);
     // The shake moves the whole canvas a few screen pixels, signs and all.
-    const [sx, sy] = this.shakeOffset();
+    const [sx, sy] = this.ambient.shakeOffset();
     const shook = sx || sy ? `translate(${sx * 2}px, ${sy * 2}px)` : '';
     if (this.canvas.style.transform !== shook) this.canvas.style.transform = shook;
     if (this.room) {
@@ -921,9 +919,9 @@ export class Town {
       }
       g.drawImage(fest.front, -cam, 0);
     }
-    this.drawTrain(cam);
-    this.drawBirds(cam);
-    this.drawCatZ(cam);
+    this.ambient.drawTrain(g, this.life, cam);
+    this.ambient.drawBirds(g, this.life, this.time, cam);
+    this.ambient.drawCatZ(g, this.time, this.still, cam);
 
     // Actors, back to front.
     const rain = this.weather === 'ame';
@@ -941,9 +939,9 @@ export class Town {
       g.drawImage(this.shadow(), x + 1, y + 10);
       const s = this.sprite(name, art, a, skin);
       g.drawImage(s.img, x, y - SPRITE_LIFT - s.lift);
-      if (rain) g.drawImage(this.umbrella(brolly), x - 2, y - SPRITE_LIFT - s.lift - 7);
+      if (rain) g.drawImage(this.ambient.umbrella(brolly), x - 2, y - SPRITE_LIFT - s.lift - 7);
     }
-    if (rain) this.drawRain(g);
+    if (rain) this.ambient.drawRain(g, this.time, this.still);
 
     // Scale up, then letter the signs crisply on top.
     const c = this.ctx;
@@ -957,159 +955,16 @@ export class Town {
       c.fillText(pl.text, (pl.x + pl.w / 2 - cam) * k, (pl.y + pl.h / 2 + 0.5) * k);
     }
 
-    this.tint();
-    this.lights(cam);
+    this.ambient.tint(c, k, this.minutes, this.weather);
+    this.ambient.lights(c, k, cam, {
+      minutes: this.minutes,
+      windows: this.windows,
+      isOpen: (place) => this.hooks.isOpen(place),
+      lanterns: this.festival && this.fest ? this.fest.lanterns : null,
+    });
     this.drawBubbles(cam);
     this.hint(cam);
-    this.drawFade();
-  }
-
-  // ---------------------------------------------------------------- the street's life
-
-  private drawTrain(cam: number): void {
-    const t = this.life.train;
-    if (!t) return;
-    if (!this.trainImg) {
-      const b = new Buf(TRAIN_LEN, 18);
-      for (let i = 0; i < TRAIN_CARS; i++) {
-        const x0 = i * (CAR_W + 2);
-        const front = i === 0 || i === TRAIN_CARS - 1;
-        b.shape(x0, 0, CAR_W, 15, roundRect(CAR_W, 15, front ? 4 : 2), (_x, y) => (y >= 9 && y <= 10 ? 'white' : y > 10 ? 'roofBSh' : y < 2 ? 'roofBHi' : 'roofB'));
-        for (let wx = x0 + 5; wx + 6 < x0 + CAR_W - 3; wx += 9) {
-          b.box(wx, 3, 6, 5, 'glass');
-          b.set(wx + 1, 4, 'glassHi');
-        }
-        b.rect(x0 + 4, 15, 4, 2, 'out');
-        b.rect(x0 + CAR_W - 8, 15, 4, 2, 'out');
-        if (i < TRAIN_CARS - 1) b.rect(x0 + CAR_W, 6, 2, 5, 'dark');
-      }
-      this.trainImg = toCanvas(b);
-    }
-    const x = Math.round(t.x) - cam;
-    if (x > VIEW_W || x + TRAIN_LEN < 0) return;
-    this.lctx.drawImage(this.trainImg, x, RAIL_ROW * TILE - 3);
-  }
-
-  private birdImgs: HTMLCanvasElement[] = [];
-
-  private drawBirds(cam: number): void {
-    if (!this.birdImgs.length) {
-      for (const rows of [BIRD, BIRD_FLY]) for (const flip of [false, true]) {
-        const b = new Buf(8, 6);
-        b.sprite(rows, 0, 0, BIRD_KEY, flip);
-        this.birdImgs.push(toCanvas(b));
-      }
-    }
-    for (const b of this.life.birds) {
-      if (b.state === 'gone') continue;
-      const fly = b.state === 'fly' ? 2 : 0;
-      const flap = b.state === 'fly' && Math.floor(this.time * 10) % 2 ? 0 : fly;
-      const img = this.birdImgs[flap + (b.flip ? 1 : 0)]!;
-      const x = Math.round(b.x) - cam - 4;
-      if (x < -8 || x > VIEW_W) continue;
-      const y = Math.round(b.y - b.hop) - 6;
-      if (b.state === 'sit') this.lctx.fillStyle = 'rgba(30,20,40,0.18)', this.lctx.fillRect(x + 2, Math.round(b.y), 4, 1);
-      this.lctx.drawImage(img, x, y);
-    }
-  }
-
-  /** Little z's rising off the cat asleep on the bench. */
-  private drawCatZ(cam: number): void {
-    const g = this.lctx;
-    const x0 = CAT_BENCH.tx * TILE + 11 - cam;
-    const y0 = CAT_BENCH.ty * TILE - 9;
-    if (x0 < -10 || x0 > VIEW_W) return;
-    g.fillStyle = UI.ink;
-    const z = (x: number, y: number, a: number) => {
-      g.globalAlpha = a;
-      g.fillRect(x, y, 4, 1);
-      g.fillRect(x + 2, y + 1, 1, 1);
-      g.fillRect(x + 1, y + 2, 1, 1);
-      g.fillRect(x, y + 3, 4, 1);
-    };
-    if (this.still) z(x0, y0 - 4, 0.8);
-    else
-      for (const off of [0, 1.2]) {
-        const t = ((this.time + off) % 2.4) / 2.4;
-        z(Math.round(x0 + t * 5), Math.round(y0 - t * 10), t < 0.2 ? t / 0.2 : 1 - (t - 0.2) / 0.8);
-      }
-    g.globalAlpha = 1;
-  }
-
-  private drawRain(g: CanvasRenderingContext2D): void {
-    const t = this.still ? 0 : this.time;
-    g.fillStyle = 'rgba(214,230,255,0.7)';
-    for (let i = 0; i < 70; i++) {
-      const sx = (i * 97) % (VIEW_W + 40);
-      const sy = (i * 53) % VIEW_H;
-      const y = ((sy + t * 210) % (VIEW_H + 12)) - 6;
-      const x = ((sx - t * 35 - (y * 0.15)) % (VIEW_W + 40) + VIEW_W + 40) % (VIEW_W + 40) - 20;
-      g.fillRect(Math.round(x), Math.round(y), 1, 4);
-    }
-    // Splashes on the ground.
-    g.fillStyle = 'rgba(255,255,255,0.55)';
-    for (let i = 0; i < 12; i++) {
-      const phase = this.still ? 0.5 : (t * 1.7 + i * 0.37) % 1;
-      if (phase > 0.4) continue;
-      const x = (i * 131 + Math.floor(t * 1.7 + i * 0.37) * 57) % VIEW_W;
-      const y = GROUND + 4 + ((i * 71) % (VIEW_H - GROUND - 8));
-      g.fillRect(x, y, 3, 1);
-    }
-  }
-
-  private umbrella(role: Role): HTMLCanvasElement {
-    let img = this.umbrellas.get(role);
-    if (!img) {
-      const b = new Buf(20, 9);
-      b.shape(0, 0, 20, 7, (x, y) => (x - 9.5) ** 2 / 100 + (y - 7) ** 2 / 49 <= 1 && y < 7, (x, y) => (y < 2 ? (`${role}Hi` in PALETTE ? (`${role}Hi` as Role) : 'white') : x % 6 < 3 ? role : (`${role}Sh` in PALETTE ? (`${role}Sh` as Role) : role)));
-      b.rect(9, 6, 1, 3, 'out');
-      img = toCanvas(b);
-      this.umbrellas.set(role, img);
-    }
-    return img;
-  }
-
-  /** A soft round glow, drawn once and reused for lamps, windows and lanterns. */
-  private glow(): HTMLCanvasElement {
-    const k = this.k;
-    if (!this.glowImg || this.glowImg.k !== k) {
-      const r = 16 * k;
-      const c = document.createElement('canvas');
-      c.width = c.height = r * 2;
-      const g = c.getContext('2d')!;
-      const grad = g.createRadialGradient(r, r, 0, r, r, r);
-      grad.addColorStop(0, 'rgba(255,214,130,0.55)');
-      grad.addColorStop(0.45, 'rgba(255,196,110,0.22)');
-      grad.addColorStop(1, 'rgba(255,190,100,0)');
-      g.fillStyle = grad;
-      g.fillRect(0, 0, r * 2, r * 2);
-      this.glowImg = { k, img: c };
-    }
-    return this.glowImg.img;
-  }
-
-  /** After dark: windows lit where someone's in, the street lamps on, and the festival lanterns glowing. */
-  private lights(cam: number): void {
-    const hour = this.minutes / 60;
-    if (hour < 17.5) return;
-    const c = this.ctx;
-    const k = this.k;
-    const night = hour >= 19;
-    c.fillStyle = night ? 'rgba(255,214,120,0.62)' : 'rgba(255,214,120,0.32)';
-    for (const w of this.windows) {
-      if (w.x + w.w < cam || w.x > cam + VIEW_W) continue;
-      if (w.building !== 'home' && !this.hooks.isOpen(w.building)) continue;
-      c.fillRect((w.x - cam) * k, w.y * k, w.w * k, w.h * k);
-    }
-    if (hour < 18) return;
-    const glow = this.glow();
-    const at = (x: number, y: number, size: number) => {
-      if (x < cam - 20 || x > cam + VIEW_W + 20) return;
-      const s = size * k;
-      c.drawImage(glow, (x - cam) * k - s / 2, y * k - s / 2, s, s);
-    };
-    for (const t of LAMPS) at(t * TILE + 7.5, GROUND - 12, 40);
-    if (this.festival && this.fest) for (const l of this.fest.lanterns) at(l.x, l.y, 16);
+    this.ambient.drawFade(this.ctx, this.canvas.width, this.canvas.height, this.fade / FADE);
   }
 
   /** Speech bubbles: the line in crisp text with furigana where it's still shown, due words in orange. */
@@ -1180,24 +1035,6 @@ export class Town {
     }
   }
 
-  /** Grey for clouds and rain, then evening and night outdoors. */
-  private tint(): void {
-    const hour = this.minutes / 60;
-    const c = this.ctx;
-    const sky = this.weather === 'ame' ? 'rgba(58,74,118,0.22)' : this.weather === 'kumori' ? 'rgba(96,100,128,0.13)' : null;
-    if (sky) {
-      c.fillStyle = sky;
-      c.fillRect(0, 0, VIEW_W * this.k, VIEW_H * this.k);
-    }
-    let tint: string | null = null;
-    if (hour >= 20) tint = 'rgba(28,32,92,0.36)';
-    else if (hour >= 18) tint = 'rgba(56,48,128,0.22)';
-    else if (hour >= 16.5) tint = 'rgba(240,128,48,0.14)';
-    if (!tint) return;
-    c.fillStyle = tint;
-    c.fillRect(0, 0, VIEW_W * this.k, VIEW_H * this.k);
-  }
-
   /** What Space would do here, in a bubble over your head. */
   private hint(cam: number): void {
     if (this.paused) return;
@@ -1217,39 +1054,14 @@ export class Town {
     this.bubble(`${this.hintKey} ▶ ${label}`, Math.round(p.px) - cam + TILE / 2, Math.round(p.py) - SPRITE_LIFT - 3);
   }
 
-  private drawFade(): void {
-    const c = this.ctx;
-    if (this.flashT > 0) {
-      c.fillStyle = `rgba(255,248,226,${(0.55 * this.flashT / this.flashLen).toFixed(3)})`;
-      c.fillRect(0, 0, this.canvas.width, this.canvas.height);
-    }
-    if (this.fade <= 0) return;
-    c.fillStyle = `rgba(36,28,48,${(this.fade / FADE).toFixed(3)})`;
-    c.fillRect(0, 0, this.canvas.width, this.canvas.height);
-  }
-
-  private shakeT = 0;
-  private shakeLen = 1;
-  private shakePower = 0;
-  private flashT = 0;
-  private flashLen = 1;
-
   /** Shake the camera for a moment (a promotion, a finished day). Skipped with reduced motion. */
   shake(power = 2, secs = 0.35): void {
-    if (globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
-    this.shakePower = power;
-    this.shakeT = this.shakeLen = secs;
+    this.ambient.shake(power, secs);
   }
 
   /** A soft flash of light over the scene that fades out. */
   flash(secs = 0.35): void {
-    this.flashT = this.flashLen = secs;
-  }
-
-  private shakeOffset(): [number, number] {
-    if (this.shakeT <= 0) return [0, 0];
-    const p = this.shakePower * (this.shakeT / this.shakeLen);
-    return [Math.round((Math.random() * 2 - 1) * p), Math.round((Math.random() * 2 - 1) * p)];
+    this.ambient.flash(secs);
   }
 
   private renderRoom(room: RoomDef): void {
@@ -1280,17 +1092,17 @@ export class Town {
     const s = this.outfit === 'yukata' ? this.sprite('player-yukata', PLAYER_YUKATA, p) : this.sprite('player', PLAYER, p);
     g.drawImage(s.img, x, y - SPRITE_LIFT - s.lift);
     if (room.outdoor && this.weather === 'ame') {
-      g.drawImage(this.umbrella('top'), x - 2, y - SPRITE_LIFT - s.lift - 7);
-      this.drawRain(g);
+      g.drawImage(this.ambient.umbrella('top'), x - 2, y - SPRITE_LIFT - s.lift - 7);
+      this.ambient.drawRain(g, this.time, this.still);
     }
 
     const c = this.ctx;
     c.imageSmoothingEnabled = false;
     c.drawImage(this.low, 0, 0, VIEW_W * k, VIEW_H * k);
     this.letterSigns(art.signs, 0);
-    if (room.outdoor) this.tint();
+    if (room.outdoor) this.ambient.tint(c, k, this.minutes, this.weather);
     this.hint(0);
-    this.drawFade();
+    this.ambient.drawFade(this.ctx, this.canvas.width, this.canvas.height, this.fade / FADE);
   }
 
   private letterSigns(signs: SignSpot[], cam: number): void {
