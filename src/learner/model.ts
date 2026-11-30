@@ -168,7 +168,7 @@ export class Learner {
     this.record(id, day).known = true;
   }
 
-  /** A new word: met (or about to be) but never looked up or answered right yet. */
+  /** A new word: discovered (or about to be) but never looked up or answered right yet. */
   isFresh(id: string | null): boolean {
     if (!id || !this.vocab.has(id)) return false;
     const r = this.data.words[id];

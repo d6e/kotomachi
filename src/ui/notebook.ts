@@ -1,4 +1,4 @@
-// The notebook: words grouped by place and by person, corrections, grammar you've met,
+// The notebook: words grouped by place and by person, corrections, grammar you've discovered,
 // and progress (ladder stage per scenario, friendship).
 
 import { parseLine, type Token, type Vocab } from '../lang/markup.ts';
@@ -206,7 +206,7 @@ export class Notebook {
         h('div', { class: 'stats' },
           ...(['seen', 'recognized', 'produced'] as const).map((s) => h('div', { class: 'stat' }, h('b', {}, String(counts[s])), ` ${s}`)),
           h('div', { class: 'stat' }, h('b', {}, String(due)), ' due today'),
-          h('div', { class: 'stat' }, h('b', {}, String(counts.unseen)), ' not met yet'),
+          h('div', { class: 'stat' }, h('b', {}, String(counts.unseen)), ' not discovered yet'),
         )),
     );
     const rows = scenarios.filter((s) => !s.id.startsWith('invite_') && s.id !== 'gift_give').map((s) => {

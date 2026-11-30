@@ -1,5 +1,5 @@
 // The word popup: reading, meaning, part of speech, conjugation breakdown, and
-// where you met the word. Tapping the reading shows it in romaji, for anyone still
+// where you learned the word. Tapping the reading shows it in romaji, for anyone still
 // learning their kana; it's hidden until then. Tapping a word written in kanji
 // opens a breakdown of each kanji: meanings, readings and where the character came
 // from (src/lang/kanji.ts). A word in kana only toggles romaji when tapped instead.
@@ -131,7 +131,7 @@ export class Popup {
     );
     if (breakdown) this.el.append(breakdown);
     if (form) this.el.append(h('div', { class: 'popup-form' }, h('span', { lang: 'ja' }, form.change), form.label ? h('div', {}, form.label) : null));
-    if (met.length) this.el.append(h('div', { class: 'popup-met' }, h('div', { class: 'label' }, 'Where you met it'), h('ul', {}, met)));
+    if (met.length) this.el.append(h('div', { class: 'popup-met' }, h('div', { class: 'label' }, 'Where you learned it'), h('ul', {}, met)));
     this.el.hidden = false;
     this.el.scrollTop = 0;
     this.anchor = anchor;

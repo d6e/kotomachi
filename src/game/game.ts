@@ -56,7 +56,7 @@ export interface Shift {
   /** The stage serving was at when the shift started: what this shift pays. */
   stage: number;
   grades: { perfect: number; okay: number; miss: number };
-  /** New words met today before the shift, to count the shift's own. */
+  /** New words discovered today before the shift, to count the shift's own. */
   words: number;
   /** A new hourly wage, if serving moved up a stage during the shift. */
   raise?: number;

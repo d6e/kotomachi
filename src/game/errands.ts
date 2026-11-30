@@ -93,7 +93,7 @@ export function variantWords(def: ScenarioDef, variant: VariantDef, vocab: Vocab
 
 /**
  * How much a variant is worth playing today. Due reviews come first; after that,
- * variants with words the player hasn't met yet; variants just played score lowest.
+ * variants with words the player hasn't discovered yet; variants just played score lowest.
  * Averaged per word, so a long variant doesn't win just for having more words.
  */
 export function variantScore(words: string[], learner: Learner, day: number): number {

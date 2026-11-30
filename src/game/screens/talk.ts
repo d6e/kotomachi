@@ -1,5 +1,5 @@
 // Conversations: starting one, settling what it changed when it ends, the scene when an
-// errand goes wrong, thank-you gifts, level-up cards, and the words you meet along the
+// errand goes wrong, thank-you gifts, level-up cards, and the words you discover along the
 // way.
 
 import type { Game } from '../game.ts';
@@ -32,7 +32,7 @@ const MINUTES_PER_SCENARIO = 20;
 const MINUTES_PER_INVITE = 60;
 
 export function startScenario(game: Game, def: ScenarioDef, variantId?: string, variantOverride?: VariantDef): void {
-  // Words already met before this conversation: only these can "level up" at its end.
+  // Words already discovered before this conversation: only these can "level up" at its end.
   game.metBefore = new Set(vocab.all().filter((e) => game.learner.status(e.id) !== 'unseen').map((e) => e.id));
   const errand = game.g.errands.find((e) => e.scenario === def.id && !e.done && !e.missed);
   // On a trip, the shop shows you a souvenir you haven't got yet.
@@ -136,7 +136,7 @@ export function finishScenario(game: Game, run: ScenarioRun, then?: string): voi
     game.learner.applyEvidence(ev, { day: game.g.day + game.g.minutes / 1440, furiganaShown: (id) => shownBefore.get(ev.nodeId)!.has(id) });
   }
   const RANK: Record<WordStatus, number> = { unseen: 0, seen: 1, recognized: 2, produced: 3 };
-  // Only words you'd met before count: a brand-new word is counted as new instead.
+  // Only words you'd discovered before count: a brand-new word is counted as new instead.
   const ups = [...words].filter((w) => game.metBefore.has(w) && RANK[game.learner.status(w)] > RANK[before.get(w)!] && RANK[game.learner.status(w)] >= 2);
   game.g.today.levelUps = (game.g.today.levelUps ?? 0) + ups.length;
   if (run.clean) game.g.today.clean = (game.g.today.clean ?? 0) + 1;
