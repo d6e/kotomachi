@@ -13,7 +13,9 @@ export type NpcId = 'yuki' | 'clerk' | 'mori' | 'server' | 'ekiin' | 'kobayashi'
   // The cafe job: the manager who interviews you, and the customers you serve.
   | 'tencho' | 'kyaku1' | 'kyaku2' | 'kyaku3'
   // The diner: the cook, and the regulars you meet at the counter.
-  | 'taisho' | 'ogawa' | 'chinatsu' | 'kimura' | 'misaki';
+  | 'taisho' | 'ogawa' | 'chinatsu' | 'kimura' | 'misaki'
+  // Townsfolk who go about their day and stop for a chat.
+  | 'oono' | 'haruka' | 'shota' | 'kuroda';
 
 /** 0 = no input (continue), 1..5 = ladder rungs. */
 export type Mode = 0 | 1 | 2 | 3 | 4 | 5;

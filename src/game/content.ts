@@ -39,6 +39,10 @@ import regularOgawa from '../../data/scenarios/regular_ogawa.json' with { type: 
 import regularChinatsu from '../../data/scenarios/regular_chinatsu.json' with { type: 'json' };
 import regularKimura from '../../data/scenarios/regular_kimura.json' with { type: 'json' };
 import regularMisaki from '../../data/scenarios/regular_misaki.json' with { type: 'json' };
+import meetOono from '../../data/scenarios/meet_oono.json' with { type: 'json' };
+import meetHaruka from '../../data/scenarios/meet_haruka.json' with { type: 'json' };
+import meetShota from '../../data/scenarios/meet_shota.json' with { type: 'json' };
+import meetKuroda from '../../data/scenarios/meet_kuroda.json' with { type: 'json' };
 import chatterJson from '../../data/chatter.json' with { type: 'json' };
 import requestsJson from '../../data/requests.json' with { type: 'json' };
 import consequencesJson from '../../data/consequences.json' with { type: 'json' };
@@ -64,6 +68,7 @@ export const scenarios: ScenarioDef[] = [
   denki, maidCafe, arcade,
   jobInterview, cafeShift, shiftYuki,
   diner, regularOgawa, regularChinatsu, regularKimura, regularMisaki,
+  meetOono, meetHaruka, meetShota, meetKuroda,
 ] as unknown as ScenarioDef[];
 export const scenarioById: Record<string, ScenarioDef> = Object.fromEntries(scenarios.map((s) => [s.id, s]));
 /** The regulars' stories and everyday requests. */
@@ -94,7 +99,14 @@ export interface ChatterLine {
   /** Only the day before a festival. */
   eve?: boolean;
 }
-export const chatter = chatterJson as unknown as { street: ChatterLine[]; cat: ChatterLine; stalls: Record<string, ChatterLine> };
+/** Street talk; the cat and the dog; festival stalls; and townsfolk's thoughts, keyed by what they're doing. */
+export const chatter = chatterJson as unknown as {
+  street: ChatterLine[];
+  cat: ChatterLine;
+  dog: ChatterLine;
+  stalls: Record<string, ChatterLine>;
+  thoughts: Record<string, ChatterLine>;
+};
 
 export interface ContentIssue {
   where: string;
@@ -150,7 +162,7 @@ export function validateContent(defs: ScenarioDef[] = scenarios): ContentIssue[]
       for (const l of i.lines) check(`friend ${f.id} ${i.variant} memory`, l.text, {});
     }
   }
-  for (const c of [...chatter.street, chatter.cat, ...Object.values(chatter.stalls)]) check(`chatter ${c.en}`, c.text, {});
+  for (const c of [...chatter.street, chatter.cat, chatter.dog, ...Object.values(chatter.stalls), ...Object.values(chatter.thoughts)]) check(`chatter ${c.en}`, c.text, {});
   for (let day = 1; day <= 7; day++) for (const n of [...boardNotes(day, true), morningNote(day)]) check(`notice day ${day}`, n.jp, {});
   for (const s of defs) {
     if (!s.nodes[s.start]) out.push({ where: s.id, problem: `start node ${s.start} missing` });

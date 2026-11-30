@@ -23,6 +23,8 @@ interface Bubble {
   at: () => { x: number; y: number };
   /** Who's talking, so they don't talk over themselves. */
   who: string;
+  /** Thinking to themselves rather than saying it: a trail of dots instead of a tail. */
+  thought: boolean;
 }
 
 /** A tappable word on screen, in world pixels. */
@@ -65,11 +67,22 @@ export class Speech {
     this.bubbles = [];
   }
 
-  /** Put up a line over someone, replacing what they (or any passer-by) were saying. Two at most. */
-  add(who: string, at: () => { x: number; y: number }, said: Said): void {
-    this.bubbles = this.bubbles.filter((b) => b.who !== who && !(who.startsWith('passer:') && b.who.startsWith('passer:')));
-    this.bubbles.push({ said, t: SAY_FOR, life: SAY_FOR, at, who });
+  /**
+   * Put up a line over someone, replacing what they (or any passer-by) were saying. Two at
+   * most. A thought only goes up when there's room, so it never pushes out someone talking.
+   */
+  add(who: string, at: () => { x: number; y: number }, said: Said, opts: { thought?: boolean } = {}): boolean {
+    const others = this.bubbles.filter((b) => b.who !== who && !(who.startsWith('passer:') && b.who.startsWith('passer:')));
+    if (opts.thought && others.length >= 2) return false;
+    this.bubbles = others;
+    this.bubbles.push({ said, t: SAY_FOR, life: SAY_FOR, at, who, thought: !!opts.thought });
     if (this.bubbles.length > 2) this.bubbles.shift();
+    return true;
+  }
+
+  /** Whether someone has a bubble up right now. */
+  saying(who: string): boolean {
+    return this.bubbles.some((b) => b.who === who);
   }
 
   tick(dt: number): void {
@@ -150,13 +163,26 @@ export class Speech {
       c.strokeStyle = UI.border;
       c.stroke();
       const tip = Math.max(bx + 5 * k, Math.min(bx + w - 5 * k, ax * k));
-      c.beginPath();
-      c.moveTo(tip - 3 * k, by + h);
-      c.lineTo(tip + 3 * k, by + h);
-      c.lineTo(tip, by + h + 3.5 * k);
-      c.closePath();
-      c.fillStyle = UI.border;
-      c.fill();
+      if (b.thought) {
+        // A thought trails off in two little bubbles instead of pointing.
+        for (const [dy, r] of [[2.2, 1.6], [5, 1]] as const) {
+          c.beginPath();
+          c.arc(tip + (dy > 3 ? 1 : 0) * k, by + h + dy * k, r * k, 0, Math.PI * 2);
+          c.fillStyle = UI.box;
+          c.fill();
+          c.lineWidth = 1 * k;
+          c.strokeStyle = UI.border;
+          c.stroke();
+        }
+      } else {
+        c.beginPath();
+        c.moveTo(tip - 3 * k, by + h);
+        c.lineTo(tip + 3 * k, by + h);
+        c.lineTo(tip, by + h + 3.5 * k);
+        c.closePath();
+        c.fillStyle = UI.border;
+        c.fill();
+      }
       c.textAlign = 'left';
       c.textBaseline = 'middle';
       const baseY = by + h - 6 * k;

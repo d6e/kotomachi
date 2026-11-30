@@ -4690,5 +4690,185 @@
   "reading": "カフェモカ",
   "meaning": "café mocha: a latte with chocolate",
   "pos": "noun"
+ },
+ {
+  "id": "大野",
+  "reading": "おおの",
+  "meaning": "Oono (a family name): the retired man with the dog",
+  "pos": "name"
+ },
+ {
+  "id": "コロ",
+  "reading": "コロ",
+  "meaning": "Koro: Oono-san's old dog",
+  "pos": "name"
+ },
+ {
+  "id": "はるか",
+  "reading": "はるか",
+  "meaning": "Haruka (a given name): the office worker who runs every morning",
+  "pos": "name"
+ },
+ {
+  "id": "しょうた",
+  "reading": "しょうた",
+  "meaning": "Shota (a given name): the boy hunting the pond's Old Master",
+  "pos": "name"
+ },
+ {
+  "id": "黒田",
+  "reading": "くろだ",
+  "meaning": "Kuroda (a family name): the photographer in sunglasses",
+  "pos": "name"
+ },
+ {
+  "id": "鯉",
+  "reading": "こい",
+  "meaning": "carp (the big fish in Japanese ponds)",
+  "pos": "noun"
+ },
+ {
+  "id": "池",
+  "reading": "いけ",
+  "meaning": "pond",
+  "pos": "noun"
+ },
+ {
+  "id": "ぬし",
+  "reading": "ぬし",
+  "meaning": "the master of a pond: a huge old fish said to rule it",
+  "pos": "noun"
+ },
+ {
+  "id": "えさ",
+  "reading": "えさ",
+  "meaning": "feed, food for animals or fish",
+  "pos": "noun"
+ },
+ {
+  "id": "虫",
+  "reading": "むし",
+  "meaning": "bug, insect",
+  "pos": "noun"
+ },
+ {
+  "id": "夕日",
+  "reading": "ゆうひ",
+  "meaning": "the setting sun",
+  "pos": "noun"
+ },
+ {
+  "id": "町",
+  "reading": "まち",
+  "meaning": "town",
+  "pos": "noun"
+ },
+ {
+  "id": "新聞",
+  "reading": "しんぶん",
+  "meaning": "newspaper",
+  "pos": "noun"
+ },
+ {
+  "id": "カメラ",
+  "reading": "カメラ",
+  "meaning": "camera",
+  "pos": "noun"
+ },
+ {
+  "id": "遅刻",
+  "reading": "ちこく",
+  "meaning": "being late (for school or work)",
+  "pos": "noun"
+ },
+ {
+  "id": "お昼",
+  "reading": "おひる",
+  "meaning": "lunch; midday",
+  "pos": "noun"
+ },
+ {
+  "id": "歳",
+  "reading": "さい",
+  "meaning": "years old (counter): 10歳 = ten years old",
+  "pos": "counter"
+ },
+ {
+  "id": "休む",
+  "reading": "やすむ",
+  "meaning": "to rest, to take a break",
+  "pos": "verb (u)"
+ },
+ {
+  "id": "釣る",
+  "reading": "つる",
+  "meaning": "to fish, to catch (a fish)",
+  "pos": "verb (u)"
+ },
+ {
+  "id": "すく",
+  "reading": "すく",
+  "meaning": "to become empty: お腹がすく = to get hungry",
+  "pos": "verb (u)"
+ },
+ {
+  "id": "違う",
+  "reading": "ちがう",
+  "meaning": "to be different; to be wrong (ちがう！= no, that's not it!)",
+  "pos": "verb (u)"
+ },
+ {
+  "id": "眠い",
+  "reading": "ねむい",
+  "meaning": "sleepy",
+  "pos": "adj (i)"
+ },
+ {
+  "id": "面白い",
+  "reading": "おもしろい",
+  "meaning": "interesting; fun, funny",
+  "pos": "adj (i)"
+ },
+ {
+  "id": "小さい",
+  "reading": "ちいさい",
+  "meaning": "small, little",
+  "pos": "adj (i)"
+ },
+ {
+  "id": "いつか",
+  "reading": "いつか",
+  "meaning": "someday, one day",
+  "pos": "adverb"
+ },
+ {
+  "id": "僕",
+  "reading": "ぼく",
+  "meaning": "I, me (used mostly by boys and men)",
+  "pos": "pronoun"
+ },
+ {
+  "id": "こっち",
+  "reading": "こっち",
+  "meaning": "this way, over here (casual こちら)",
+  "pos": "pronoun"
+ },
+ {
+  "id": "おや",
+  "reading": "おや",
+  "meaning": "oh? (mild surprise)",
+  "pos": "interjection"
+ },
+ {
+  "id": "ふむ",
+  "reading": "ふむ",
+  "meaning": "hm (thinking it over)",
+  "pos": "interjection"
+ },
+ {
+  "id": "ワン",
+  "reading": "ワン",
+  "meaning": "woof (a dog's bark)",
+  "pos": "interjection"
  }
 ]

@@ -1,0 +1,202 @@
+{
+ "id": "meet_oono",
+ "title": "Meeting Oono-san and Koro",
+ "place": "street",
+ "npc": "oono",
+ "maxStage": 2,
+ "start": "greet",
+ "variants": [
+  {
+   "id": "first",
+   "slots": {}
+  },
+  {
+   "id": "again",
+   "slots": {}
+  }
+ ],
+ "nodes": {
+  "greet": {
+   "line": "おや 、 どうも 。",
+   "gloss": "Oh, hello there.",
+   "targets": [
+    "おはようございます",
+    "こんにちは",
+    "こんばんは"
+   ],
+   "grammar": [
+    "greetings_time"
+   ],
+   "choices": [
+    {
+     "text": "おはようございます 。",
+     "gloss": "Good morning.",
+     "result": "success",
+     "correctWhen": "morning",
+     "reaction": "$greet 。",
+     "note": "Greetings follow the clock: おはようございます until late morning, こんにちは in the day, こんばんは in the evening.",
+     "grammar": "greetings_time"
+    },
+    {
+     "text": "こんにちは 。",
+     "gloss": "Hello.",
+     "result": "success",
+     "correctWhen": "day",
+     "reaction": "$greet 。",
+     "note": "Greetings follow the clock: おはようございます until late morning, こんにちは in the day, こんばんは in the evening.",
+     "grammar": "greetings_time"
+    },
+    {
+     "text": "こんばんは 。",
+     "gloss": "Good evening.",
+     "result": "success",
+     "correctWhen": "evening",
+     "reaction": "$greet 。",
+     "note": "Greetings follow the clock: おはようございます until late morning, こんにちは in the day, こんばんは in the evening.",
+     "grammar": "greetings_time"
+    }
+   ],
+   "maxMode": 2,
+   "next": {
+    "success": "f1"
+   }
+  },
+  "f1": {
+   "line": "大野 です 。 この 犬 は コロ です 。",
+   "gloss": "I’m Oono. This dog is Koro.",
+   "targets": [
+    "はじめまして",
+    "よろしく"
+   ],
+   "choices": [
+    {
+     "text": "はじめまして 。 よろしく お願いします=お願いする 。",
+     "gloss": "Nice to meet you.",
+     "result": "success"
+    },
+    {
+     "text": "いただきます 。",
+     "gloss": "Let’s eat.",
+     "result": "npc_puzzled",
+     "reaction": "え ？ コロ を ？",
+     "note": "いただきます is for food! Meeting someone: はじめまして、よろしくお願いします.",
+     "grammar": "hajimete"
+    },
+    {
+     "text": "おやすみなさい 。",
+     "gloss": "Good night.",
+     "result": "npc_amused",
+     "reaction": "はは 、 もう 帰る=帰る の ？",
+     "note": "おやすみなさい is for bedtime. Meeting someone: はじめまして.",
+     "grammar": "hajimete"
+    },
+    {
+     "text": "よろしく 。",
+     "gloss": "Hi. (casual)",
+     "result": "success",
+     "note": "Casual. With an older stranger: はじめまして、よろしくお願いします.",
+     "grade": "okay",
+     "register": "plain"
+    }
+   ],
+   "grammar": [
+    "hajimete"
+   ],
+   "onlyFor": [
+    "first"
+   ],
+   "maxMode": 2,
+   "next": {
+    "success": "f2"
+   }
+  },
+  "f2": {
+   "line": "コロ は 10 歳 です 。 毎朝 、 一緒 に 散歩 します=する 。",
+   "gloss": "Koro is ten. We walk together every morning.",
+   "targets": [
+    "犬",
+    "散歩",
+    "かわいい"
+   ],
+   "choices": [
+    {
+     "text": "かわいい です ね 。",
+     "gloss": "Koro’s cute, isn’t he.",
+     "result": "success"
+    },
+    {
+     "text": "おいしい です ね 。",
+     "gloss": "Tasty, isn’t it.",
+     "result": "npc_amused",
+     "reaction": "はは 、 コロ は 食べ物 じゃ ない よ 。",
+     "note": "おいしい means tasty! For a sweet old dog: かわいいですね."
+    },
+    {
+     "text": "散歩 は 嫌い です 。",
+     "gloss": "I hate walks.",
+     "result": "npc_confused",
+     "reaction": "そう です か …",
+     "note": "A bit of a downer! Try: かわいいですね."
+    },
+    {
+     "text": "かわいい ね 。",
+     "gloss": "So cute. (casual)",
+     "result": "success",
+     "note": "Fine with a friend. To someone older: かわいいですね.",
+     "grade": "okay",
+     "register": "plain"
+    }
+   ],
+   "onlyFor": [
+    "first"
+   ],
+   "maxMode": 2,
+   "end": true,
+   "next": {
+    "success": "a1"
+   }
+  },
+  "a1": {
+   "line": "コロ が 喜んで=喜ぶ います=いる よ 。 ワン ！",
+   "gloss": "Koro’s happy to see you. Woof!",
+   "targets": [
+    "かわいい"
+   ],
+   "choices": [
+    {
+     "text": "コロ 、 かわいい です ね 。",
+     "gloss": "Koro’s so cute.",
+     "result": "success"
+    },
+    {
+     "text": "はじめまして 。",
+     "gloss": "Nice to meet you.",
+     "result": "npc_amused",
+     "reaction": "はは 、 もう 会いました=会う よ 。",
+     "note": "はじめまして is only for the first time you meet.",
+     "grammar": "hajimete"
+    },
+    {
+     "text": "おいしい です ね 。",
+     "gloss": "Tasty, isn’t it.",
+     "result": "npc_puzzled",
+     "reaction": "え ？ コロ が ？",
+     "note": "おいしい means tasty! For a dog: かわいいですね."
+    },
+    {
+     "text": "コロ 、 かわいい ね 。",
+     "gloss": "So cute, Koro. (casual)",
+     "result": "success",
+     "note": "Fine with a friend. To someone older: かわいいですね.",
+     "grade": "okay",
+     "register": "plain"
+    }
+   ],
+   "onlyFor": [
+    "again"
+   ],
+   "maxMode": 2,
+   "end": true
+  }
+ }
+}

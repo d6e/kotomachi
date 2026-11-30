@@ -23,5 +23,9 @@
   { "id": "ogawa", "name": "小川 さん", "role": "A night taxi driver who eats at the diner", "listener": "someone you’ve just met" },
   { "id": "chinatsu", "name": "千夏 さん", "role": "A nurse who stops at the diner on her way home", "listener": "someone you’ve just met" },
   { "id": "kimura", "name": "木村 さん", "role": "A retired tofu maker, a diner regular for years", "listener": "an older person you’ve just met" },
-  { "id": "misaki", "name": "美咲 さん", "role": "A manga artist who eats at the diner before deadlines", "listener": "someone you’ve just met" }
+  { "id": "misaki", "name": "美咲 さん", "role": "A manga artist who eats at the diner before deadlines", "listener": "someone you’ve just met" },
+  { "id": "oono", "name": "大野 さん", "role": "Retired, walks his old dog コロ every morning and feeds the carp", "listener": "an older person you’ve just met" },
+  { "id": "haruka", "name": "はるか", "role": "Works in an office by the station and runs every morning and evening", "listener": "someone you’ve just met" },
+  { "id": "shota", "name": "しょうた", "role": "A schoolboy determined to catch the pond’s legendary fish, the ぬし", "listener": "a child" },
+  { "id": "kuroda", "name": "黒田 さん", "role": "A photographer in sunglasses who photographs the town’s sky every day", "listener": "someone you’ve just met" }
 ]

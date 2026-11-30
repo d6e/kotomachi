@@ -275,5 +275,139 @@
    "text": "暑い 日 は かき氷 です よ ！",
    "en": "Hot days are for shaved ice!"
   }
+ },
+ "dog": {
+  "text": "ワン ！",
+  "en": "Woof!"
+ },
+ "thoughts": {
+  "sweep": {
+   "text": "きれい に なった=なる 。",
+   "en": "There, all swept."
+  },
+  "medicine": {
+   "text": "薬 を 買い=買う に 行こう=行く 。",
+   "en": "Off to get my medicine."
+  },
+  "pond": {
+   "text": "鯉 は 元気 か な 。",
+   "en": "I wonder how the carp are."
+  },
+  "onigiri": {
+   "text": "お昼 は おにぎり に しよう=する 。",
+   "en": "Rice balls for lunch, I think."
+  },
+  "home": {
+   "text": "ちょっと 休もう=休む 。",
+   "en": "Time for a little rest."
+  },
+  "letter": {
+   "text": "友達 に 手紙 を 書こう=書く 。",
+   "en": "I'll write to my friend."
+  },
+  "coffee": {
+   "text": "コーヒー 、 おいしい 。",
+   "en": "Mm, good coffee."
+  },
+  "board": {
+   "text": "祭り は いつ か な 。",
+   "en": "When's the festival, I wonder?"
+  },
+  "stroll": {
+   "text": "夕方 の 散歩 は いい ね 。",
+   "en": "An evening walk is nice."
+  },
+  "walk_dog": {
+   "text": "コロ 、 行く よ 。",
+   "en": "Come on, Koro."
+  },
+  "newspaper": {
+   "text": "新聞 、 新聞 。",
+   "en": "Newspaper, newspaper."
+  },
+  "read_paper": {
+   "text": "今日 の 新聞 は おもしろい=面白い 。",
+   "en": "Interesting paper today."
+  },
+  "lunch_udon": {
+   "text": "うどん に しよう=する 。",
+   "en": "Udon, I think."
+  },
+  "carp": {
+   "text": "鯉 に えさ を あげよう=あげる 。",
+   "en": "Let's feed the carp."
+  },
+  "grandkid": {
+   "text": "孫 に 手紙 を 送ろう=送る 。",
+   "en": "A letter for my grandchild."
+  },
+  "nap": {
+   "text": "眠い 。",
+   "en": "So sleepy."
+  },
+  "jog": {
+   "text": "頑張ろう=頑張る ！",
+   "en": "Keep going!"
+  },
+  "work": {
+   "text": "今日 も 仕事 だ 。",
+   "en": "Work again today."
+  },
+  "water": {
+   "text": "水 を 買おう=買う 。",
+   "en": "I need water."
+  },
+  "dinner": {
+   "text": "お腹 が すいた=すく 。",
+   "en": "I'm starving."
+  },
+  "school": {
+   "text": "遅刻 だ ！",
+   "en": "I'm late!"
+  },
+  "nushi": {
+   "text": "ぬし は どこ だ ？",
+   "en": "Where's the Old Master hiding?"
+  },
+  "ice": {
+   "text": "アイス 食べたい=食べる 。",
+   "en": "I want an ice lolly."
+  },
+  "bugs": {
+   "text": "虫 、 いる か な 。",
+   "en": "Any bugs about?"
+  },
+  "photo": {
+   "text": "いい 写真 が 撮れた=撮る 。",
+   "en": "That's a good shot."
+  },
+  "look_photos": {
+   "text": "この 写真 、 いい ね 。",
+   "en": "This one's good."
+  },
+  "cat_photo": {
+   "text": "猫 さん 、 こっち 。",
+   "en": "Kitty, over here."
+  },
+  "sky": {
+   "text": "空 が きれい 。",
+   "en": "What a sky."
+  },
+  "eyedrops": {
+   "text": "目薬 を 買おう=買う 。",
+   "en": "I need eye drops."
+  },
+  "lunch_late": {
+   "text": "お昼 を 忘れて=忘れる いた=いる 。",
+   "en": "I forgot to have lunch."
+  },
+  "sunset": {
+   "text": "夕日 を 撮ろう=撮る 。",
+   "en": "Let's get the sunset."
+  },
+  "train": {
+   "text": "電車 の 時間 だ 。",
+   "en": "Time for my train."
+  }
  }
 }

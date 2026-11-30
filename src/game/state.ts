@@ -43,6 +43,8 @@ export interface DayLog {
   chat?: Partial<Record<NpcId, number>>;
   /** Who you've given a present to today (one each a day). */
   gifted?: NpcId[];
+  /** Townspeople you've stopped for a chat today (once each a day). */
+  met?: string[];
 }
 
 /** A night booked at the ryokan in 箱根. */
@@ -93,6 +95,8 @@ export interface GameData {
   settings: { gloss: boolean };
   /** A night at the ryokan, from check-in until you check out. Older saves don't have it. */
   stay?: Stay;
+  /** Townspeople who've introduced themselves. Older saves don't have it. */
+  introduced?: string[];
   /** Nights stayed at the ryokan so far. */
   stays?: number;
   /** The player's name, shown on their save slot. A save from before slots has none. */
@@ -132,7 +136,7 @@ export function cleanDiner(raw: unknown): DinerState | null {
 }
 
 export function newDayLog(friendship: GameData['friendship']): DayLog {
-  return { newWords: [], corrections: [], promotions: [], lookups: 0, greeted: false, friendshipStart: { ...friendship }, clean: 0, levelUps: 0, bestCombo: 0, grades: { perfect: 0, okay: 0, miss: 0 }, xp: 0, yen: 0, chat: {}, gifted: [] };
+  return { newWords: [], corrections: [], promotions: [], lookups: 0, greeted: false, friendshipStart: { ...friendship }, clean: 0, levelUps: 0, bestCombo: 0, grades: { perfect: 0, okay: 0, miss: 0 }, xp: 0, yen: 0, chat: {}, gifted: [], met: [] };
 }
 
 export function newGame(name?: string): GameData {
@@ -270,6 +274,7 @@ export function migrate(raw: unknown): GameData | null {
   g.giftsGiven = g.giftsGiven && typeof g.giftsGiven === 'object' ? g.giftsGiven : {};
   g.today.chat ??= {};
   g.today.gifted ??= [];
+  g.today.met ??= [];
   // Answers weren't graded perfect / okay / miss yet.
   const gr = g.today.grades as Partial<NonNullable<DayLog['grades']>> | undefined;
   g.today.grades = { perfect: Number(gr?.perfect) || 0, okay: Number(gr?.okay) || 0, miss: Number(gr?.miss) || 0 };

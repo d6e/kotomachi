@@ -19,6 +19,7 @@ import { keptOut, roomScenario, stayPhase} from './ryokan.ts';
 import { belongings} from './inventory.ts';
 import { friendAt, inviteReady, type FriendId, type HeartChange, type InviteDef} from './friends.ts';
 import { beatVariant, regularOn, regularScenario} from './diner.ts';
+import { meetScenario, meetVariant } from './townsfolk.ts';
 import { DialogueView } from '../ui/dialogue.ts';
 import { clear, h } from '../ui/dom.ts';
 import { coins, confettiFrom, floatText, reducedMotion } from '../ui/fx.ts';
@@ -114,7 +115,7 @@ export class Game {
       sign: (word) => ({ text: word, furigana: /[㐀-鿿]/.test(word) && this.learner.showFurigana(word, 2) ? (vocab.get(word)?.reading ?? null) : null }),
       onInteract: (t) => this.interact(t),
       onSignClick: (word, x, y) => this.lookup({ surface: word, lemma: word, ruby: [] }, { left: x, top: y, bottom: y }, true),
-      neighborAvailable: () => (!this.g.today.greeted || !!inviteReady(this.g, 'tanaka')) && this.g.minutes < 21 * 60,
+      canTalk: (npc) => this.canTalk(npc),
       busy: () => this.phase !== 'town' || this.notebook.open || this.popup.open,
       staffName: (npc) => (npcs[npc as keyof typeof npcs] ? plainText(parseLine(npcs[npc as keyof typeof npcs].name, vocab)) : ''),
       thingName: (id) => id === 'guest'
@@ -390,9 +391,20 @@ export class Game {
     );
   }
 
+  /** Whether a townsperson stops to talk, or only thinks out loud as you pass. */
+  canTalk(npc: string): boolean {
+    if (npc === 'tanaka') return (!this.g.today.greeted || !!inviteReady(this.g, 'tanaka')) && this.g.minutes < 21 * 60;
+    return !!scenarioById[meetScenario(npc)] && !(this.g.today.met ?? []).includes(npc);
+  }
+
   interact(t: Interactable): void {
     if (this.phase !== 'town') return;
-    if (t.kind === 'npc') return inviteReady(this.g, 'tanaka') ? this.startInvite('tanaka') : this.startScenario(scenarioById['neighbor_greet']!);
+    if (t.kind === 'npc') {
+      if (t.id === 'tanaka') return inviteReady(this.g, 'tanaka') ? this.startInvite('tanaka') : this.startScenario(scenarioById['neighbor_greet']!);
+      const meet = scenarioById[meetScenario(t.id)];
+      if (meet) this.startScenario(meet, meetVariant(this.g, t.id));
+      return;
+    }
     if (t.kind === 'bed') return this.confirmSleep();
     if (t.kind === 'train') return this.rideHome();
     if (t.kind === 'board') return this.showBoard();

@@ -15,6 +15,7 @@ import { spendable, STAY_PRICE } from '../ryokan.ts';
 import { goodFor, receive } from '../inventory.ts';
 import { addPoints, canGiveToday, chatPoints, finishInvite, friendById, GIFT_POINTS, heartsFor, inviteScenario, isFriend, POINTS, pointsOf, type FriendId, type HeartChange, type InviteDef, type Taste } from '../friends.ts';
 import { afterChat, afterMeal, DINER_ORDER, DISHES, dishById, regularScenario, REGULARS, dinerOf } from '../diner.ts';
+import { afterMeet, meetScenario } from '../townsfolk.ts';
 import { faceCanvas } from '../../town/faces.ts';
 import { h } from '../../ui/dom.ts';
 import { confetti, play } from '../../ui/fx.ts';
@@ -173,6 +174,7 @@ export function finishScenario(game: Game, run: ScenarioRun, then?: string): voi
     bump(friend, POINTS.invite + Math.min(0, run.friendshipDelta));
   } else if (friend) bump(friend, chatPoints(game.g, friend, run.friendshipDelta));
   if (def.id === 'neighbor_greet') game.g.today.greeted = true;
+  if (def.id === meetScenario(def.npc)) afterMeet(game.g, def.npc, run.variant.id, run.ended);
   // A catalog order: it's in your room when you get home.
   const ordered = def.id === 'post_catalog' && run.ended && !run.consequence ? catalogById[run.variant.id] : undefined;
   if (ordered && !game.g.furniture.includes(ordered.id)) {

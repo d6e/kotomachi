@@ -1,0 +1,191 @@
+{
+ "id": "meet_kuroda",
+ "title": "Meeting Kuroda-san",
+ "place": "street",
+ "npc": "kuroda",
+ "maxStage": 2,
+ "start": "greet",
+ "variants": [
+  {
+   "id": "first",
+   "slots": {}
+  },
+  {
+   "id": "again",
+   "slots": {}
+  }
+ ],
+ "nodes": {
+  "greet": {
+   "line": "… ふむ 。",
+   "gloss": "…Hm.",
+   "targets": [
+    "おはようございます",
+    "こんにちは",
+    "こんばんは"
+   ],
+   "grammar": [
+    "greetings_time"
+   ],
+   "choices": [
+    {
+     "text": "おはようございます 。",
+     "gloss": "Good morning.",
+     "result": "success",
+     "correctWhen": "morning",
+     "reaction": "$greet 。",
+     "note": "Greetings follow the clock: おはようございます until late morning, こんにちは in the day, こんばんは in the evening.",
+     "grammar": "greetings_time"
+    },
+    {
+     "text": "こんにちは 。",
+     "gloss": "Hello.",
+     "result": "success",
+     "correctWhen": "day",
+     "reaction": "$greet 。",
+     "note": "Greetings follow the clock: おはようございます until late morning, こんにちは in the day, こんばんは in the evening.",
+     "grammar": "greetings_time"
+    },
+    {
+     "text": "こんばんは 。",
+     "gloss": "Good evening.",
+     "result": "success",
+     "correctWhen": "evening",
+     "reaction": "$greet 。",
+     "note": "Greetings follow the clock: おはようございます until late morning, こんにちは in the day, こんばんは in the evening.",
+     "grammar": "greetings_time"
+    }
+   ],
+   "maxMode": 2,
+   "next": {
+    "success": "f1"
+   }
+  },
+  "f1": {
+   "line": "黒田 です 。 写真 を 撮って=撮る います=いる 。 この 町 の 空 は いい 。",
+   "gloss": "I’m Kuroda. I take photographs. This town has good skies.",
+   "targets": [
+    "写真",
+    "空",
+    "きれい"
+   ],
+   "choices": [
+    {
+     "text": "空 が きれい です ね 。",
+     "gloss": "The sky is lovely, isn’t it.",
+     "result": "success"
+    },
+    {
+     "text": "空 が いい でした=です 。",
+     "gloss": "(wrong past form)",
+     "result": "npc_puzzled",
+     "reaction": "… ふむ ？",
+     "note": "い-adjectives don’t take でした. To agree: 空がきれいですね.",
+     "grammar": "i_adj_past"
+    },
+    {
+     "text": "カメラ を ください 。",
+     "gloss": "Give me the camera.",
+     "result": "npc_amused",
+     "reaction": "ふふ 、 これ は あげない=あげる よ 。",
+     "note": "ください asks for something! To agree: 空がきれいですね."
+    },
+    {
+     "text": "うん 、 きれい 。",
+     "gloss": "Yeah, lovely. (casual)",
+     "result": "success",
+     "note": "Fine with a friend. With someone you’ve just met: 空がきれいですね.",
+     "grade": "okay",
+     "register": "plain"
+    }
+   ],
+   "onlyFor": [
+    "first"
+   ],
+   "maxMode": 2,
+   "next": {
+    "success": "f2"
+   }
+  },
+  "f2": {
+   "line": "あなた の 写真 を 一枚 、 いい です か ？",
+   "gloss": "May I take one photo of you?",
+   "targets": [
+    "どうぞ",
+    "一枚"
+   ],
+   "choices": [
+    {
+     "text": "はい 、 どうぞ 。",
+     "gloss": "Yes, go ahead.",
+     "result": "success"
+    },
+    {
+     "text": "はい 、 いただきます 。",
+     "gloss": "Yes, I’ll have it.",
+     "result": "npc_amused",
+     "reaction": "ふふ 、 食べ物 じゃ ない よ 。",
+     "note": "いただきます is for food or receiving. To let someone go ahead: はい、どうぞ."
+    },
+    {
+     "text": "どういたしまして 。",
+     "gloss": "You’re welcome.",
+     "result": "npc_puzzled",
+     "reaction": "… え ？",
+     "note": "That answers a thank-you. To let someone go ahead: はい、どうぞ."
+    },
+    {
+     "text": "うん 、 いい よ 。",
+     "gloss": "Sure. (casual)",
+     "result": "success",
+     "note": "Fine with a friend. Politely: はい、どうぞ.",
+     "grade": "okay",
+     "register": "plain"
+    }
+   ],
+   "onlyFor": [
+    "first"
+   ],
+   "maxMode": 2,
+   "end": true,
+   "next": {
+    "success": "a1"
+   }
+  },
+  "a1": {
+   "line": "今日 も 写真 を 撮って=撮る います=いる 。",
+   "gloss": "Out taking photos again today.",
+   "targets": [
+    "写真",
+    "撮る"
+   ],
+   "choices": [
+    {
+     "text": "いい 写真 が 撮れました=撮る か ？",
+     "gloss": "Did you get any good ones?",
+     "result": "success"
+    },
+    {
+     "text": "はじめまして 。",
+     "gloss": "Nice to meet you.",
+     "result": "npc_amused",
+     "reaction": "ふむ 、 もう 会った=会う よ 。",
+     "note": "はじめまして is only for the first time you meet.",
+     "grammar": "hajimete"
+    },
+    {
+     "text": "写真 は おいしい です か ？",
+     "gloss": "Are photos tasty?",
+     "result": "npc_amused",
+     "reaction": "… 写真 は 食べない=食べる よ 。",
+     "note": "おいしい is for food! Ask about his photos: いい写真が撮れましたか？"
+    }
+   ],
+   "onlyFor": [
+    "again"
+   ],
+   "maxMode": 2,
+   "end": true
+  }
+ }
+}

@@ -13,19 +13,34 @@ import { Buf, toCanvas } from './pixels.ts';
 import { drawRoom } from './roomart.ts';
 import { staffSpot, type RoomDef, type Scene } from './rooms.ts';
 import { FONT, Speech } from './speech.ts';
-import { KEY, NEIGHBOUR, PASSERS, PLAYER, PLAYER_YUKATA, STAFF, walkFrames, type CharacterArt } from './sprites.ts';
+import { KEY, PASSERS, PLAYER, PLAYER_YUKATA, STAFF, walkFrames, type CharacterArt } from './sprites.ts';
+import { dogFrame, DOG_KEY } from './walkers.ts';
 import { drawArea } from './tripart.ts';
 import type { Actor, TownHooks, Weather } from './types.ts';
 
 /** Sprites stand a little up into the tile above, so they look like they're on the ground. */
 export const SPRITE_LIFT = 4;
 
+/** Someone to draw besides you: one of the townsfolk, a customer, or the dog. */
+export interface Figure {
+  /** For caching their frames: the same name always has the same art and colours. */
+  name: string;
+  art: CharacterArt | 'dog';
+  key: Record<string, Role>;
+  a: Actor;
+  /** The umbrella's colour when it rains. */
+  brolly: Role;
+  /** Sitting down: on a chair, a stool or a bench, so their feet don't show. */
+  sit?: boolean;
+}
+
 /** How the town stands this frame, as the Town sees it. */
 export interface TownView {
   /** The place you're inside (or on a trip), or null on the street. */
   room: RoomDef | null;
   player: Actor;
-  neighbor: Actor;
+  /** Everyone else in this scene: the townsfolk, customers, the dog. */
+  people: Figure[];
   life: StreetLife;
   weather: Weather;
   festival: boolean;
@@ -122,9 +137,21 @@ export class Painter {
     return this.fest;
   }
 
-  private sprite(name: string, art: CharacterArt, a: Actor, skin: Record<string, Role> = KEY): { img: HTMLCanvasElement; lift: number } {
+  private sprite(name: string, art: CharacterArt | 'dog', a: Actor, skin: Record<string, Role> = KEY): { img: HTMLCanvasElement; lift: number } {
     // Show a stepping frame through the first half of each step, alternating feet.
     const frame = a.dest && a.t < 0.55 ? (a.steps % 2 ? 1 : 3) : 0;
+    if (art === 'dog') {
+      const d = dogFrame(a.dir, frame !== 0);
+      const key = `dog:${a.dir}:${frame !== 0}`;
+      let img = this.sprites.get(key);
+      if (!img) {
+        const b = new Buf(16, 16);
+        b.sprite(d.rows, 0, 0, DOG_KEY, d.flip);
+        img = toCanvas(b);
+        this.sprites.set(key, img);
+      }
+      return { img, lift: frame ? 1 : 0 };
+    }
     const key = `${name}:${a.dir}:${frame}`;
     const f = walkFrames(art, a.dir)[frame]!;
     let img = this.sprites.get(key);
@@ -216,24 +243,14 @@ export class Painter {
     this.ambient.drawBirds(g, v.life, v.time, cam);
     this.ambient.drawCatZ(g, v.time, v.still, cam);
 
-    // Actors, back to front.
+    // Everyone, back to front.
     const rain = v.weather === 'ame';
-    const actors: [string, CharacterArt, Actor, Record<string, Role>, Role][] = [v.outfit === 'yukata' ? ['player-yukata', PLAYER_YUKATA, p, KEY, 'top'] : ['player', PLAYER, p, KEY, 'top']];
-    if (this.hooks.neighborAvailable()) actors.push(['tanaka', NEIGHBOUR, v.neighbor, KEY, 'roofC']);
+    const all: Figure[] = [this.you(v), ...v.people];
     for (const w of v.life.passers) {
       const look = PASSERS[w.look]!;
-      actors.push([`passer${w.look}`, look.art, w, look.key, (['roofB', 'flowerB', 'roofD', 'roofG', 'top2'] as Role[])[w.look]!]);
+      all.push({ name: `passer${w.look}`, art: look.art, a: w, key: look.key, brolly: look.brolly });
     }
-    actors.sort((a, b) => a[2].py - b[2].py);
-    for (const [name, art, a, skin, brolly] of actors) {
-      const x = Math.round(a.px) - cam;
-      const y = Math.round(a.py);
-      if (x < -TILE || x > VIEW_W || y < camY - TILE || y > camY + VIEW_H + TILE) continue;
-      g.drawImage(this.shadow(), x + 1, y + 10);
-      const s = this.sprite(name, art, a, skin);
-      g.drawImage(s.img, x, y - SPRITE_LIFT - s.lift);
-      if (rain) g.drawImage(this.ambient.umbrella(brolly), x - 2, y - SPRITE_LIFT - s.lift - 7);
-    }
+    this.drawFigures(g, all, cam, camY, rain);
     g.restore();
     if (rain) this.ambient.drawRain(g, v.time, v.still);
 
@@ -285,24 +302,44 @@ export class Painter {
     const guestImg = guest ? this.staffSprite(guest) : null;
     if (guestImg && seat >= 0) g.drawImage(guestImg, room.rows[seat]!.indexOf('V') * TILE, seat * TILE - SPRITE_LIFT + 1);
     g.drawImage(art.front, 0, 0);
-    const p = v.player;
-    const x = Math.round(p.px);
-    const y = Math.round(p.py);
-    g.drawImage(this.shadow(), x + 1, y + 10);
-    const s = v.outfit === 'yukata' ? this.sprite('player-yukata', PLAYER_YUKATA, p) : this.sprite('player', PLAYER, p);
-    g.drawImage(s.img, x, y - SPRITE_LIFT - s.lift);
-    if (room.outdoor && v.weather === 'ame') {
-      g.drawImage(this.ambient.umbrella('top'), x - 2, y - SPRITE_LIFT - s.lift - 7);
-      this.ambient.drawRain(g, v.time, v.still);
-    }
+    const rain = !!room.outdoor && v.weather === 'ame';
+    this.drawFigures(g, [this.you(v), ...v.people], 0, 0, rain);
+    if (rain) this.ambient.drawRain(g, v.time, v.still);
 
     const c = this.ctx;
     c.imageSmoothingEnabled = false;
     c.drawImage(this.low, 0, 0, VIEW_W * k, VIEW_H * k);
     this.speech.letterSigns(art.signs, 0);
     if (room.outdoor) this.ambient.tint(c, k, v.minutes, v.weather);
+    this.speech.drawBubbles(0);
     this.drawHint(v, 0);
     this.ambient.drawFade(this.ctx, this.canvas.width, this.canvas.height, v.fade);
+  }
+
+  private you(v: TownView): Figure {
+    return v.outfit === 'yukata'
+      ? { name: 'player-yukata', art: PLAYER_YUKATA, a: v.player, key: KEY, brolly: 'top' }
+      : { name: 'player', art: PLAYER, a: v.player, key: KEY, brolly: 'top' };
+  }
+
+  /** Draw people back to front, with their shadows (and umbrellas in the rain). Someone sitting sinks into the seat. */
+  private drawFigures(g: CanvasRenderingContext2D, all: Figure[], cam: number, camY: number, rain: boolean): void {
+    all.sort((a, b) => a.a.py - b.a.py);
+    for (const f of all) {
+      const a = f.a;
+      const x = Math.round(a.px) - cam;
+      const y = Math.round(a.py);
+      if (x < -TILE || x > VIEW_W || y < camY - TILE || y > camY + VIEW_H + TILE) continue;
+      const s = this.sprite(f.name, f.art, a, f.key);
+      if (f.sit) {
+        // Feet and the bottom of the legs hidden by the seat.
+        g.drawImage(s.img, 0, 0, TILE, 13, x, y - SPRITE_LIFT + 2, TILE, 13);
+      } else {
+        g.drawImage(this.shadow(), x + 1, y + 10);
+        g.drawImage(s.img, x, y - SPRITE_LIFT - s.lift);
+      }
+      if (rain && f.art !== 'dog') g.drawImage(this.ambient.umbrella(f.brolly), x - 2, y - SPRITE_LIFT - s.lift - 7 + (f.sit ? 2 : 0));
+    }
   }
 
   private drawHint(v: TownView, cam: number): void {

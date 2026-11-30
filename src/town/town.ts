@@ -1,26 +1,32 @@
 // The walkable town, and the insides of its places. You walk tile to tile with the arrow
 // keys or WASD, or click or tap to walk somewhere. Walking into a door takes you inside;
 // inside, you talk to the staff across the counter and walk back out through the door.
+// The townsfolk go about their day around you (folk.ts), customers come and go in the
+// shops (crowd.ts), and people now and then think aloud in a bubble you can tap.
 // The Town keeps where everyone is and what they're doing; a Painter draws it.
 
 import type { Input } from '../engine/input.ts';
 import { sfx } from '../audio/sound.ts';
 import { keeperAt } from './festart.ts';
+import { Crowd, type CrowdWorld, type Shopper } from './crowd.ts';
+import { Folk, type FolkWorld, type Pet, type Taken, type Townie } from './folk.ts';
 import { StreetLife, type Walker } from './life.ts';
 import {
   BOARD, BOARD_SPOT, BUILDINGS, buildGrid, buildingFor, CAT_BENCH, DIRS, doorSpot, facingTo, festivalGrid, findPath, GROUND, isSolid,
-  NEIGHBOUR_ROUTE, stallAt, STALLS, stallSpot, START, TILE, VIEW_H, VIEW_W, COLS,
+  stallAt, STALLS, stallSpot, START, TILE, VIEW_H, VIEW_W, COLS,
   type DoorPlace, type Facing, type Grid, type TilePos,
 } from './map.ts';
 import { bedSpot, bedTiles, cellAt, doorCell, doorTo, roomDoor, roomEntrance, roomFor, ROOMS, roomSolid, staffSpot, talkSpot, thingAt, thingNear, thingSpot, type RoomDef, type Scene } from './rooms.ts';
-import { Painter, SPRITE_LIFT } from './painter.ts';
+import { Painter, SPRITE_LIFT, type Figure } from './painter.ts';
+import { RESIDENTS, reservedIn } from './schedules.ts';
+import { PASSERS } from './sprites.ts';
 import type { Actor, Interactable, Said, TownHooks, Weather } from './types.ts';
+import { WALKERS } from './walkers.ts';
 
 const STILL = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)') ?? null;
 
 /** Seconds per tile. */
 const PLAYER_STEP = 0.19;
-const NEIGHBOUR_STEP = 0.34;
 /** A tap of a new direction only turns you; holding it this long walks. */
 const TURN_HOLD = 0.08;
 /** Seconds the screen takes to fade in after going through a door. */
@@ -38,6 +44,9 @@ function actorAt(p: TilePos, dir: Facing): Actor {
 }
 
 const same = (a: TilePos, b: TilePos) => a.tx === b.tx && a.ty === b.ty;
+/** Whether someone stands on a tile, or is stepping onto it. */
+const onTile = (a: { tx: number; ty: number; dest: TilePos | null }, p: TilePos) => same(a, p) || (!!a.dest && same(a.dest, p));
+const isTownPlace = (s: Scene): s is DoorPlace => s in ROOMS;
 
 export class Town {
   readonly canvas: HTMLCanvasElement;
@@ -53,11 +62,10 @@ export class Town {
   private fade = 0;
 
   readonly player: Actor = actorAt(START, 'down');
-  readonly neighbor: Actor & { goal: number; wait: number } = {
-    ...actorAt({ tx: NEIGHBOUR_ROUTE.start, ty: NEIGHBOUR_ROUTE.ty }, 'right'),
-    goal: NEIGHBOUR_ROUTE.to,
-    wait: 1,
-  };
+  /** The people with names, going about their day. */
+  readonly folk = new Folk(RESIDENTS);
+  /** Customers in the shop you're in. */
+  readonly crowd = new Crowd(PASSERS.length);
   private path: TilePos[] = [];
   private then: Interactable | null = null;
   private retries = 0;
@@ -94,6 +102,7 @@ export class Town {
       this.life.setGrid(this.grid);
     }
     this.life.reset();
+    this.folk.reset();
     this.painter.speech.clear();
   }
 
@@ -115,6 +124,8 @@ export class Town {
     this.path = [];
     this.then = null;
     this.fade = FADE;
+    this.crowd.leave();
+    this.painter.speech.clear();
   }
 
   /** Rooms that change: yours at home with what you've bought, and the ryokan room as tonight's stay has it. */
@@ -154,6 +165,9 @@ export class Town {
     this.path = [];
     this.then = null;
     this.fade = FADE;
+    this.painter.speech.clear();
+    if (isTownPlace(place) && place !== 'home') this.crowd.enter(place, this.crowdWorld(place), reservedIn(place));
+    else this.crowd.leave();
   }
 
   /** Wake up by the bed in a place (the futon at the ryokan). */
@@ -185,24 +199,33 @@ export class Town {
     this.path = [];
     this.then = null;
     this.fade = FADE;
+    this.crowd.leave();
+    this.painter.speech.clear();
   }
 
-  /** Stand at the counter inside a place (by the bed at home), or next to the neighbour (play-test helper). */
-  debugGoTo(place: Scene | 'tanaka'): void {
+  /** Stand at the counter inside a place (by the bed at home), or next to one of the townsfolk (play-test helper). */
+  debugGoTo(place: Scene | string): void {
     this.path = [];
     this.then = null;
-    if (place !== 'tanaka') {
-      this.enter(place);
-      const room = this.def(place);
+    const t = this.folk.byId(place);
+    if (!t) {
+      this.enter(place as Scene);
+      const room = this.def(place as Scene);
       Object.assign(this.player, actorAt(talkSpot(room) ?? bedSpot(room) ?? roomEntrance(room), 'up'));
       this.fade = 0;
       return;
     }
-    this.scene = null;
-    const n = this.neighbourTile();
+    if (t.scene === 'away') return;
+    if (t.scene) this.enter(t.scene);
+    else {
+      this.scene = null;
+      this.crowd.leave();
+    }
+    this.fade = 0;
+    const n = this.tileOf(t);
     for (const d of Object.values(DIRS)) {
       const p = { tx: n.tx + d.dx, ty: n.ty + d.dy };
-      if (!isSolid(this.grid, p.tx, p.ty)) {
+      if (!this.blockedForPlayer(p.tx, p.ty)) {
         Object.assign(this.player, actorAt(p, facingTo(p, n)));
         return;
       }
@@ -211,29 +234,63 @@ export class Town {
 
   // ---------------------------------------------------------------- helpers
 
-  private tileOf(a: Actor): TilePos {
+  private tileOf(a: { tx: number; ty: number }): TilePos {
     return { tx: a.tx, ty: a.ty };
   }
 
-  /** The neighbour's tile, or where they're stepping to. */
-  private neighbourTile(): TilePos {
-    return this.neighbor.dest ?? this.tileOf(this.neighbor);
+  /** Where you are, as the townsfolk see it: on the street (null), in one of the town's places, or out of town on a trip. */
+  private get here(): DoorPlace | null | undefined {
+    if (!this.scene) return null;
+    return isTownPlace(this.scene) ? this.scene : undefined;
   }
 
-  private neighbourOn(p: TilePos): boolean {
-    if (!this.hooks.neighborAvailable()) return false;
-    return same(this.tileOf(this.neighbor), p) || (this.neighbor.dest !== null && same(this.neighbor.dest, p));
+  /** The townsfolk in the same place as you. */
+  private get folkHere(): Townie[] {
+    const here = this.here;
+    return here === undefined ? [] : this.folk.people.filter((t) => t.scene === here);
+  }
+
+  /** Someone with a name on (or stepping onto) a tile where you are. */
+  private townieOn(p: TilePos): Townie | undefined {
+    return this.folkHere.find((t) => onTile(t, p));
+  }
+
+  /** A townsperson's tile, or where they're stepping to. */
+  private townieTile(t: Townie): TilePos {
+    return t.dest ?? this.tileOf(t);
   }
 
   private playerOn(p: TilePos): boolean {
-    return same(this.tileOf(this.player), p) || (this.player.dest !== null && same(this.player.dest, p));
+    return onTile(this.player, p);
+  }
+
+  /** Whether someone you'd have to walk round is on a tile where you are. */
+  private personOn(p: TilePos): boolean {
+    return !!this.townieOn(p) || (!!this.scene && !!this.crowd.at(p));
   }
 
   private blockedForPlayer = (tx: number, ty: number): boolean => {
     const room = this.room;
-    if (room) return roomSolid(room, tx, ty);
-    return isSolid(this.grid, tx, ty) || this.neighbourOn({ tx, ty });
+    if (room) return roomSolid(room, tx, ty) || this.personOn({ tx, ty });
+    return isSolid(this.grid, tx, ty) || this.personOn({ tx, ty });
   };
+
+  /** Who's in the way of one of the townsfolk taking a step. */
+  private takenForFolk = (scene: DoorPlace | null, p: TilePos, me: Townie | null): Taken => {
+    const here = this.here;
+    if (here !== undefined && scene === here && this.playerOn(p)) return 'player';
+    if (this.folk.people.some((o) => o !== me && o.scene === scene && onTile(o, p))) return 'other';
+    if (scene === null) return this.life.passers.some((w) => onTile(w, p)) ? 'other' : null;
+    return scene === here && this.crowd.at(p) ? 'other' : null;
+  };
+
+  private crowdWorld(place: DoorPlace): CrowdWorld {
+    return {
+      minutes: this.minutes,
+      open: this.hooks.isOpen(place),
+      taken: (p) => (this.playerOn(p) ? 'player' : this.folk.people.some((t) => t.scene === place && onTile(t, p)) ? 'other' : null),
+    };
+  }
 
   /** Stand anywhere on the street, facing some way (play-test helper). */
   debugStreet(tx: number, ty: number, dir: Facing): void {
@@ -278,30 +335,46 @@ export class Town {
       if (bedTiles(room).some((b) => Math.abs(b.tx - me.tx) + Math.abs(b.ty - me.ty) === 1)) return { kind: 'bed' };
       const thing = thingNear(room, me);
       if (thing && (thing !== 'guest' || this.hooks.guest?.())) return { kind: 'thing', id: thing };
-      return null;
+      const facing = this.townieOn(this.ahead(this.player));
+      if (facing) return { kind: 'npc', id: facing.id };
+      return this.townieBeside();
     }
     const ahead = this.ahead(this.player);
-    if (this.neighbourOn(ahead)) return { kind: 'npc', id: 'tanaka' };
+    const facing = this.townieOn(ahead);
+    if (facing) return { kind: 'npc', id: facing.id };
     const door = this.doorAt(me);
     if (door) return { kind: 'door', place: door };
     if (same(me, BOARD_SPOT)) return { kind: 'board' };
     const stall = this.festival ? stallAt(ahead.tx, ahead.ty) : null;
     if (stall) return { kind: 'stall', id: stall.id };
     if (same(ahead, CAT_BENCH)) return { kind: 'cat' };
-    if (this.hooks.neighborAvailable() && !this.neighbor.dest) {
-      const n = this.tileOf(this.neighbor);
-      if (Math.abs(n.tx - me.tx) + Math.abs(n.ty - me.ty) === 1) return { kind: 'npc', id: 'tanaka' };
-    }
-    return null;
+    return this.townieBeside();
+  }
+
+  /** Someone with a name standing (or sitting) right next to you. */
+  private townieBeside(): Interactable | null {
+    const me = this.tileOf(this.player);
+    const t = this.folkHere.find((o) => !o.dest && Math.abs(o.tx - me.tx) + Math.abs(o.ty - me.ty) === 1);
+    return t ? { kind: 'npc', id: t.id } : null;
   }
 
   private interact(target: Interactable): void {
     this.path = [];
     this.then = null;
     if (target.kind === 'npc') {
-      const n = this.tileOf(this.neighbor);
-      this.player.dir = facingTo(this.tileOf(this.player), n);
-      this.neighbor.dir = facingTo(n, this.tileOf(this.player));
+      const t = this.folk.byId(target.id);
+      if (t) {
+        const n = this.tileOf(t);
+        this.player.dir = facingTo(this.tileOf(this.player), n);
+        // Someone sitting stays facing their table.
+        if (!t.sit) t.dir = facingTo(n, this.tileOf(this.player));
+        this.folk.hold(t.id, 2.5);
+        if (!this.hooks.canTalk(t.id)) {
+          // Busy with their day: they just say what's on their mind.
+          this.think(t, true);
+          return;
+        }
+      }
     } else if (target.kind === 'bed') {
       const me = this.tileOf(this.player);
       const b = bedTiles(this.room!).find((t) => Math.abs(t.tx - me.tx) + Math.abs(t.ty - me.ty) === 1);
@@ -335,6 +408,15 @@ export class Town {
     return true;
   }
 
+  /** Put up what one of the townsfolk is thinking about, over their head. */
+  private think(t: Townie, asked = false): void {
+    const what = t.arrived ? t.def.stops[t.goal]?.doing : (t.def.stops[t.goal]?.go ?? t.def.stops[t.goal]?.doing);
+    if (!what) return;
+    const line = this.hooks.chatter(`thought:${what}`);
+    if (!line) return;
+    this.painter.speech.add(`thought:${t.id}`, () => ({ x: t.px + 8, y: t.py - SPRITE_LIFT - 2 + (t.sit ? 2 : 0) }), line, { thought: !asked });
+  }
+
   private passerSays(a: Walker): void {
     if (this.say(`passer:${a.id}`, () => ({ x: a.px + 8, y: a.py - SPRITE_LIFT - 2 }))) this.life.stopFor(a, this.tileOf(this.player), 2.2);
     else a.talked = true;
@@ -352,16 +434,17 @@ export class Town {
     const p = this.toWorld(e);
     const hit = (s: { x: number; y: number; w: number; h: number }, above = 0) =>
       p.x >= s.x && p.x <= s.x + s.w && p.y >= s.y - above && p.y <= s.y + s.h;
-    if (this.room) {
-      this.onRoomPointer(p, e, hit);
-      return;
-    }
     // A word in someone's speech bubble looks it up.
     for (const r of this.painter.speech.bubbleRects) {
       if (hit(r, 2)) {
         this.hooks.onSignClick(r.lemma, e.clientX, e.clientY);
         return;
       }
+    }
+    if (this.tapPerson(p)) return;
+    if (this.room) {
+      this.onRoomPointer(p, e, hit);
+      return;
     }
     for (const s of [...this.painter.signs, ...(this.festival ? this.painter.festSigns : [])]) {
       if (hit(s, 10)) {
@@ -374,13 +457,6 @@ export class Town {
         this.hooks.onSignClick(s.word, e.clientX, e.clientY);
         return;
       }
-    }
-    // Clicking the neighbour walks up to them and says hello.
-    const n = this.neighbor;
-    if (this.hooks.neighborAvailable() && p.x >= n.px - 2 && p.x <= n.px + TILE + 2 && p.y >= n.py - SPRITE_LIFT - 2 && p.y <= n.py + TILE) {
-      this.retries = 0;
-      this.goTalk();
-      return;
     }
     // Tapping a passer-by: they say something.
     for (const a of this.life.passers) {
@@ -417,6 +493,37 @@ export class Town {
       return;
     }
     this.walkTo({ tx: Math.floor(p.x / TILE), ty: Math.floor(p.y / TILE) });
+  }
+
+  /** A tap on someone: walk up to one of the townsfolk, or a customer or the dog says something. */
+  private tapPerson(p: { x: number; y: number }): boolean {
+    const on = (a: { px: number; py: number }, pad = 2) => p.x >= a.px - pad && p.x <= a.px + TILE + pad && p.y >= a.py - SPRITE_LIFT - 2 && p.y <= a.py + TILE;
+    const t = this.folkHere.find((o) => on(o));
+    if (t) {
+      this.retries = 0;
+      this.goTalk(t.id);
+      return true;
+    }
+    if (this.scene) {
+      const s = this.crowd.people.find((o) => on(o, 1));
+      if (s) {
+        this.shopperSays(s);
+        return true;
+      }
+      return false;
+    }
+    const dog = this.folk.pets.find((d) => d.scene === null && p.x >= d.px && p.x <= d.px + TILE && p.y >= d.py + 4 && p.y <= d.py + TILE);
+    if (dog) {
+      sfx('bump');
+      this.say(`dog:${dog.owner}`, () => ({ x: dog.px + 8, y: dog.py + 4 }), this.hooks.chatter('dog'));
+      return true;
+    }
+    return false;
+  }
+
+  private shopperSays(s: Shopper): void {
+    this.say(`passer:s${s.id}`, () => ({ x: s.px + 8, y: s.py - SPRITE_LIFT - 2 + (s.sit ? 2 : 0) }));
+    if (!s.settled) s.wait = Math.max(s.wait, 2);
   }
 
   private onRoomPointer(p: { x: number; y: number }, e: PointerEvent, hit: (s: { x: number; y: number; w: number; h: number }, above?: number) => boolean): void {
@@ -479,8 +586,15 @@ export class Town {
     return true;
   }
 
-  private goTalk(): void {
-    const n = this.neighbourTile();
+  /** Walk up beside one of the townsfolk to talk to them, wherever they've got to. */
+  private goTalk(id: string): void {
+    const t = this.folkHere.find((o) => o.id === id);
+    if (!t) {
+      this.path = [];
+      this.then = null;
+      return;
+    }
+    const n = this.townieTile(t);
     const me = this.player.dest ?? this.tileOf(this.player);
     let best: TilePos[] | null = null;
     for (const d of Object.values(DIRS)) {
@@ -490,7 +604,10 @@ export class Town {
     }
     if (!best) return;
     this.path = best;
-    this.then = { kind: 'npc', id: 'tanaka' };
+    this.then = { kind: 'npc', id };
+    // Wait up for you.
+    this.folk.hold(id, 1.5);
+    if (!best.length) this.arrive();
   }
 
   /** Walk to the nearest free tile next to something, then use it. */
@@ -619,14 +736,18 @@ export class Town {
         this.tryStep(keyDir);
         if (!p.dest) break;
       } else if (this.path.length) {
-        // The neighbour keeps walking: aim for where they are now.
-        const end = this.path[this.path.length - 1]!;
-        const n = this.neighbourTile();
-        if (this.then?.kind === 'npc' && Math.abs(end.tx - n.tx) + Math.abs(end.ty - n.ty) !== 1) this.goTalk();
+        // Whoever you're going to talk to may have moved on: aim for where they are now.
+        if (this.then?.kind === 'npc') {
+          const end = this.path[this.path.length - 1]!;
+          const t = this.folkHere.find((o) => o.id === (this.then as { id: string }).id);
+          const n = t ? this.townieTile(t) : null;
+          if (!n || Math.abs(end.tx - n.tx) + Math.abs(end.ty - n.ty) !== 1) this.goTalk((this.then as { id: string }).id);
+          if (!this.path.length) break;
+        }
         const next = this.path[0];
         if (!next) continue;
         if (this.blockedForPlayer(next.tx, next.ty)) {
-          // The neighbour wandered into the way: find another way round, or wait a moment.
+          // Someone wandered into the way: find another way round, or wait a moment.
           this.waitPath += left;
           if (!this.walkTo(this.path[this.path.length - 1]!, this.then) && this.waitPath > 1.5) this.path = [];
           break;
@@ -641,19 +762,22 @@ export class Town {
     if (!keyDir) this.turnHold = 0;
     if (!p.dest && !keyDir) this.justStepped = false;
     if (keyDir && !p.dest) this.justStepped = false;
-
-    if (!this.scene) this.updateNeighbour(dt);
     return { walked };
   }
 
-  /** The street goes on around you: passers-by, birds, trains, and whoever's talking. */
+  /** The street goes on around you: the townsfolk, customers, passers-by, birds, trains, and whoever's talking. */
   private updateLife(dt: number): void {
     this.painter.speech.tick(dt);
-    if (this.scene) return;
+    this.updateFolk(dt);
+    if (this.scene) {
+      const here = this.here;
+      if (here && here !== 'home') this.crowd.update(dt, this.crowdWorld(here));
+      return;
+    }
     const me = this.player.dest ?? this.tileOf(this.player);
     this.life.update(dt, {
       player: me,
-      neighbour: this.hooks.neighborAvailable() ? this.neighbourTile() : null,
+      others: this.folk.people.filter((t) => t.scene === null).flatMap((t) => (t.dest ? [this.tileOf(t), t.dest] : [this.tileOf(t)])),
       minutes: this.minutes,
       rain: this.weather === 'ame',
       festival: this.festival,
@@ -690,41 +814,60 @@ export class Town {
       if (this.doorAt(this.tileOf(this.player)) === then.place) this.interact(then);
       return;
     }
-    const near = this.nearby();
-    if (near?.kind === 'npc') {
+    if (then.kind !== 'npc') return;
+    const t = this.folkHere.find((o) => o.id === then.id);
+    const me = this.tileOf(this.player);
+    if (t && !t.dest && Math.abs(t.tx - me.tx) + Math.abs(t.ty - me.ty) === 1) {
       this.retries = 0;
-      this.interact(near);
-    } else if (this.retries++ < 4) this.goTalk();
+      this.interact(then);
+    } else if (this.retries++ < 4) this.goTalk(then.id);
   }
 
-  private updateNeighbour(dt: number): void {
-    const n = this.neighbor;
-    if (!this.hooks.neighborAvailable()) return;
-    this.advance(n, dt, NEIGHBOUR_STEP);
-    if (n.dest) return;
-    const me = this.tileOf(this.player);
-    const here = this.tileOf(n);
-    // Stop and face the player when they come close.
-    if (Math.abs(me.tx - here.tx) + Math.abs(me.ty - here.ty) <= 2) {
-      n.dir = facingTo(here, me);
-      return;
+  /** The townsfolk go about their day, and think aloud now and then where you can see them. */
+  private updateFolk(dt: number): void {
+    const world: FolkWorld = { grid: this.grid, minutes: this.minutes, taken: this.takenForFolk };
+    const events = this.folk.update(dt, world);
+    const here = this.here;
+    if (here === undefined) return;
+    for (const e of events) {
+      const t = this.folk.byId(e.id)!;
+      if (t.scene !== here || !this.inView(t)) continue;
+      this.think(t);
     }
-    if (n.wait > 0) {
-      n.wait -= dt;
-      return;
+    // Someone you walk right up to looks at you (unless they're sitting down, or jogging past).
+    if (!this.player.dest) {
+      const me = this.tileOf(this.player);
+      for (const t of this.folkHere) {
+        if (t.dest || t.sit || !t.arrived) continue;
+        if (Math.abs(me.tx - t.tx) + Math.abs(me.ty - t.ty) === 1) t.dir = facingTo(this.tileOf(t), me);
+      }
     }
-    if (here.tx === n.goal) {
-      n.goal = n.goal === NEIGHBOUR_ROUTE.to ? NEIGHBOUR_ROUTE.from : NEIGHBOUR_ROUTE.to;
-      n.wait = 2 + Math.random() * 3;
-      n.dir = 'down';
-      return;
+  }
+
+  /** Whether someone is on screen. */
+  private inView(a: { px: number; py: number }): boolean {
+    if (this.room) return true;
+    const x = a.px - this.painter.camX;
+    const y = a.py - this.painter.camY;
+    return x > -8 && x < VIEW_W - 8 && y > 0 && y < VIEW_H;
+  }
+
+  /** Who to draw besides you, in the scene you're in. */
+  private figures(): Figure[] {
+    const out: Figure[] = [];
+    for (const t of this.folkHere) {
+      const w = WALKERS[t.id];
+      if (w) out.push({ name: `folk:${t.id}`, art: w.art, key: w.key, a: t, brolly: w.brolly, sit: t.sit && !t.dest });
     }
-    const to = { tx: here.tx + Math.sign(n.goal - here.tx), ty: here.ty };
-    if (isSolid(this.grid, to.tx, to.ty) || this.playerOn(to)) {
-      n.wait = 0.5;
-      return;
+    if (this.scene === null) {
+      for (const d of this.folk.pets) if (d.scene === null) out.push({ name: 'dog', art: 'dog', key: {}, a: d as Pet & Actor, brolly: 'top' });
+    } else {
+      for (const s of this.crowd.people) {
+        const look = PASSERS[s.look]!;
+        out.push({ name: `passer${s.look}`, art: look.art, key: look.key, a: s, brolly: look.brolly, sit: s.sit && !s.dest });
+      }
     }
-    this.startStep(n, to);
+    return out;
   }
 
   render(dt = 0): void {
@@ -732,7 +875,7 @@ export class Town {
     this.painter.render({
       room: this.room,
       player: this.player,
-      neighbor: this.neighbor,
+      people: this.figures(),
       life: this.life,
       weather: this.weather,
       festival: this.festival,
@@ -751,7 +894,7 @@ export class Town {
     const near = this.nearby();
     if (!near) return null;
     let label: string;
-    if (near.kind === 'npc') label = '田中さん';
+    if (near.kind === 'npc') label = this.hooks.staffName(near.id);
     else if (near.kind === 'bed') label = 'Sleep';
     else if (near.kind === 'staff') label = this.hooks.staffName(this.def(near.place).staff ?? '');
     else if (near.kind === 'thing') label = this.hooks.thingName(near.id);

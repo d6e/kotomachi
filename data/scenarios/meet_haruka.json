@@ -1,0 +1,197 @@
+{
+ "id": "meet_haruka",
+ "title": "Meeting Haruka",
+ "place": "street",
+ "npc": "haruka",
+ "maxStage": 2,
+ "start": "greet",
+ "variants": [
+  {
+   "id": "first",
+   "slots": {}
+  },
+  {
+   "id": "again",
+   "slots": {}
+  }
+ ],
+ "nodes": {
+  "greet": {
+   "line": "あ 、 どうも ！",
+   "gloss": "Oh, hi!",
+   "targets": [
+    "おはようございます",
+    "こんにちは",
+    "こんばんは"
+   ],
+   "grammar": [
+    "greetings_time"
+   ],
+   "choices": [
+    {
+     "text": "おはようございます 。",
+     "gloss": "Good morning.",
+     "result": "success",
+     "correctWhen": "morning",
+     "reaction": "$greet 。",
+     "note": "Greetings follow the clock: おはようございます until late morning, こんにちは in the day, こんばんは in the evening.",
+     "grammar": "greetings_time"
+    },
+    {
+     "text": "こんにちは 。",
+     "gloss": "Hello.",
+     "result": "success",
+     "correctWhen": "day",
+     "reaction": "$greet 。",
+     "note": "Greetings follow the clock: おはようございます until late morning, こんにちは in the day, こんばんは in the evening.",
+     "grammar": "greetings_time"
+    },
+    {
+     "text": "こんばんは 。",
+     "gloss": "Good evening.",
+     "result": "success",
+     "correctWhen": "evening",
+     "reaction": "$greet 。",
+     "note": "Greetings follow the clock: おはようございます until late morning, こんにちは in the day, こんばんは in the evening.",
+     "grammar": "greetings_time"
+    }
+   ],
+   "maxMode": 2,
+   "next": {
+    "success": "f1"
+   }
+  },
+  "f1": {
+   "line": "はるか です 。 毎朝 走って=走る います=いる 。",
+   "gloss": "I’m Haruka. I run every morning.",
+   "targets": [
+    "毎朝",
+    "走る",
+    "すごい"
+   ],
+   "choices": [
+    {
+     "text": "毎朝 です か ！ すごい です ね 。",
+     "gloss": "Every morning! That’s amazing.",
+     "result": "success"
+    },
+    {
+     "text": "毎朝 です か ！ すごい でした=です 。",
+     "gloss": "(wrong past form)",
+     "result": "npc_puzzled",
+     "reaction": "え ？",
+     "note": "い-adjectives don’t take でした: すごいですね.",
+     "grammar": "i_adj_past"
+    },
+    {
+     "text": "私 は 走りません=走る 。 さようなら 。",
+     "gloss": "I don’t run. Goodbye.",
+     "result": "npc_confused",
+     "reaction": "あ … はい 。",
+     "note": "A bit abrupt! Show interest: すごいですね."
+    },
+    {
+     "text": "すごい ！",
+     "gloss": "Amazing! (casual)",
+     "result": "success",
+     "note": "Fine with a friend. With someone you’ve just met: すごいですね.",
+     "grade": "okay",
+     "register": "plain"
+    }
+   ],
+   "onlyFor": [
+    "first"
+   ],
+   "maxMode": 2,
+   "next": {
+    "success": "f2"
+   }
+  },
+  "f2": {
+   "line": "じゃ 、 また ね ！",
+   "gloss": "Well, see you around!",
+   "targets": [
+    "また"
+   ],
+   "choices": [
+    {
+     "text": "はい 、 また 。",
+     "gloss": "Yes, see you.",
+     "result": "success"
+    },
+    {
+     "text": "はじめまして 。",
+     "gloss": "Nice to meet you.",
+     "result": "npc_amused",
+     "reaction": "ふふ 、 それ は もう 言いました=言う よ 。",
+     "note": "はじめまして opens a meeting. To say see you: はい、また.",
+     "grammar": "hajimete"
+    },
+    {
+     "text": "おかえりなさい 。",
+     "gloss": "Welcome home.",
+     "result": "npc_puzzled",
+     "reaction": "え ？ まだ 帰って=帰る いない=いる よ 。",
+     "note": "おかえりなさい greets someone coming home. To say see you: はい、また."
+    },
+    {
+     "text": "うん 、 また ね 。",
+     "gloss": "Yeah, see you. (casual)",
+     "result": "success",
+     "note": "Fine once you’re friends. When you’ve just met: はい、また.",
+     "grade": "okay",
+     "register": "plain"
+    }
+   ],
+   "onlyFor": [
+    "first"
+   ],
+   "maxMode": 2,
+   "end": true,
+   "next": {
+    "success": "a1"
+   }
+  },
+  "a1": {
+   "line": "今日 も 頑張りましょう=頑張る ！",
+   "gloss": "Let’s do our best today too!",
+   "targets": [
+    "頑張る"
+   ],
+   "choices": [
+    {
+     "text": "はい 、 頑張りましょう=頑張る ！",
+     "gloss": "Yes, let’s!",
+     "result": "success"
+    },
+    {
+     "text": "いいえ 、 頑張りません=頑張る 。",
+     "gloss": "No, I won’t.",
+     "result": "npc_amused",
+     "reaction": "ええ ？ ふふ 。",
+     "note": "That’s a no! To join in: はい、頑張りましょう."
+    },
+    {
+     "text": "いただきます 。",
+     "gloss": "Let’s eat.",
+     "result": "npc_puzzled",
+     "reaction": "え ？",
+     "note": "いただきます is for food. To join in: はい、頑張りましょう."
+    },
+    {
+     "text": "うん 、 頑張ろう=頑張る ！",
+     "gloss": "Yeah, let’s! (casual)",
+     "result": "success",
+     "note": "Fine with a friend. Politely: はい、頑張りましょう.",
+     "grade": "okay",
+     "register": "plain"
+    }
+   ],
+   "onlyFor": [
+    "again"
+   ],
+   "maxMode": 2,
+   "end": true
+  }
+ }
+}

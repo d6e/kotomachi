@@ -98,6 +98,8 @@ export function setDay(game: Game): void {
 export function chatterFor(game: Game, who: string): Said | null {
   let line: ChatterLine | null;
   if (who === 'cat') line = chatter.cat;
+  else if (who === 'dog') line = chatter.dog;
+  else if (who.startsWith('thought:')) line = chatter.thoughts[who.slice(8)] ?? null;
   else if (who.startsWith('stall:')) line = chatter.stalls[who.slice(6)] ?? null;
   else
     line = pickChatter(chatter.street, {

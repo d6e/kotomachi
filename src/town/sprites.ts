@@ -219,6 +219,15 @@ const HEADBAND = [
 ];
 /** A festival coat (法被) over the body, with white trim. */
 const HAPPI = ['..OkCCCCCCCCkO..', '.OSOCkCcCCkCOSO.', '..OOcCCCCCCcOO..', '...OFFO..OFFO...'];
+/** Light round glasses over the shared face's eyes. */
+const GLASSES_FACE = [
+  FACE[0]!,
+  '.OHSgggSSgggSHO.',
+  '.OHSgEggggEgSHO.',
+  '.OSSgEgSSgEgSSO.',
+  '..OSgggSSgggSO..',
+  FACE[5]!,
+];
 const SHORT_HAIR = [
   '......OOOO......',
   '....OOHHHHOO....',
@@ -236,11 +245,12 @@ export interface StaffArt {
 const staffKey = (over: Record<string, Role>): Record<string, Role> => ({ ...KEY, ...over });
 
 export const STAFF: Record<string, StaffArt> = {
-  // ゆき at the cafe: long brown hair, a brown apron over a white shirt.
+  // ゆき at the cafe: long brown hair with a pink flower clip, a brown apron over a white shirt.
   yuki: {
     rows: [
-      ...SHORT_HAIR.slice(0, 4),
-      '.OHHHHHHHHhHHHO.',
+      ...SHORT_HAIR.slice(0, 3),
+      '..OHHhHHHHHZZO..',
+      '.OHHHHHHHHhZZHO.',
       '.OHHHHHHHHHHHHO.',
       '.OHHSSHHHHSSHHO.',
       '.OHSSSSSSSSSSHO.',
@@ -253,12 +263,24 @@ export const STAFF: Record<string, StaffArt> = {
       '..OOcCCCCCCcOO..',
       '...OFFO..OFFO...',
     ],
-    key: staffKey({ C: 'frame', c: 'doorSh', k: 'white' }),
+    key: staffKey({ C: 'frame', c: 'doorSh', k: 'white', Z: 'flowerA' }),
   },
-  // The konbini clerk: short black hair, a blue striped uniform.
+  // The konbini clerk: short black hair under a blue visor, a blue striped uniform.
   clerk: {
-    rows: [...SHORT_HAIR, ...FACE, '..OkCCCCCCCCkO..', '.OSOCkCCkCCCOSO.', '..OOcCCCCCCcOO..', BODY[3]!],
-    key: staffKey({ H: 'hairK', h: 'hairKHi', D: 'hairKSh', C: 'roofB', c: 'roofBSh', k: 'white' }),
+    rows: [
+      '......OOOO......',
+      '....OOHHHHOO....',
+      '...OHHhhHHHHO...',
+      '..OddddddddddO..',
+      '.OddddKKddddddO.',
+      'OOOOOOOOOOOOOOOO',
+      ...FACE,
+      '..OkCCCCCCCCkO..',
+      '.OSOCkCCkCCCOSO.',
+      '..OOcCCCCCCcOO..',
+      BODY[3]!,
+    ],
+    key: staffKey({ H: 'hairK', h: 'hairKHi', D: 'hairKSh', C: 'roofB', c: 'roofBSh', k: 'white', d: 'roofB', K: 'white' }),
   },
   // 森さん at the pharmacy: a black bob, glasses and a white coat.
   mori: {
@@ -311,10 +333,10 @@ export const STAFF: Record<string, StaffArt> = {
     ],
     key: staffKey({ H: 'hairK', h: 'hairKHi', d: 'navy', K: 'gold', C: 'navy', c: 'navySh', k: 'white' }),
   },
-  // 小林さん at the post office: short brown hair and a red vest.
+  // 小林さん at the post office: short brown hair, round glasses and a red vest.
   kobayashi: {
-    rows: [...SHORT_HAIR, ...FACE, '..OkkCCCCCCkkO..', '.OSOCCCcCCCCOSO.', '..OOcCCCCCCcOO..', BODY[3]!],
-    key: staffKey({ C: 'postRed', c: 'postRedSh', k: 'white' }),
+    rows: [...SHORT_HAIR, ...GLASSES_FACE, '..OkkCCCCCCkkO..', '.OSOCCCcCCCCOSO.', '..OOcCCCCCCcOO..', BODY[3]!],
+    key: staffKey({ C: 'postRed', c: 'postRedSh', k: 'white', g: 'greySh' }),
   },
   // 高橋さん at the shrine's charm counter in 鎌倉: black hair tied back, a white robe
   // crossed at the front, and pale blue trousers.
@@ -334,10 +356,22 @@ export const STAFF: Record<string, StaffArt> = {
     ],
     key: staffKey({ H: 'hairK', h: 'hairKHi', D: 'hairKSh', C: 'white', c: 'greySh', k: 'greySh', d: 'roofBHi' }),
   },
-  // 佐藤さん at the souvenir shop: grey hair and a green apron with a pocket.
+  // 佐藤さん at the souvenir shop: grey hair in a bun, brown-rimmed glasses, a green apron with a pocket.
   sato: {
-    rows: [...SHORT_HAIR, ...FACE, '..OkCCCCCCCCkO..', '.OSOCCkkkkCCOSO.', '..OOcCCCCCCcOO..', BODY[3]!],
-    key: staffKey({ H: 'grey', h: 'white', D: 'greySh', C: 'top2', c: 'top2Sh', k: 'white' }),
+    rows: [
+      '......OOOO......',
+      '.....OHHhHO.....',
+      '....OOHHHHOO....',
+      '..OOHHhHHHHHOO..',
+      '.OHHHHHHHHHHHHO.',
+      '.OHHHHHHHHHHHHO.',
+      ...GLASSES_FACE,
+      '..OkCCCCCCCCkO..',
+      '.OSOCCkkkkCCOSO.',
+      '..OOcCCCCCCcOO..',
+      BODY[3]!,
+    ],
+    key: staffKey({ H: 'grey', h: 'white', D: 'greySh', C: 'top2', c: 'top2Sh', k: 'white', g: 'frame' }),
   },
   // 山本 さん at the goldfish stall: a white headband over short black hair, a navy festival coat.
   yamamoto: {
@@ -383,10 +417,10 @@ export const STAFF: Record<string, StaffArt> = {
     ],
     key: staffKey({ H: 'greySh', h: 'grey', D: 'roofESh' }),
   },
-  // 店長 at the cafe, who interviews you for the job: greying hair and a dark apron over a navy shirt.
+  // 店長 at the cafe, who interviews you for the job: greying hair, a neat moustache, a dark apron over a navy shirt.
   tencho: {
-    rows: [...SHORT_HAIR, ...FACE, '..OkCCCCCCCCkO..', '.OSOCCCcCCCCOSO.', '..OOcCCCCCCcOO..', BODY[3]!],
-    key: staffKey({ H: 'roofE', h: 'roofEHi', D: 'roofESh', C: 'frame', c: 'doorSh', k: 'navy' }),
+    rows: [...SHORT_HAIR, ...FACE.slice(0, 4), '..OSPSMMMMSPSO..', FACE[5]!, '..OkCCCCCCCCkO..', '.OSOCCCcCCCCOSO.', '..OOcCCCCCCcOO..', BODY[3]!],
+    key: staffKey({ H: 'roofE', h: 'roofEHi', D: 'roofESh', C: 'frame', c: 'doorSh', k: 'navy', M: 'roofESh' }),
   },
   // Customers you serve on a shift at the cafe. Only their faces are drawn, in the
   // conversation box: someone from an office in a suit and tie, a student in a hoodie,
@@ -438,9 +472,21 @@ export const STAFF: Record<string, StaffArt> = {
     rows: [...SHORT_HAIR, ...FACE, ...HAPPI],
     key: staffKey({ H: 'trunk', h: 'hairHi', D: 'trunkSh', C: 'roofB', c: 'roofBSh', k: 'white' }),
   },
-  // 中村さん at the electronics shop in 秋葉原: short black hair, the shop's blue polo and a name badge.
+  // 中村さん at the electronics shop in 秋葉原: spiky black hair, the shop's blue polo and a name badge.
   nakamura: {
-    rows: [...SHORT_HAIR, ...FACE, '..OkCCCCCCCCkO..', '.OSOCCCCCKKCOSO.', '..OOcCCCCCCcOO..', BODY[3]!],
+    rows: [
+      '...O..O..O..O...',
+      '..OHOOHOOHOOHO..',
+      '..OHHHHHHHHHHO..',
+      '.OHHhHHHHHHHHHO.',
+      '.OHHHHHHHHHHHHO.',
+      '.OHHHHHHHHHHHHO.',
+      ...FACE,
+      '..OkCCCCCCCCkO..',
+      '.OSOCCCCCKKCOSO.',
+      '..OOcCCCCCCcOO..',
+      BODY[3]!,
+    ],
     key: staffKey({ H: 'hairK', h: 'hairKHi', D: 'hairKSh', C: 'roofB', c: 'roofBSh', k: 'roofBHi', K: 'gold' }),
   },
   // はな at the maid cafe: long brown hair with a white frilled headband, a navy dress and a white apron.
@@ -463,25 +509,52 @@ export const STAFF: Record<string, StaffArt> = {
     ],
     key: staffKey({ C: 'navy', c: 'navySh', k: 'flowerA', W: 'white' }),
   },
-  // 加藤さん at the arcade: short brown hair, a red staff vest over a white shirt.
+  // 加藤さん at the arcade: a blue cap on backwards, a red staff vest over a white shirt.
   kato: {
-    rows: [...SHORT_HAIR, ...FACE, '..OkkCCCCCCkkO..', '.OSOCCCKCCCCOSO.', '..OOcCCCCCCcOO..', BODY[3]!],
-    key: staffKey({ H: 'trunk', h: 'hairHi', D: 'trunkSh', C: 'roofG', c: 'roofGSh', k: 'white', K: 'gold' }),
+    rows: [
+      '......OOOO......',
+      '....OOddddOO....',
+      '...OddWdddddO...',
+      '..OddddddddddO..',
+      '.OdOOOOOOOOOOdO.',
+      '.OHHHHHHHHHHHHO.',
+      ...FACE,
+      '..OkkCCCCCCkkO..',
+      '.OSOCCCKCCCCOSO.',
+      '..OOcCCCCCCcOO..',
+      BODY[3]!,
+    ],
+    key: staffKey({ H: 'trunk', h: 'hairHi', D: 'trunkSh', C: 'roofG', c: 'roofGSh', k: 'white', K: 'gold', d: 'roofB' }),
   },
   // The cook at the diner: a navy headband over short greying hair, a white cook's coat.
   taisho: {
     rows: [...HEADBAND, ...FACE, '..OkCCCCCCCCkO..', '.OSOCCkCCkCCOSO.', '..OOcCCCCCCcOO..', BODY[3]!],
     key: staffKey({ H: 'grey', h: 'white', D: 'greySh', W: 'navy', C: 'white', c: 'greySh', k: 'greySh' }),
   },
-  // The diner's regulars. 小川さん drives a taxi: a grey cap's worth of short hair, a navy jacket and tie.
+  // The diner's regulars. 小川さん drives a taxi: a grey driver's cap, a navy jacket and tie.
   ogawa: {
-    rows: [...SHORT_HAIR, ...FACE, '..OCCCWRRWCCCO..', '.OSOCCCRRCCCOSO.', '..OOcCCCCCCcOO..', BODY[3]!],
-    key: staffKey({ H: 'greySh', h: 'grey', D: 'hairKSh', C: 'navy', c: 'navySh', R: 'roofB', W: 'white' }),
+    rows: [
+      '....OOOOOOOO....',
+      '...OddddddddO...',
+      '..OddddKKddddO..',
+      '..OddddddddddO..',
+      '.OOOOOOOOOOOOOO.',
+      '.OHHHHHHHHHHHHO.',
+      ...FACE,
+      '..OCCCWRRWCCCO..',
+      '.OSOCCCRRCCCOSO.',
+      '..OOcCCCCCCcOO..',
+      BODY[3]!,
+    ],
+    key: staffKey({ H: 'greySh', h: 'grey', D: 'hairKSh', C: 'navy', c: 'navySh', R: 'roofB', W: 'white', d: 'greySh', K: 'white' }),
   },
-  // 千夏さん, a nurse on her way to or from a night shift: long dark hair, a pale blue top.
+  // 千夏さん, a nurse on her way to or from a night shift: dark hair up in a bun, a pale blue top.
   chinatsu: {
     rows: [
-      ...SHORT_HAIR.slice(0, 4),
+      '......OOOO......',
+      '.....OHHhHO.....',
+      '....OOHHHHOO....',
+      '..OOHHhHHHHHOO..',
       '.OHHHHHHHHhHHHO.',
       '.OHHHHHHHHHHHHO.',
       '.OHHSSHHHHSSHHO.',
@@ -497,9 +570,23 @@ export const STAFF: Record<string, StaffArt> = {
     ],
     key: staffKey({ H: 'hairK', h: 'hairKHi', D: 'hairKSh', C: 'roofBHi', c: 'roofB', k: 'white' }),
   },
-  // 木村さん, who made tofu for fifty years: white hair, a brown work jacket.
+  // 木村さん, who made tofu for fifty years: bald on top, a white fringe and beard, a brown work jacket.
   kimura: {
-    rows: [...SHORT_HAIR, ...FACE, '..OkCCCCCCCCkO..', '.OSOCCCcCCCCOSO.', '..OOcCCCCCCcOO..', BODY[3]!],
+    rows: [
+      '......OOOO......',
+      '....OOSSSSOO....',
+      '...OSWWSSSSSO...',
+      '..OSSWSSSSSSSO..',
+      '.OSSSSSSSSSSSSO.',
+      '.OHSSSSSSSSSSHO.',
+      ...FACE.slice(0, 4),
+      '..OHHSSSSSSHHO..',
+      '...OHHHssHHHO...',
+      '..OkCCCCCCCCkO..',
+      '.OSOCCCcCCCCOSO.',
+      '..OOcCCCCCCcOO..',
+      BODY[3]!,
+    ],
     key: staffKey({ H: 'white', h: 'white', D: 'grey', C: 'trunk', c: 'trunkSh', k: 'greySh' }),
   },
   // 美咲さん, who draws manga: short brown hair with a pencil tucked in, a big green sweater.
@@ -509,13 +596,23 @@ export const STAFF: Record<string, StaffArt> = {
   },
 };
 
-/** Passers-by: the player's and the neighbour's shapes in other clothes and hair. */
-export const PASSERS: { art: CharacterArt; key: Record<string, Role> }[] = [
-  { art: PLAYER, key: { ...KEY, H: 'hairK', h: 'hairKHi', D: 'hairKSh', C: 'roofB', c: 'roofBSh', k: 'roofBHi' } },
-  { art: PLAYER, key: { ...KEY, H: 'trunk', h: 'hairHi', D: 'trunkSh', C: 'roofC', c: 'roofCSh', k: 'roofCHi' } },
-  { art: NEIGHBOUR, key: { ...KEY, T: 'roofD', t: 'roofDSh' } },
-  { art: PLAYER, key: { ...KEY, H: 'dark', h: 'lamp', D: 'darkSh', C: 'roofG', c: 'roofGSh', k: 'roofGHi' } },
-  { art: NEIGHBOUR, key: { ...KEY, G: 'hair', g: 'hairSh', T: 'roofF', t: 'roofFSh' } },
+/** The player's shape in a knitted hat with a bobble. */
+const BEANIE: CharacterArt = {
+  front: ['......OOO.......', '.....OWWWO......', '...OOKKKKKOO....', '..OKQKQKQKQKO...', '.OKKKKKKKKKKKKO.', ...PLAYER.front.slice(5)],
+  back: ['......OOO.......', '.....OWWWO......', '...OOKKKKKOO....', '..OKQKQKQKQKO...', '.OKKKKKKKKKKKKO.', ...PLAYER.back.slice(5)],
+  side: ['......OOO.......', '.....OWWWO......', '...OOKKKKKOO....', '..OKQKQKQKQKO...', '.OKKKKKKKKKKKKO.', ...PLAYER.side.slice(5)],
+};
+
+/** Passers-by (and the customers in the shops): the player's and the neighbour's shapes in other clothes and hair. */
+export const PASSERS: { art: CharacterArt; key: Record<string, Role>; brolly: Role }[] = [
+  { art: PLAYER, key: { ...KEY, H: 'hairK', h: 'hairKHi', D: 'hairKSh', C: 'roofB', c: 'roofBSh', k: 'roofBHi' }, brolly: 'roofB' },
+  { art: PLAYER, key: { ...KEY, H: 'trunk', h: 'hairHi', D: 'trunkSh', C: 'roofC', c: 'roofCSh', k: 'roofCHi' }, brolly: 'flowerB' },
+  { art: NEIGHBOUR, key: { ...KEY, T: 'roofD', t: 'roofDSh' }, brolly: 'roofD' },
+  { art: PLAYER, key: { ...KEY, H: 'dark', h: 'lamp', D: 'darkSh', C: 'roofG', c: 'roofGSh', k: 'roofGHi' }, brolly: 'roofG' },
+  { art: NEIGHBOUR, key: { ...KEY, G: 'hair', g: 'hairSh', T: 'roofF', t: 'roofFSh' }, brolly: 'top2' },
+  { art: BEANIE, key: { ...KEY, K: 'roofA', Q: 'roofAHi', C: 'grey', c: 'greySh' }, brolly: 'roofA' },
+  { art: PLAYER, key: { ...KEY, H: 'hairK', h: 'hairKHi', D: 'hairKSh', C: 'navy', c: 'navySh', k: 'white' }, brolly: 'dark' },
+  { art: BEANIE, key: { ...KEY, K: 'top2', Q: 'leafHi', H: 'trunk', h: 'hairHi', D: 'trunkSh', C: 'roofF', c: 'roofFSh' }, brolly: 'roofC' },
 ];
 
 /** A sparrow on the ground (facing left), and with its wings up. */

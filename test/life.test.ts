@@ -72,7 +72,7 @@ test('passers-by keep to the street, never walk into you, and leave at the far e
   const player = { tx: 12, ty: LANE_ROW + 1 };
   let seen = 0;
   for (let i = 0; i < 4000; i++) {
-    life.update(0.05, { player, neighbour: null, minutes: 12 * 60, rain: false, festival: false, still: false });
+    life.update(0.05, { player, others: [], minutes: 12 * 60, rain: false, festival: false, still: false });
     seen = Math.max(seen, life.passers.length);
     for (const a of life.passers) {
       assert.ok(LANES.includes(a.ty), 'on the street');
@@ -88,18 +88,18 @@ test('birds fly off when you come close; with reduced motion nothing flies and n
   const g = buildGrid();
   const life = new StreetLife(g, seeded(5));
   const far = { tx: 0, ty: LANE_ROW };
-  for (let i = 0; i < 100; i++) life.update(0.1, { player: far, neighbour: null, minutes: 10 * 60, rain: false, festival: false, still: false });
+  for (let i = 0; i < 100; i++) life.update(0.1, { player: far, others: [], minutes: 10 * 60, rain: false, festival: false, still: false });
   const bird = life.birds.find((b) => b.state === 'sit')!;
   assert.ok(bird);
   const near = { tx: Math.floor(bird.x / TILE), ty: Math.floor(bird.y / TILE) };
-  life.update(0.05, { player: near, neighbour: null, minutes: 10 * 60, rain: false, festival: false, still: false });
+  life.update(0.05, { player: near, others: [], minutes: 10 * 60, rain: false, festival: false, still: false });
   assert.equal(bird.state, 'fly');
   // In the rain the birds stay away.
-  for (let i = 0; i < 300; i++) life.update(0.1, { player: far, neighbour: null, minutes: 10 * 60, rain: true, festival: false, still: false });
+  for (let i = 0; i < 300; i++) life.update(0.1, { player: far, others: [], minutes: 10 * 60, rain: true, festival: false, still: false });
   assert.ok(life.birds.every((b) => b.state !== 'sit'));
   const still = new StreetLife(g, seeded(9));
   for (let i = 0; i < 1500; i++) {
-    still.update(0.1, { player: far, neighbour: null, minutes: 10 * 60, rain: false, festival: false, still: true });
+    still.update(0.1, { player: far, others: [], minutes: 10 * 60, rain: false, festival: false, still: true });
     assert.equal(still.train, null);
     assert.ok(still.birds.every((b) => b.state !== 'fly'));
   }

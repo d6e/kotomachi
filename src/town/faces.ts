@@ -3,7 +3,8 @@
 
 import { Buf, toCanvas } from './pixels.ts';
 import type { Role } from './palette.ts';
-import { KEY, NEIGHBOUR, STAFF } from './sprites.ts';
+import { KEY, STAFF } from './sprites.ts';
+import { WALKERS } from './walkers.ts';
 
 export type Expression = 'neutral' | 'happy' | 'confused' | 'frown';
 
@@ -12,7 +13,8 @@ export const HEAD_ROWS = 12;
 const SKIN = new Set(['S', 's', 'P']);
 
 export function headArt(npc: string): { rows: string[]; key: Record<string, Role> } | null {
-  if (npc === 'tanaka') return { rows: NEIGHBOUR.front.slice(0, HEAD_ROWS), key: KEY };
+  const walker = WALKERS[npc];
+  if (walker) return { rows: walker.art.front.slice(0, HEAD_ROWS), key: walker.key };
   const art = STAFF[npc];
   if (!art) return null;
   return { rows: art.rows.slice(0, HEAD_ROWS), key: art.key ?? KEY };

@@ -6,7 +6,8 @@ import type { Scene, ThingId } from './rooms.ts';
 
 export type Interactable =
   | { kind: 'door'; place: DoorPlace }
-  | { kind: 'npc'; id: 'tanaka' }
+  /** Someone in town with a name (田中さん, 大野さん, ...), by NPC id. */
+  | { kind: 'npc'; id: string }
   | { kind: 'staff'; place: Scene }
   | { kind: 'bed' }
   | { kind: 'thing'; id: ThingId }
@@ -45,15 +46,18 @@ export interface TownHooks {
   sign(word: string): SignInfo;
   onInteract(target: Interactable): void;
   onSignClick(word: string, clientX: number, clientY: number): void;
-  /** Whether the neighbor can be talked to right now. */
-  neighborAvailable(): boolean;
+  /** Whether talking to someone in town starts a conversation now; if not, they just say what they're thinking. */
+  canTalk(npc: string): boolean;
   /** Something else has the player's attention (a conversation, the notebook, a popup). */
   busy(): boolean;
   /** The name of whoever works at a place (an NPC id), for the hint over your head. */
   staffName(npc: string): string;
   /** What to call a usable thing in the hint over your head. */
   thingName(id: ThingId): string;
-  /** A line for someone in town to say: a passer-by ('street'), the cat, or a stall's keeper ('stall:<id>'). */
+  /**
+   * A line for someone in town to say: a passer-by ('street'), the cat, the dog, a stall's keeper
+   * ('stall:<id>'), or what one of the townsfolk is thinking ('thought:<what they're doing>').
+   */
   chatter(who: string): Said | null;
   /** Whether you may go through a door to another place (the ryokan's rooms and bath). Saying why is up to the game. */
   mayEnter?(place: Scene): boolean;

@@ -49,7 +49,8 @@ export interface Train {
 
 export interface LifeInput {
   player: TilePos;
-  neighbour: TilePos | null;
+  /** Tiles the townsfolk stand on (or are stepping to), which passers-by go round. */
+  others: TilePos[];
   minutes: number;
   rain: boolean;
   festival: boolean;
@@ -117,7 +118,7 @@ export class StreetLife {
 
   private taken(p: TilePos, me: Walker | null, w: LifeInput): boolean {
     const on = (a: TilePos | null) => !!a && a.tx === p.tx && a.ty === p.ty;
-    if (on(w.player) || on(w.neighbour)) return true;
+    if (on(w.player) || w.others.some(on)) return true;
     return this.passers.some((o) => o !== me && (on({ tx: o.tx, ty: o.ty }) || on(o.dest)));
   }
 

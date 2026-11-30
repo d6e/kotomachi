@@ -1,0 +1,181 @@
+{
+ "id": "meet_shota",
+ "title": "Meeting Shota",
+ "place": "street",
+ "npc": "shota",
+ "maxStage": 2,
+ "start": "greet",
+ "variants": [
+  {
+   "id": "first",
+   "slots": {}
+  },
+  {
+   "id": "again",
+   "slots": {}
+  }
+ ],
+ "nodes": {
+  "greet": {
+   "line": "あ ！",
+   "gloss": "Oh!",
+   "targets": [
+    "おはようございます",
+    "こんにちは",
+    "こんばんは"
+   ],
+   "grammar": [
+    "greetings_time"
+   ],
+   "choices": [
+    {
+     "text": "おはようございます 。",
+     "gloss": "Good morning.",
+     "result": "success",
+     "correctWhen": "morning",
+     "reaction": "$greet 。",
+     "note": "Greetings follow the clock: おはようございます until late morning, こんにちは in the day, こんばんは in the evening.",
+     "grammar": "greetings_time"
+    },
+    {
+     "text": "こんにちは 。",
+     "gloss": "Hello.",
+     "result": "success",
+     "correctWhen": "day",
+     "reaction": "$greet 。",
+     "note": "Greetings follow the clock: おはようございます until late morning, こんにちは in the day, こんばんは in the evening.",
+     "grammar": "greetings_time"
+    },
+    {
+     "text": "こんばんは 。",
+     "gloss": "Good evening.",
+     "result": "success",
+     "correctWhen": "evening",
+     "reaction": "$greet 。",
+     "note": "Greetings follow the clock: おはようございます until late morning, こんにちは in the day, こんばんは in the evening.",
+     "grammar": "greetings_time"
+    }
+   ],
+   "maxMode": 2,
+   "next": {
+    "success": "f1"
+   }
+  },
+  "f1": {
+   "line": "ぼく=僕 、 しょうた ！ 池 の ぬし 、 見た=見る ？",
+   "gloss": "I’m Shota! Have you seen the pond’s Old Master?",
+   "targets": [
+    "何",
+    "池"
+   ],
+   "choices": [
+    {
+     "text": "ぬし ？ 何 です か ？",
+     "gloss": "Old Master? What’s that?",
+     "result": "success"
+    },
+    {
+     "text": "はい 、 食べました=食べる 。",
+     "gloss": "Yes, I ate it.",
+     "result": "npc_confused",
+     "reaction": "え ！ ぬし を ？！",
+     "note": "You ate it! To ask what it is: 何ですか？"
+    },
+    {
+     "text": "おやすみなさい 。",
+     "gloss": "Good night.",
+     "result": "npc_puzzled",
+     "reaction": "え ？ まだ 寝ない=寝る よ ！",
+     "note": "おやすみなさい is for bedtime. To ask what it is: 何ですか？"
+    },
+    {
+     "text": "ぬし ？ 何 ？",
+     "gloss": "Old Master? What? (casual)",
+     "result": "success",
+     "note": "Casual is fine with a kid. A touch politer: 何ですか？",
+     "grade": "okay",
+     "register": "plain"
+    }
+   ],
+   "onlyFor": [
+    "first"
+   ],
+   "maxMode": 2,
+   "next": {
+    "success": "f2"
+   }
+  },
+  "f2": {
+   "line": "すごく=すごい 大きい 魚 ！ いつか ぼく=僕 が 釣る ！",
+   "gloss": "A really big fish! One day I’ll catch it!",
+   "targets": [
+    "大きい",
+    "魚",
+    "頑張る"
+   ],
+   "choices": [
+    {
+     "text": "頑張って=頑張る ね 。",
+     "gloss": "Good luck with it.",
+     "result": "success"
+    },
+    {
+     "text": "頑張ります=頑張る 。",
+     "gloss": "I’ll do my best.",
+     "result": "npc_puzzled",
+     "reaction": "え ？ ぼく=僕 が 釣る の ！",
+     "note": "頑張ります is about you. To cheer someone on: 頑張ってね."
+    },
+    {
+     "text": "魚 は 小さい です ね 。",
+     "gloss": "The fish is small.",
+     "result": "npc_confused",
+     "reaction": "ちがう=違う よ ！ 大きい ！",
+     "note": "He said it’s big! Cheer him on: 頑張ってね."
+    }
+   ],
+   "onlyFor": [
+    "first"
+   ],
+   "maxMode": 2,
+   "end": true,
+   "next": {
+    "success": "a1"
+   }
+  },
+  "a1": {
+   "line": "ぬし 、 まだ 釣れない=釣る 。",
+   "gloss": "Still haven’t caught the Old Master.",
+   "targets": [
+    "まだ",
+    "頑張る"
+   ],
+   "choices": [
+    {
+     "text": "頑張って=頑張る ね 。",
+     "gloss": "Keep at it.",
+     "result": "success"
+    },
+    {
+     "text": "おめでとう 。",
+     "gloss": "Congratulations.",
+     "result": "npc_puzzled",
+     "reaction": "え ？ まだ だ よ ！",
+     "note": "まだ…ない means not yet. Cheer him on: 頑張ってね."
+    },
+    {
+     "text": "いただきます 。",
+     "gloss": "Let’s eat.",
+     "result": "npc_amused",
+     "reaction": "ぬし は 食べない=食べる よ ！",
+     "note": "いただきます is for food. Cheer him on: 頑張ってね."
+    }
+   ],
+   "onlyFor": [
+    "again"
+   ],
+   "maxMode": 2,
+   "end": true
+  }
+ }
+}
