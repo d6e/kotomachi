@@ -4,6 +4,7 @@
 // written by hand, and a kanji with no origin in those sources shows none.
 
 import kanjiJson from '../../data/kanji.json' with { type: 'json' };
+import { katakanaToHiragana } from './kana.ts';
 
 export interface KanjiOrigin {
   type: 'pictographic' | 'ideographic' | 'pictophonetic';
@@ -66,4 +67,74 @@ export function splitReading(r: string): { stem: string; okurigana: string } {
   const shown = r.replace(/^-/, '〜').replace(/-$/, '〜');
   const dot = shown.indexOf('.');
   return dot < 0 ? { stem: shown, okurigana: '' } : { stem: shown.slice(0, dot), okurigana: shown.slice(dot + 1) };
+}
+
+const VOICED: Record<string, string[]> = {
+  か: ['が'], き: ['ぎ'], く: ['ぐ'], け: ['げ'], こ: ['ご'],
+  さ: ['ざ'], し: ['じ'], す: ['ず'], せ: ['ぜ'], そ: ['ぞ'],
+  た: ['だ'], ち: ['ぢ', 'じ'], つ: ['づ', 'ず'], て: ['で'], と: ['ど'],
+  は: ['ば', 'ぱ'], ひ: ['び', 'ぴ'], ふ: ['ぶ', 'ぷ'], へ: ['べ', 'ぺ'], ほ: ['ぼ', 'ぽ'],
+};
+
+/** Ways a kanji's reading can sound inside a word: as listed (kun with or without its okurigana), voiced at the start (rendaku), or cut short by っ. */
+function readingVariants(char: string): string[] {
+  const info = KANJI[char];
+  if (!info) return [];
+  const base = new Set<string>();
+  for (const r of info.on) base.add(katakanaToHiragana(r));
+  for (const r of info.kun) {
+    const bare = r.replace(/-/g, '');
+    const stem = bare.split('.')[0]!;
+    if (stem) base.add(stem);
+    // With its okurigana too, as in 入口 (いりぐち) from い.り.
+    if (bare.includes('.')) base.add(bare.replace('.', ''));
+  }
+  const out = new Set<string>();
+  for (const r of base) {
+    const firsts = [r[0]!, ...(VOICED[r[0]!] ?? [])];
+    for (const f of firsts) {
+      const v = f + r.slice(1);
+      out.add(v);
+      if (v.length > 1 && /[つくちきる]$/.test(v)) out.add(v.slice(0, -1) + 'っ');
+    }
+  }
+  return [...out];
+}
+
+/**
+ * How one kanji is read inside a word, from the word's kana reading: 車 in 電車 (でんしゃ)
+ * is しゃ, 食 in 食べる is た. Undefined when the readings in the kanji list don't account
+ * for the word (ateji, irregular words like 今日), so the caller can fall back.
+ */
+export function kanjiReadingInWord(word: string, reading: string, char: string): string | undefined {
+  const chars = [...word];
+  const target = katakanaToHiragana(reading);
+  const found: string[] = [];
+  const go = (i: number, at: number): boolean => {
+    if (i === chars.length) return at === target.length;
+    const ch = chars[i]!;
+    if (!isKanji(ch)) {
+      const k = ch === '々' && i > 0 ? null : katakanaToHiragana(ch);
+      if (k === null) {
+        // 々 repeats the kanji before it, often voiced: 人々 ひとびと.
+        for (const v of readingVariants(chars[i - 1]!)) {
+          if (target.startsWith(v, at)) {
+            found[i] = v;
+            if (go(i + 1, at + v.length)) return true;
+          }
+        }
+        return false;
+      }
+      return target.startsWith(k, at) && go(i + 1, at + k.length);
+    }
+    for (const v of readingVariants(ch)) {
+      if (!target.startsWith(v, at)) continue;
+      found[i] = v;
+      if (go(i + 1, at + v.length)) return true;
+    }
+    return false;
+  };
+  if (!go(0, 0)) return undefined;
+  const i = chars.indexOf(char);
+  return i < 0 ? undefined : found[i];
 }

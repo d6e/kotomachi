@@ -3,15 +3,21 @@
 // learning their kana; it's hidden until then. Tapping a word written in kanji
 // opens a breakdown of each kanji: meanings, readings and where the character came
 // from (src/lang/kanji.ts). A word in kana only toggles romaji when tapped instead.
+//
+// The card speaks (src/ui/voice.ts): opening it says the word as you tapped it,
+// tapping the word or its reading says it again, and tapping a kanji in the
+// breakdown says how that kanji is read in the word, or one of its readings.
+// The speaker button turns sound off and on.
 
 import { explainForm } from '../lang/conj.ts';
 import { toRomaji } from '../lang/kana.ts';
-import { kanjiIn, ORIGIN_LABEL, originText, splitReading, type KanjiInfo } from '../lang/kanji.ts';
+import { kanjiIn, kanjiReadingInWord, ORIGIN_LABEL, originText, splitReading, type KanjiInfo } from '../lang/kanji.ts';
 import { parseLine, type Token, type Vocab, type VocabEntry } from '../lang/markup.ts';
 import type { Learner, WordStatus } from '../learner/model.ts';
 import type { NpcDef, NpcId } from '../scenario/types.ts';
 import { clear, h } from './dom.ts';
 import { ALWAYS, renderTokens } from './text.ts';
+import { setVoiceOn, speak, speechSupported, spokenForm, voiceOn } from './voice.ts';
 
 export interface PopupContext {
   vocab: Vocab;
@@ -87,12 +93,16 @@ export class Popup {
       reading.setAttribute('aria-label', on ? `${entry.reading}: ${romaji.textContent}` : `${entry.reading}: show romaji`);
       this.el.classList.toggle('show-romaji', on);
     };
-    reading.addEventListener('click', toggle);
+    const sayWord = () => speak(spokenForm(entry.reading, entry.pos));
+    reading.addEventListener('click', () => {
+      toggle();
+      sayWord();
+    });
     const chars = kanjiIn(entry.id);
     let headEl: HTMLElement = head;
     let breakdown: HTMLElement | null = null;
     if (chars.length) {
-      breakdown = kanjiBreakdown(chars);
+      breakdown = kanjiBreakdown(chars, entry);
       const hintK = h('span', { class: 'kanji-hint', lang: 'en', 'aria-hidden': 'true' }, 'kanji ▾');
       const btn = h('button', { type: 'button', class: 'popup-word-btn', 'aria-expanded': 'false', 'aria-label': `${entry.id}: show each kanji` }, head, hintK);
       const panel = breakdown;
@@ -102,15 +112,19 @@ export class Popup {
         panel.hidden = !on;
         hintK.textContent = on ? 'kanji ▴' : 'kanji ▾';
         this.fit();
+        sayWord();
       });
       headEl = btn;
     } else {
       head.classList.add('popup-word-tap');
-      head.addEventListener('click', toggle);
+      head.addEventListener('click', () => {
+        toggle();
+        sayWord();
+      });
     }
     this.el.classList.remove('show-romaji');
     this.el.append(
-      h('div', { class: 'popup-head' }, headEl, h('span', { class: `chip st-${status}` }, STATUS_LABEL[status])),
+      h('div', { class: 'popup-head' }, headEl, h('span', { class: 'popup-tags' }, h('span', { class: `chip st-${status}` }, STATUS_LABEL[status]), soundButton(sayWord))),
       reading,
       h('div', { class: 'popup-meaning' }, entry.meaning),
       h('div', { class: 'popup-pos' }, entry.pos),
@@ -122,6 +136,8 @@ export class Popup {
     this.el.scrollTop = 0;
     this.anchor = anchor;
     this.place();
+    // Said as tapped: 食べました, not the 食べる the card is about. Tapping the word says that.
+    speak(spokenForm(token.ruby.map((p) => p.rt ?? p.text).join(''), entry.pos));
   }
 
   /** Position near the anchor, inside the viewport: below it, or above when there's no room. */
@@ -146,17 +162,24 @@ export class Popup {
 }
 
 /** Each kanji of the word: the character, its meanings, on and kun readings, and its origin where a source has one. */
-export function kanjiBreakdown(chars: { char: string; info: KanjiInfo | undefined }[]): HTMLElement {
+export function kanjiBreakdown(chars: { char: string; info: KanjiInfo | undefined }[], word?: Pick<VocabEntry, 'id' | 'reading'>): HTMLElement {
   const rows = chars.map(({ char, info }) => {
-    if (!info) return h('div', { class: 'kanji-row' }, h('div', { class: 'kanji-big', lang: 'ja' }, char), h('div', { class: 'kanji-body' }, h('div', { class: 'kanji-none' }, 'Not in the kanji list yet.')));
+    // The kanji says how it's read in this word; failing that, the kanji alone, and the voice picks a reading.
+    const inWord = word ? kanjiReadingInWord(word.id, word.reading, char) : undefined;
+    const big = h('button', { type: 'button', class: 'kanji-big', lang: 'ja', 'aria-label': `${char}: say it` }, char);
+    big.addEventListener('click', () => speak(inWord ?? char));
+    if (!info) return h('div', { class: 'kanji-row' }, big, h('div', { class: 'kanji-body' }, h('div', { class: 'kanji-none' }, 'Not in the kanji list yet.')));
     const readings = (label: string, list: string[], max: number) => {
       if (!list.length) return null;
       const shown = list.slice(0, max).map((r) => {
         const { stem, okurigana } = splitReading(r);
-        return h('span', { class: 'kanji-rd' },
+        const said = (stem + okurigana).replace(/〜/g, '');
+        const rd = h('button', { type: 'button', class: 'kanji-rd', 'aria-label': `${said}: say it` },
           h('span', { lang: 'ja' }, stem, okurigana ? h('span', { class: 'oku' }, okurigana) : null),
-          h('span', { class: 'romaji', lang: 'en' }, toRomaji((stem + okurigana).replace(/〜/g, ''))),
+          h('span', { class: 'romaji', lang: 'en' }, toRomaji(said)),
         );
+        rd.addEventListener('click', () => speak(said));
+        return rd;
       });
       return h('div', { class: 'kanji-readings' }, h('span', { class: 'kanji-rl', lang: 'en' }, label), ...shown, list.length > max ? h('span', { class: 'kanji-more' }, `+${list.length - max}`) : null);
     };
@@ -166,7 +189,7 @@ export function kanjiBreakdown(chars: { char: string; info: KanjiInfo | undefine
         h('span', { class: 'kanji-otype' }, ORIGIN_LABEL[info.origin.type]), ' ', originText(info.origin))
       : h('div', { class: 'kanji-origin kanji-none' }, info.old ? h('span', {}, 'Old form ', h('span', { lang: 'ja' }, info.old), '. ') : null, 'No sourced origin for this one yet.');
     return h('div', { class: 'kanji-row' },
-      h('div', { class: 'kanji-big', lang: 'ja' }, char),
+      big,
       h('div', { class: 'kanji-body' },
         h('div', { class: 'kanji-meaning' }, info.meanings.slice(0, 3).join(', ')),
         readings('on', info.on, 4),
@@ -179,6 +202,26 @@ export function kanjiBreakdown(chars: { char: string; info: KanjiInfo | undefine
     ...rows,
     h('div', { class: 'kanji-src' }, 'Meanings and readings: KANJIDIC2 (EDRDG, CC BY-SA 4.0). Origins: Make Me a Hanzi (LGPL).'),
   );
+}
+
+/** The speaker on the card: turns sound off and on. Turning it on says the word. Absent where the browser can't speak. */
+function soundButton(sayWord: () => void): HTMLElement | null {
+  if (!speechSupported()) return null;
+  const btn = h('button', { type: 'button', class: 'popup-sound' });
+  const sync = () => {
+    const on = voiceOn();
+    btn.textContent = on ? '🔊' : '🔇';
+    btn.setAttribute('aria-pressed', String(on));
+    btn.setAttribute('aria-label', on ? 'Sound on: tap to turn off' : 'Sound off: tap to turn on');
+    btn.title = on ? 'Sound on' : 'Sound off';
+  };
+  sync();
+  btn.addEventListener('click', () => {
+    setVoiceOn(!voiceOn());
+    sync();
+    if (voiceOn()) sayWord();
+  });
+  return btn;
 }
 
 /** A word's reading in romaji, with は and へ read as particles where the word is one (or ends in one). */

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { isKanji, KANJI, kanjiIn, originText, splitReading } from '../src/lang/kanji.ts';
+import { isKanji, KANJI, kanjiIn, kanjiReadingInWord, originText, splitReading } from '../src/lang/kanji.ts';
 import { vocab } from '../src/game/content.ts';
 
 test('every kanji in the vocabulary has meanings and readings (rerun scripts/kanji-data.mjs if not)', () => {
@@ -41,4 +41,31 @@ test('KANJIDIC readings split at the okurigana dot', () => {
   assert.deepEqual(splitReading('た.べる'), { stem: 'た', okurigana: 'べる' });
   assert.deepEqual(splitReading('くるま'), { stem: 'くるま', okurigana: '' });
   assert.deepEqual(splitReading('まい-'), { stem: 'まい〜', okurigana: '' });
+});
+
+test('a kanji is said the way it is read in the word', () => {
+  assert.equal(kanjiReadingInWord('電車', 'でんしゃ', '車'), 'しゃ');
+  assert.equal(kanjiReadingInWord('電車', 'でんしゃ', '電'), 'でん');
+  assert.equal(kanjiReadingInWord('食べる', 'たべる', '食'), 'た');
+  assert.equal(kanjiReadingInWord('お茶', 'おちゃ', '茶'), 'ちゃ');
+  assert.equal(kanjiReadingInWord('一緒', 'いっしょ', '一'), 'いっ'); // cut short by っ
+  assert.equal(kanjiReadingInWord('切符', 'きっぷ', '符'), 'ぷ'); // voiced
+  assert.equal(kanjiReadingInWord('入口', 'いりぐち', '入'), 'いり'); // kun with its okurigana
+});
+
+test("a word the kanji readings don't account for gives no reading, so the kanji is said alone", () => {
+  assert.equal(kanjiReadingInWord('今日', 'きょう', '今'), undefined);
+  assert.equal(kanjiReadingInWord('電車', 'でんしゃ', '駅'), undefined);
+});
+
+test('most kanji in the vocabulary get their in-word reading', () => {
+  let found = 0;
+  let total = 0;
+  for (const e of vocab.all()) {
+    for (const ch of kanjiIn(e.id)) {
+      total += 1;
+      if (kanjiReadingInWord(e.id, e.reading, ch.char)) found += 1;
+    }
+  }
+  assert.ok(found / total > 0.9, `${found} of ${total}`);
 });

@@ -27,7 +27,7 @@ npm run dev        # http://127.0.0.1:8000, rebuilds on save
 - **Walk:** arrow keys or WASD, one tile at a time. A quick tap of a new direction just turns you. Or click or tap where you want to go: clicking a shop walks to its door and goes in, and clicking 田中さん walks over to say hello.
 - **Go in and out:** walk up into a door, or press Space, E or Enter at it. Inside, walk down through the door at the bottom (or tap it) to go back out onto the street.
 - **Talk:** inside, walk up to the counter and press Space, or tap whoever works there. That starts the errand. Outside, press Space next to 田中さん or tap them.
-- **Look a word up:** click or tap it, in dialogue, on signs, in the errands list or in the notebook.
+- **Look a word up:** click or tap it, in dialogue, on signs, in the errands list or in the notebook. The card says the word aloud in a Japanese voice; tap the word or its reading to hear it again, or a kanji or one of its readings in the breakdown to hear that. The 🔊 on the card turns sound off and on for the device. It uses the browser's own speech, so it works offline, and stays silent on a device with no Japanese voice.
 - **Read:** lines type out a letter at a time. Enter, Space or a click on the text shows the whole line at once.
 - **Answer:** move the ▶ with the arrow keys and press Enter, or click a row, or press its number. With tiles, tap them in order, then press "Say it". In a fill-in blank, type romaji and press Enter. Capital letters give katakana, so `HOTTO` gives ホット.
 - **On a phone held upright:** a d-pad and two buttons sit along the bottom while you walk about. Hold the d-pad and slide your thumb round to walk, A does what Space does (talk, go in, use), B opens the notebook. "Hide controls ▾" slides them away and "Controls ▴" brings them back; the phone remembers which. They step aside during conversations, cards and the notebook, where you tap instead. They press the same keys as a keyboard (src/ui/pad.ts).
@@ -47,7 +47,7 @@ src/
              palette.ts, pixels.ts (a tiny pixel buffer), life.ts (passers-by, birds, the train),
              festart.ts (the festival), town.ts (movement, camera, drawing, clicks)
   engine/    input.ts, loop.ts (keyboard state, requestAnimationFrame loop)
-  ui/        dialogue.ts, popup.ts, notebook.ts, text.ts, dom.ts (plain DOM)
+  ui/        dialogue.ts, popup.ts, notebook.ts, text.ts, dom.ts (plain DOM), voice.ts (saying Japanese aloud)
 mockups/     the four art direction mockups (A to D) the look was picked from
 data/        vocab.json, forms.json, grammar.json, npcs.json, scenarios/*.json
 test/        node:test unit tests

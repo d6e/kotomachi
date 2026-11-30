@@ -342,6 +342,13 @@ input.blank:focus { outline: none; background: #fff8f2; }
   max-height: calc(100dvh - 16px); overflow-y: auto; overscroll-behavior: contain;
 }
 .popup-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.popup-tags { display: inline-flex; align-items: center; gap: 6px; flex: none; }
+/* The speaker: sound on or off. */
+button.popup-sound {
+  padding: 0; width: 30px; height: 30px; border-radius: 999px; font-size: 16px; line-height: 1;
+  touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+}
+button.popup-sound[aria-pressed="false"] { opacity: 0.6; }
 .popup-word { font-size: 28px; line-height: 1.7; white-space: nowrap; }
 /* The reading is a button: tap it (or the word) for romaji. */
 button.popup-reading {
@@ -373,7 +380,15 @@ button.popup-word-btn[aria-expanded="true"] .kanji-hint { border-style: solid; b
 .popup-kanji { margin-top: 8px; border-top: 2px solid var(--line); }
 .popup-kanji[hidden] { display: none; }
 .kanji-row { display: flex; gap: 10px; padding: 8px 0; border-bottom: 1.5px dashed var(--line); }
-.kanji-big { font: 34px/1.15 var(--jp); min-width: 1.15em; text-align: center; }
+/* Each kanji and each of its readings is a button that says it aloud. */
+button.kanji-big, button.kanji-rd {
+  border: none; box-shadow: none; background: none; border-radius: 6px; font-weight: 400; color: inherit; cursor: pointer;
+  touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+}
+button.kanji-big { font: 34px/1.15 var(--jp); min-width: 1.15em; padding: 0 2px; align-self: flex-start; text-align: center; }
+button.kanji-rd { padding: 0 3px; margin: 0 -3px; font-size: inherit; text-align: left; }
+@media (hover: hover) { button.kanji-big:hover, button.kanji-rd:hover { background: #f2f7ff; } }
+button.kanji-big:active, button.kanji-rd:active { transform: none; background: #eef4ff; }
 .kanji-body { flex: 1; min-width: 0; font-size: 13px; }
 .kanji-meaning { font-weight: 700; font-size: 14px; }
 .kanji-readings { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; margin-top: 2px; }
