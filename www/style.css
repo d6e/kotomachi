@@ -832,3 +832,23 @@ body.pad-tab .toast { bottom: calc(64px + env(safe-area-inset-bottom, 0px)); }
 .dish-say { font-size: 18px; line-height: 1.9; }
 .board-line { margin: 8px 0; padding: 6px 10px; background: #2f3a33; color: #f4f1e6; border-radius: 8px; }
 .board-line .muted { color: #c9d3c4; }
+
+/* The ♪ button in the HUD, and the sound menu it opens (src/ui/soundmenu.ts). */
+.sound-btn { min-width: 30px; }
+.sound-btn.off { opacity: 0.6; text-decoration: line-through; }
+.sound-menu {
+  position: fixed; top: 46px; left: 8px; z-index: 40; width: min(300px, calc(100vw - 16px));
+  background: var(--panel); color: var(--ink); border: 3px solid var(--out); border-radius: 12px;
+  box-shadow: 3px 4px 0 rgba(0, 0, 0, 0.3); padding: 8px; display: flex; flex-direction: column; gap: 4px;
+  font-family: var(--ui);
+}
+.sound-menu[hidden] { display: none; }
+.sound-title { font-weight: 700; font-size: 14px; padding: 2px 6px 4px; }
+.sound-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; text-align: left;
+  width: 100%; padding: 8px 10px; border-radius: 9px; font-size: 14px;
+}
+.sound-label { display: flex; flex-direction: column; gap: 1px; font-weight: 700; }
+.sound-note { font-weight: 400; font-size: 12px; color: var(--muted); }
+.sound-switch { flex: none; min-width: 40px; text-align: center; padding: 3px 8px; border-radius: 999px; background: var(--line); color: var(--muted); font-size: 12px; font-weight: 700; }
+.sound-switch.on { background: var(--good); color: #fff; }

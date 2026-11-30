@@ -30,6 +30,9 @@ import { forms, grammar, npcs, scenarioById, scenarios, vocab} from './content.t
 import { SCENARIO_FOR, type Errand } from './errands.ts';
 import { DAY_END, isOpen, newGame, formatClock, type GameData} from './state.ts';
 import { TouchPad } from '../ui/pad.ts';
+import { SoundMenu } from '../ui/soundmenu.ts';
+import { sfx, sound } from '../audio/sound.ts';
+import { tuneFor } from '../audio/areas.ts';
 import { PLACE_NAMES, yen } from './format.ts';
 import * as dayScreen from './screens/day.ts';
 import * as dinerScreen from './screens/diner.ts';
@@ -78,6 +81,7 @@ export class Game {
   learner = new Learner(this.g.learner, vocab);
   phase: Phase = 'title';
   pad: TouchPad;
+  readonly soundMenu: SoundMenu;
   activeRun: ScenarioRun | null = null;
   hudKey = '';
   /** Right answers in a row today (any wrong answer resets it). */
@@ -136,8 +140,12 @@ export class Game {
     this.notebook = new Notebook(root);
     this.notebook.onClose = () => this.renderHud(true);
     this.pad = new TouchPad(root);
+    sound.install();
+    this.soundMenu = new SoundMenu(root);
+    sound.onChange = () => this.renderHud(true);
     window.addEventListener('keydown', (e) => {
       if (e.target instanceof HTMLInputElement) return;
+      if (e.code === 'KeyM' && !e.repeat) sound.setMusic(!sound.musicOn);
       if (e.code === 'KeyN' && (this.phase === 'town')) {
         if (this.notebook.open) this.notebook.close();
         else this.openNotebook();
@@ -178,6 +186,9 @@ export class Game {
     this.town.render(dt);
     this.input.endFrame();
     this.renderHud();
+    // The music follows you about: a tune for each place, quieter while anyone's talking.
+    sound.setTune(tuneFor(this.town.scene, this.phase, this.town.today.festival));
+    sound.setDucked(this.phase === 'talk' || !!globalThis.speechSynthesis?.speaking);
   }
 
   // ------------------------------------------------------------------ helpers
@@ -201,6 +212,7 @@ export class Game {
   }
 
   openNotebook(): void {
+    sfx('page');
     this.notebook.show(this.notebookCtx(), this.g);
   }
 
@@ -246,6 +258,7 @@ export class Game {
   }
 
   levelUp(level: number): void {
+    sfx('levelup');
     this.g.today.promotions.push(`You reached level ${level}.`);
     this.toast(`Level ${level}! Keep it up.`);
     this.celebrate(2, 40);
@@ -257,6 +270,7 @@ export class Game {
     this.g.money += n;
     if (n > 0) this.g.today.yen = (this.g.today.yen ?? 0) + n;
     const clock = this.hud.querySelector('.clock');
+    if (n > 0) sfx('coin');
     if (clock) {
       const r = clock.getBoundingClientRect();
       if (n > 0) coins(r.left + r.width * 0.7, r.bottom, 8);
@@ -304,6 +318,7 @@ export class Game {
           h('span', { class: 'xpbar', 'aria-hidden': 'true' }, h('i', { style: `width:${Math.round(levelProgress(this.g.xp) * 100)}%` })),
         ),
         h('button', { class: 'hud-btn', onclick: () => this.openNotebook(), title: 'Notebook (N)' }, 'Notebook'),
+        h('button', { class: `hud-btn sound-btn${sound.musicOn || sound.sfxOn ? '' : ' off'}`, onclick: () => this.soundMenu.toggle(), title: 'Sound', 'aria-label': 'Sound settings' }, '♪'),
         stayPhase(this.g) === 'tonight'
           ? h('button', { class: 'hud-btn', onclick: () => this.confirmSleep(), title: 'Go to bed at the ryokan' }, 'Go to bed')
           : h('button', { class: 'hud-btn', onclick: () => this.confirmSleep(), title: 'Go home and sleep' }, 'Go home'),

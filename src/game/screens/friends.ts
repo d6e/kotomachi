@@ -1,6 +1,7 @@
 // Friends: asking one out, the gift picker and giving a gift, the hearts you earn with
 // them, and the memories you make together.
 
+import { sfx } from '../../audio/sound.ts';
 import type { Game } from '../game.ts';
 import { TASTE_WORDS } from '../format.ts';
 import { parseLine, plainText } from '../../lang/markup.ts';
@@ -76,6 +77,7 @@ export function announceHearts(game: Game, changes: HeartChange[]): void {
       game.g.today.promotions.push(msg);
     } else if (c.after < c.before) said.push(`${name} seems a little hurt.`);
   }
+  if (changes.some((c) => c.after > c.before)) sfx('heart');
   if (!said.length) return;
   // After whatever the conversation itself said.
   setTimeout(() => game.toast(said.join(' ')), 1800);

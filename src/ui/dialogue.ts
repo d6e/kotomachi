@@ -2,6 +2,7 @@
 // input for the current ladder rung (choices, word tiles or fill-in-the-blank).
 
 import { hasLatin, toKana } from '../lang/kana.ts';
+import { sfx } from '../audio/sound.ts';
 import { parseLine, type Token, type Vocab } from '../lang/markup.ts';
 import { type AnswerOutcome, type Grade, type PromptView, type ScenarioRun } from '../scenario/engine.ts';
 import type { Expression } from '../town/faces.ts';
@@ -127,6 +128,7 @@ export class DialogueView {
       if (up || down) {
         e.preventDefault();
         this.moveCursor(rows, (this.cursor + (down ? 1 : -1) + rows.length) % rows.length);
+        sfx('cursor');
         return;
       }
       if (e.key === 'Enter' || e.key === ' ' || e.key === 'e' || e.key === 'E') {
@@ -242,6 +244,7 @@ export class DialogueView {
 
   /** A big "Perfect!", "Okay" or "Miss" over the conversation, like a rhythm game's judgement. */
   private judge(grade: Grade): void {
+    sfx(grade === 'perfect' ? 'perfect' : grade === 'okay' ? 'okay' : 'miss');
     for (const old of this.el.querySelectorAll('.judge')) old.remove();
     const el = h('div', { class: `judge judge-${grade}`, role: 'status' }, REACTION[grade].label);
     this.el.append(el);
@@ -287,7 +290,10 @@ export class DialogueView {
       const cur = this.typing[0];
       if (!cur) return this.doneTyping();
       const u = cur.units.shift();
-      if (u) u.el.classList.remove('ch-hide');
+      if (u) {
+        u.el.classList.remove('ch-hide');
+        if (!/^[\s、。！？!?…「」]$/.test(u.el.textContent ?? '')) sfx('blip');
+      }
       if (!cur.units.length) {
         cur.bubble.classList.remove('typing');
         this.typing.shift();
@@ -449,7 +455,10 @@ export class DialogueView {
       // Follow the mouse only when it really moves: rows redrawn under a still pointer
       // must not steal the cursor from the keyboard.
       row.addEventListener('pointermove', (e) => {
-        if ((e.movementX || e.movementY) && this.cursor !== i) this.moveCursor(rows, i);
+        if ((e.movementX || e.movementY) && this.cursor !== i) {
+          this.moveCursor(rows, i);
+          sfx('cursor');
+        }
       });
       rows.push(row);
       list.append(row);
@@ -497,6 +506,7 @@ export class DialogueView {
         const el = h('button', { class: 'tile', lang: 'ja', onclick: (e: Event) => {
           from = { id, rect: (e.currentTarget as HTMLElement).getBoundingClientRect() };
           chosen.splice(chosen.indexOf(id), 1);
+          sfx('cursor');
           draw();
         } }, this.tokens(t.tokens, 3));
         tilt(el);
@@ -508,6 +518,7 @@ export class DialogueView {
         const el = h('button', { class: 'tile' + (used ? ' used' : ''), lang: 'ja', ...(used ? { disabled: true } : {}), onclick: (e: Event) => {
           from = { id: t.id, rect: (e.currentTarget as HTMLElement).getBoundingClientRect() };
           chosen.push(t.id);
+          sfx('select');
           draw();
         } }, renderTokens(t.tokens, { furigana: (tok) => this.hooks!.furigana(tok, 3), isNew: this.hooks!.isNew }));
         tilt(el);

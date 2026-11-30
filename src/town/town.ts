@@ -4,6 +4,7 @@
 // The Town keeps where everyone is and what they're doing; a Painter draws it.
 
 import type { Input } from '../engine/input.ts';
+import { sfx } from '../audio/sound.ts';
 import { keeperAt } from './festart.ts';
 import { StreetLife, type Walker } from './life.ts';
 import {
@@ -147,6 +148,7 @@ export class Town {
 
   /** Go inside a place, just inside its door (or somewhere else in it). */
   enter(place: Scene, at?: TilePos, dir: Facing = 'up'): void {
+    sfx('doorIn');
     this.scene = place;
     Object.assign(this.player, actorAt(at ?? roomEntrance(this.def(place)), dir));
     this.path = [];
@@ -163,6 +165,7 @@ export class Town {
   leave(): void {
     const place = this.scene;
     if (!place) return;
+    sfx('doorOut');
     const exit = this.def(place).exit;
     if (exit === 'train') {
       // Back to the platform: the game takes you home by train.
@@ -546,7 +549,10 @@ export class Town {
         return;
       }
     }
-    if (this.blockedForPlayer(to.tx, to.ty)) return;
+    if (this.blockedForPlayer(to.tx, to.ty)) {
+      sfx('bump');
+      return;
+    }
     this.startStep(p, to);
   }
 
@@ -582,6 +588,7 @@ export class Town {
         left -= (p.t - before) * PLAYER_STEP;
         if (p.dest) break;
         this.justStepped = true;
+        sfx('step');
         if (this.room && same(this.tileOf(p), roomDoor(this.room))) {
           this.leave();
           return { walked };

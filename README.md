@@ -31,6 +31,7 @@ npm run dev        # http://127.0.0.1:8000, rebuilds on save
 - **Read:** lines type out a letter at a time. Enter, Space or a click on the text shows the whole line at once.
 - **Answer:** move the ▶ with the arrow keys and press Enter, or click a row, or press its number. With tiles, tap them in order, then press "Say it". In a fill-in blank, type romaji and press Enter. Capital letters give katakana, so `HOTTO` gives ホット.
 - **On a phone held upright:** a d-pad and two buttons sit along the bottom while you walk about. Hold the d-pad and slide your thumb round to walk, A does what Space does (talk, go in, use), B opens the notebook. "Hide controls ▾" slides them away and "Controls ▴" brings them back; the phone remembers which. They step aside during conversations, cards and the notebook, where you tap instead. They press the same keys as a keyboard (src/ui/pad.ts).
+- **Sound:** the ♪ button switches the music, the sound effects and the voice that reads words aloud on and off, each on its own. M turns the music on and off. Sound starts at your first tap or key press, as browsers require.
 - **Notebook:** N, or the Notebook button. **Go home:** the button, or go into the アパート and press Space by the bed. Each day starts in your room.
 
 ## How it fits together
@@ -47,7 +48,9 @@ src/
              palette.ts, pixels.ts (a tiny pixel buffer), life.ts (passers-by, birds, the train),
              festart.ts (the festival), town.ts (movement, camera, drawing, clicks)
   engine/    input.ts, loop.ts (keyboard state, requestAnimationFrame loop)
-  ui/        dialogue.ts, popup.ts, notebook.ts, text.ts, dom.ts (plain DOM), voice.ts (saying Japanese aloud)
+  audio/     score.ts (tunes written as text), tunes.ts (the music, a tune per place), areas.ts (which tune plays where),
+             sfx.ts (sound effects), sound.ts (a little pulse-and-triangle sound chip on Web Audio, no audio files)
+  ui/        dialogue.ts, popup.ts, notebook.ts, text.ts, dom.ts (plain DOM), voice.ts (saying Japanese aloud), soundmenu.ts (the ♪ menu)
 mockups/     the four art direction mockups (A to D) the look was picked from
 data/        vocab.json, forms.json, grammar.json, npcs.json, scenarios/*.json
 test/        node:test unit tests
