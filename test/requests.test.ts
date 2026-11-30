@@ -53,3 +53,12 @@ test('everyday requests spread out over different people where they can', () => 
     assert.ok(new Set(es.map((e) => e.from)).size >= 2, `day ${day}: ${es.map((e) => e.from)}`);
   }
 });
+
+test('the list counts as cleared once every errand is done or off until tomorrow', async () => {
+  const { errandsCleared } = await import('../src/game/errands.ts');
+  const e = (done: boolean, missed = false) => ({ scenario: 's', variant: 'v', text: '', done, missed });
+  assert.equal(errandsCleared([]), false);
+  assert.equal(errandsCleared([e(true), e(false)]), false);
+  assert.equal(errandsCleared([e(true), e(true)]), true);
+  assert.equal(errandsCleared([e(true), e(false, true)]), true);
+});

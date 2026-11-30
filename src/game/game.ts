@@ -21,13 +21,13 @@ import { friendAt, inviteReady, type FriendId, type HeartChange, type InviteDef}
 import { beatVariant, regularOn, regularScenario} from './diner.ts';
 import { DialogueView } from '../ui/dialogue.ts';
 import { clear, h } from '../ui/dom.ts';
-import { coins, floatText} from '../ui/fx.ts';
+import { coins, confettiFrom, floatText, reducedMotion } from '../ui/fx.ts';
 import { Notebook, type NotebookContext } from '../ui/notebook.ts';
 import { Popup } from '../ui/popup.ts';
 import { renderTokens, unmarkNew } from '../ui/text.ts';
 import { levelFor, levelProgress, xpForLevel } from './rewards.ts';
 import { forms, grammar, npcs, scenarioById, scenarios, vocab} from './content.ts';
-import { SCENARIO_FOR, type Errand } from './errands.ts';
+import { errandsCleared, SCENARIO_FOR, type Errand } from './errands.ts';
 import { DAY_END, isOpen, newGame, formatClock, type GameData} from './state.ts';
 import { TouchPad } from '../ui/pad.ts';
 import { SoundMenu } from '../ui/soundmenu.ts';
@@ -88,6 +88,10 @@ export class Game {
   combo = 0;
   /** Errands already shown ticked in the HUD, so a new tick can pop. */
   shownDone = new Set<string>();
+  /** The day whose errands are all done and whose list has gone, celebrated. */
+  clearedDay = 0;
+  /** Today's list while its "all done" stamp plays, kept so a HUD redraw doesn't restart it. */
+  clearing: HTMLElement | null = null;
   readonly levelUps: HTMLElement;
   metBefore = new Set<string>();
   /** Lines passers-by have said today, so they say something else next. */
@@ -298,7 +302,9 @@ export class Game {
   // ------------------------------------------------------------------ HUD
 
   renderHud(force = false): void {
-    const key = `${this.phase}|${Math.floor(this.g.minutes / 10)}|${this.g.money}|${this.g.xp}|${this.g.errands.map((e) => (e.done ? 1 : e.missed ? 2 : 0)).join()}|${this.g.day}|${stayPhase(this.g)}`;
+    // Whether anything covers the town, so the "all done" stamp waits until you can see it.
+    const covered = !this.screen.hidden || this.notebook.open;
+    const key = `${this.phase}|${Math.floor(this.g.minutes / 10)}|${this.g.money}|${this.g.xp}|${this.g.errands.map((e) => (e.done ? 1 : e.missed ? 2 : 0)).join()}|${this.g.day}|${stayPhase(this.g)}|${covered}|${this.clearedDay}|${!!this.clearing}`;
     if (!force && key === this.hudKey) return;
     this.hudKey = key;
     clear(this.hud);
@@ -325,7 +331,47 @@ export class Game {
       ),
     );
     // The errands list is for walking around; during a conversation it would sit under the panel.
-    if (this.phase === 'town') this.hud.append(h('div', { class: 'hud-errands' }, h('div', { class: 'label' }, "Today's errands"), errands));
+    // Once every errand is done the list is stamped 済 (done), confetti flies, and it goes
+    // until tomorrow's errands come.
+    if (this.phase !== 'town') return;
+    const cleared = errandsCleared(this.g.errands);
+    if (cleared && this.clearedDay === this.g.day) return;
+    if (this.clearing) {
+      this.hud.append(this.clearing);
+      return;
+    }
+    const section = h('div', { class: 'hud-errands' }, h('div', { class: 'label' }, "Today's errands"), errands);
+    this.hud.append(section);
+    if (cleared && !covered) {
+      // Every one of them a mix-up: nothing to celebrate, so the list just goes.
+      if (this.g.errands.some((e) => e.done)) this.clearErrands(section);
+      else this.clearedDay = this.g.day;
+    }
+  }
+
+  /** The day's last errand is done: stamp the list, celebrate, then fold it away. */
+  private clearErrands(section: HTMLElement): void {
+    const day = this.g.day;
+    const stamp = h('div', { class: 'errands-stamp', 'aria-hidden': 'true' }, '済');
+    section.classList.add('clearing');
+    section.append(stamp);
+    this.clearing = section;
+    // The last tick pops first, then the stamp comes down on the list.
+    const still = reducedMotion();
+    setTimeout(() => {
+      sfx('cleared');
+      this.toast(this.g.errands.some((e) => e.missed) ? "That's all you can do today. The mix-up comes back tomorrow." : "That's every errand for today. Nice work!");
+      if (!still) {
+        confettiFrom(stamp, 70);
+        this.celebrate(2, 50);
+      }
+    }, still ? 0 : 700);
+    setTimeout(() => section.classList.add('gone'), 2500);
+    setTimeout(() => {
+      this.clearing = null;
+      if (this.g.day === day) this.clearedDay = day;
+      this.renderHud(true);
+    }, 3000);
   }
 
   // ------------------------------------------------------------------ phases
@@ -414,6 +460,8 @@ export class Game {
 
   // the day (screens/day.ts)
   planDay(): void {
+    // A new day's list replaces one that was still being stamped.
+    this.clearing = null;
     return dayScreen.planDay(this);
   }
 

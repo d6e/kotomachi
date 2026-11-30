@@ -4,7 +4,7 @@
 import type { Wave } from './score.ts';
 
 export type SfxId = 'blip' | 'cursor' | 'select' | 'perfect' | 'okay' | 'miss' | 'coin' | 'levelup'
-  | 'heart' | 'doorIn' | 'doorOut' | 'step' | 'bump' | 'page';
+  | 'heart' | 'cleared' | 'doorIn' | 'doorOut' | 'step' | 'bump' | 'page';
 
 export interface SfxNote {
   /** Seconds after the sound starts. */
@@ -48,6 +48,11 @@ export const SFX: Record<SfxId, SfxDef> = {
     notes: [...run([67, 72, 76, 79], 0.07), { at: 0.28, dur: 0.32, midi: 84 }, { at: 0.28, dur: 0.32, midi: 79, wave: 'pulse12', vol: 0.5 }, { at: 0.28, dur: 0.36, midi: 48, wave: 'triangle', vol: 1.2 }],
   },
   heart: { wave: 'pulse12', vol: 0.2, gap: 0.3, notes: [...run([79, 83, 88], 0.06), { at: 0.18, dur: 0.24, midi: 91 }] },
+  // The day's last errand done: a little ta-da as the 済 stamp lands.
+  cleared: {
+    wave: 'pulse25', vol: 0.2, gap: 1,
+    notes: [...run([67, 72, 76], 0.08), { at: 0.24, dur: 0.1, midi: 79 }, { at: 0.36, dur: 0.3, midi: 84 }, { at: 0.36, dur: 0.3, midi: 76, wave: 'pulse12', vol: 0.5 }, { at: 0.36, dur: 0.32, midi: 48, wave: 'triangle', vol: 1.2 }],
+  },
   // Going in and out of a door: a soft two-note chime, up going in, down coming out.
   doorIn: { wave: 'pulse12', vol: 0.18, gap: 0.2, notes: run([72, 79], 0.07, 0.16) },
   doorOut: { wave: 'pulse12', vol: 0.18, gap: 0.2, notes: run([79, 72], 0.07, 0.16) },

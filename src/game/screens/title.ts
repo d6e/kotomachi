@@ -5,6 +5,7 @@ import type { Game } from '../game.ts';
 import { Learner } from '../../learner/model.ts';
 import { stayPhase } from '../ryokan.ts';
 import { h } from '../../ui/dom.ts';
+import { errandsCleared } from '../errands.ts';
 import { levelFor } from '../rewards.ts';
 import { vocab } from '../content.ts';
 import { DAY_START, NAME_MAX, cleanName, defaultName, lastPlayed, listSlots, newGame, save, clearSave, formatClock, type GameData, type SlotSummary } from '../state.ts';
@@ -107,6 +108,9 @@ export function begin(game: Game, g: GameData, slot: number): void {
   game.shift = null;
   game.metBefore.clear();
   game.shownDone = new Set(g.errands.filter((e) => e.done).map((e) => `${e.scenario}/${e.variant}`));
+  // A day you'd already finished picks up with its list cleared, without celebrating again.
+  game.clearing = null;
+  game.clearedDay = errandsCleared(g.errands) ? g.day : 0;
   game.learner = new Learner(game.g.learner, vocab);
   game.refreshHome();
   game.town.invalidate();

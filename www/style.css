@@ -551,6 +551,23 @@ button.kanji-big:active, button.kanji-rd:active { transform: none; background: #
 /* An errand's box pops when it gets its tick. */
 .errands li.just-done .box { animation: box-pop 0.5s cubic-bezier(.3, 1.8, .5, 1); }
 @keyframes box-pop { 0% { transform: scale(0.4) rotate(-20deg); } 60% { transform: scale(1.4) rotate(6deg); } 100% { transform: none; } }
+/* Every errand done: a red 済 (done) seal comes down on the list, then the list folds away. */
+.errands-stamp {
+  position: absolute; right: 18px; top: 50%; width: 64px; height: 64px; margin-top: -32px;
+  display: grid; place-items: center; pointer-events: none;
+  font-family: var(--jp); font-size: 34px; font-weight: 800; line-height: 1; color: var(--bad);
+  border: 4px solid var(--bad); border-radius: 50%; background: rgba(255, 255, 255, 0.82);
+  box-shadow: inset 0 0 0 2px #fff, inset 0 0 0 4px var(--bad);
+  transform: rotate(-14deg); animation: hanko 0.42s cubic-bezier(.2, 1.5, .4, 1) 0.45s both;
+}
+@keyframes hanko {
+  0% { transform: scale(2.6) rotate(-30deg); opacity: 0; }
+  55% { transform: scale(0.88) rotate(-12deg); opacity: 1; }
+  100% { transform: rotate(-14deg); opacity: 1; }
+}
+.hud-errands.clearing .errands { transition: opacity 0.3s 0.7s; opacity: 0.6; }
+.hud-errands.gone { animation: errands-gone 0.5s ease-in forwards; }
+@keyframes errands-gone { to { opacity: 0; transform: translateY(-10px) scale(0.97); } }
 
 /* Words that went up a level flip in as small cards, top right, out of the way of the dialogue. */
 .levelups {
@@ -613,6 +630,8 @@ button.kanji-big:active, button.kanji-rd:active { transform: none; background: #
   #app { padding: 8px 8px 24px; }
   .stage-wrap { width: 100%; }
   .hud-errands { position: static; margin-top: calc(100% * 208 / 320 + 14px); }
+  /* Positioned, so the 済 stamp can sit on it; top stays put. */
+  .hud-errands.clearing { position: relative; top: auto; }
   .hud-top { top: 4px; left: 4px; }
   .clock, .hud-btn { font-size: 11px; padding: 3px 7px; }
   .bubble { font-size: 18px; }
@@ -629,6 +648,8 @@ button.kanji-big:active, button.kanji-rd:active { transform: none; background: #
   /* Keep fades; drop movement. */
   .choice.sel .cursor, .dialogue.advance::after, .pop, .wobble, .shake, .combo, .combo.heat-3, .combo.heat-4,
   .choice.show-right, .errands li.just-done .box, .res-total.stamp, .fx-float { animation: none; }
+  .errands-stamp { animation: fade-in 0.3s ease-out both; }
+  .hud-errands.gone { animation: fade-out-still 0.5s ease-in forwards; }
   .lvl-card { animation: fade-in 0.3s ease-out both; }
   .lvl-card.out { animation: fade-out-still 0.3s ease-in forwards; }
   .choice, .tile, .res-row, .res-sum { transition: opacity 0.2s; }

@@ -33,6 +33,11 @@ export interface Errand {
   retry?: boolean;
 }
 
+/** Nothing left to do today: every errand is done, or off until tomorrow after a mix-up. */
+export function errandsCleared(errands: Errand[]): boolean {
+  return errands.length > 0 && errands.every((e) => e.done || e.missed);
+}
+
 /** One request in a regular's story. */
 export interface RequestStep {
   scenario: string;

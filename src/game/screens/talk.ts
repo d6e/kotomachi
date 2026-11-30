@@ -255,10 +255,7 @@ export function finishScenario(game: Game, run: ScenarioRun, then?: string): voi
       }
       else if (step.thanks) game.toast(`${plainText(parseLine(npcs[arc.from].name, vocab))}: ${plainText(parseLine(step.thanks, vocab))}`);
     }
-    if (game.g.errands.every((e) => e.done || e.missed)) {
-      game.toast("That's every errand for today. Nice work!");
-      celebrate(game, 3, 90);
-    }
+    // The celebration for the day's last errand plays on the list itself, back in town (see the HUD).
   }
   game.announceHearts(changes);
   const picking = then === 'give' && friend && !gift && !scene && !invite;
