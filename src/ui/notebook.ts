@@ -3,10 +3,11 @@
 
 import { parseLine, type Token, type Vocab } from '../lang/markup.ts';
 import type { Learner } from '../learner/model.ts';
-import { PROMOTE_AFTER_CLEAN_RUNS } from '../scenario/engine.ts';
+import { MODE_NAMES, PROMOTE_AFTER_CLEAN_RUNS } from '../scenario/engine.ts';
+import { faceCanvas } from '../town/faces.ts';
 import { goodById } from '../game/inventory.ts';
-import { FRIENDS, heartsFor, MAX_HEARTS, pointsOf, speechLevel, tasteOf, toNextHeart } from '../game/friends.ts';
-import type { GrammarNote, NpcDef, NpcId, ScenarioDef } from '../scenario/types.ts';
+import { FRIENDS, HEARTS, heartsFor, MAX_HEARTS, pointsOf, speechLevel, tasteOf, toNextHeart } from '../game/friends.ts';
+import type { GrammarNote, Mode, NpcDef, NpcId, ScenarioDef } from '../scenario/types.ts';
 import type { GameData } from '../game/state.ts';
 import { clear, h } from './dom.ts';
 import { STATUS_LABEL } from './popup.ts';
@@ -199,28 +200,51 @@ export class Notebook {
   private progress(): void {
     const g = this.game!;
     const { learner, scenarios, npcs, vocab } = this.ctx!;
+
+    // Words: four counters and one bar of the whole vocabulary, coloured by how well you know it.
     const counts = learner.counts();
     const due = learner.dueWords(g.day).length;
-    this.body.append(
-      h('section', { class: 'nb-group' }, h('h3', {}, 'Words'),
-        h('div', { class: 'stats' },
-          ...(['seen', 'recognized', 'produced'] as const).map((s) => h('div', { class: 'stat' }, h('b', {}, String(counts[s])), ` ${s}`)),
-          h('div', { class: 'stat' }, h('b', {}, String(due)), ' due today'),
-          h('div', { class: 'stat' }, h('b', {}, String(counts.unseen)), ' not discovered yet'),
-        )),
-    );
-    const rows = scenarios.filter((s) => !s.id.startsWith('invite_') && s.id !== 'gift_give').map((s) => {
+    const total = Math.max(1, counts.unseen + counts.seen + counts.recognized + counts.produced);
+    const LEVELS = [['produced', 'Can use'], ['recognized', 'Recognize'], ['seen', 'Seen']] as const;
+    const bar = h('div', { class: 'pg-bar', role: 'img', 'aria-label': `${counts.produced} you can use, ${counts.recognized} you recognize, ${counts.seen} seen, ${counts.unseen} still to discover` },
+      ...LEVELS.map(([k]) => h('i', { class: `pg-${k}`, style: `width:${(counts[k] / total) * 100}%` })));
+    this.body.append(h('section', { class: 'pg-section' },
+      h('h3', { class: 'pg-title' }, 'Words'),
+      h('div', { class: 'pg-tiles' },
+        ...LEVELS.map(([k, label]) => h('div', { class: `pg-tile pg-${k}` }, h('b', {}, String(counts[k])), h('span', {}, label))),
+        h('div', { class: `pg-tile pg-due${due ? ' hot' : ''}` }, h('b', {}, String(due)), h('span', {}, 'Due today')),
+      ),
+      bar,
+      h('div', { class: 'pg-caption' }, `${counts.unseen} of ${total} words still to discover`),
+    ));
+
+    // Conversations: a card each, with who you talk to, the stage you're on and the clean
+    // visits toward the next one.
+    const cards = scenarios.filter((s) => !s.id.startsWith('invite_') && s.id !== 'gift_give').map((s) => {
       const p = g.progress[s.id];
-      const stage = p?.stage ?? 1;
-      return h('tr', {},
-        h('td', {}, s.title),
-        h('td', {}, stage >= s.maxStage ? `max for now (${p?.runs ?? 0} visits)` : `${p?.cleanRuns ?? 0}/${PROMOTE_AFTER_CLEAN_RUNS} clean visits to the next stage`),
+      const stage = Math.min(p?.stage ?? 1, s.maxStage);
+      const maxed = stage >= s.maxStage;
+      const clean = Math.min(p?.cleanRuns ?? 0, PROMOTE_AFTER_CLEAN_RUNS);
+      const face = faceCanvas(s.npc, maxed ? 'happy' : 'neutral');
+      const stages = Array.from({ length: s.maxStage }, (_, i) => h('i', { class: i + 1 <= stage ? 'on' : '' }));
+      return h('li', { class: `pg-card${maxed ? ' maxed' : ''}`, title: `Stage ${stage}: ${MODE_NAMES[stage as Mode]}` },
+        h('div', { class: 'pg-face' }, face ? copyCanvas(face) : null),
+        h('div', { class: 'pg-card-body' },
+          h('div', { class: 'pg-card-name' }, s.title),
+          h('div', { class: 'pg-stages', 'aria-label': `Stage ${stage} of ${s.maxStage}` }, h('span', { class: 'pg-lv' }, `Lv ${stage}`), ...stages),
+          maxed
+            ? h('div', { class: 'pg-clean max' }, h('span', { class: 'pg-max' }, 'MAX'), ` ${p?.runs ?? 0} visits`)
+            : h('div', { class: 'pg-clean', 'aria-label': `${clean} of ${PROMOTE_AFTER_CLEAN_RUNS} clean visits to the next stage` },
+              ...Array.from({ length: PROMOTE_AFTER_CLEAN_RUNS }, (_, i) => h('i', { class: i < clean ? 'on' : '' })),
+              h('span', {}, 'clean visits')),
+        ),
       );
     });
-    this.body.append(h('section', { class: 'nb-group' }, h('h3', {}, 'Conversations'), h('table', { class: 'nb-table' }, h('tbody', {}, rows))));
-    this.body.append(h('section', { class: 'nb-group' }, h('h3', {}, 'Friends'),
-      h('p', { class: 'muted' }, 'Hearts grow when you do what someone asks, chat with them, and give them presents (one a day). At ♥ they get friendlier, at ♥♥ they drop です and ます, and at ♥♥♥ and ♥♥♥♥♥ they invite you somewhere.'),
-      h('ul', { class: 'nb-friends' }, FRIENDS.map((f) => {
+    this.body.append(h('section', { class: 'pg-section' }, h('h3', { class: 'pg-title' }, 'Conversations'), h('ul', { class: 'pg-cards' }, cards)));
+
+    // Friends: their face, their hearts, how close the next heart is, and what's next with them.
+    this.body.append(h('section', { class: 'pg-section' }, h('h3', { class: 'pg-title' }, 'Friends'),
+      h('ul', { class: 'pg-cards pg-friends' }, FRIENDS.map((f) => {
         const pts = pointsOf(g, f.id);
         const hearts = heartsFor(pts);
         const next = toNextHeart(pts);
@@ -229,21 +253,36 @@ export class Notebook {
         const invite = f.invites[done];
         const loved = (g.giftsGiven?.[f.id] ?? []).filter((id) => tasteOf(f.id, id) === 'love');
         const thing = (id: string) => vocab.get(goodById[id]?.word.split('=').pop() ?? '')?.meaning ?? id;
-        return h('li', { class: 'nb-friend' },
-          h('div', { class: 'nb-friend-head' },
-            renderTokens(parseLine(npcs[f.id].name, vocab), { furigana: ALWAYS }),
-            h('span', { class: 'hearts' }, '♥'.repeat(hearts), h('span', { class: 'hearts-empty' }, '♥'.repeat(MAX_HEARTS - hearts))),
-            h('span', { class: 'muted' }, ` ${this.ctx!.placeName(f.place)}`)),
-          h('div', { class: 'muted' },
-            speech === 0 ? 'Speaks politely (です/ます).' : speech === 1 ? 'Polite, with friendly asides.' : 'Talks to you casually, in plain form.',
-            next === null ? ' Best friends.' : ` ${next} point${next === 1 ? '' : 's'} to the next heart.`,
-            invite ? (hearts >= invite.hearts ? ' Would like to invite you somewhere.' : ` An invitation at ${'♥'.repeat(invite.hearts)}.`) : '',
-            done ? ` Outings together: ${done}.` : '',
-            loved.length ? ` Loves: ${loved.map(thing).join(', ')}.` : ''),
+        // How far from the last heart to the next one.
+        const from = hearts === 0 ? 0 : HEARTS[hearts - 1]!;
+        const fill = next === null ? 1 : (pts - from) / (pts - from + next);
+        const face = faceCanvas(f.id, hearts >= 2 ? 'happy' : 'neutral');
+        const notes = [
+          speech === 0 ? 'Polite (です/ます)' : speech === 1 ? 'Friendly' : 'Casual',
+          invite ? (hearts >= invite.hearts ? 'Wants to invite you out' : `Invite at ${invite.hearts}♥`) : '',
+          done ? `${done} outing${done === 1 ? '' : 's'}` : '',
+        ].filter(Boolean);
+        return h('li', { class: 'pg-card' },
+          h('div', { class: 'pg-face' }, face ? copyCanvas(face) : null),
+          h('div', { class: 'pg-card-body' },
+            h('div', { class: 'pg-card-name' }, renderTokens(parseLine(npcs[f.id].name, vocab), { furigana: ALWAYS }), h('span', { class: 'pg-where' }, this.ctx!.placeName(f.place))),
+            h('div', { class: 'pg-hearts', 'aria-label': `${hearts} of ${MAX_HEARTS} hearts` },
+              ...Array.from({ length: MAX_HEARTS }, (_, i) => h('i', { class: i < hearts ? 'on' : '' }, '♥'))),
+            h('div', { class: 'pg-heartbar', title: next === null ? 'Best friends' : `${next} point${next === 1 ? '' : 's'} to the next heart` }, h('i', { style: `width:${Math.round(fill * 100)}%` })),
+            h('div', { class: 'pg-notes' }, notes.join(' · ')),
+            loved.length ? h('div', { class: 'pg-notes' }, `Loves: ${loved.map(thing).join(', ')}`) : null,
+          ),
         );
       })),
     ));
   }
+}
+
+/** A copy of a cached pixel canvas (a canvas can only be on the page once, and cloning drops its pixels). */
+function copyCanvas(src: HTMLCanvasElement): HTMLCanvasElement {
+  const c = h('canvas', { width: String(src.width), height: String(src.height), 'aria-hidden': 'true' }) as HTMLCanvasElement;
+  c.getContext('2d')?.drawImage(src, 0, 0);
+  return c;
 }
 
 export function correctionItem(
