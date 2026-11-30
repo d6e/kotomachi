@@ -21,8 +21,8 @@ export interface Good {
 
 /** Everyday things bought on errands. Meals eaten at the restaurant, and letters and parcels sent off, aren't kept. */
 const BOUGHT: Good[] = [
-  { id: 'coffee', word: 'コーヒー', scenario: 'cafe_order', variants: ['coffee'] },
-  { id: 'latte', word: 'ラテ', scenario: 'cafe_order', variants: ['latte'] },
+  { id: 'coffee', word: 'コーヒー', scenario: 'cafe_order', variants: ['coffee', 'americano', 'espresso', 'iced_coffee'] },
+  { id: 'latte', word: 'ラテ', scenario: 'cafe_order', variants: ['latte', 'cafe_au_lait', 'cappuccino', 'mocha'] },
   { id: 'koucha', word: '紅茶', scenario: 'cafe_order', variants: ['tea'] },
   { id: 'cocoa', word: 'ココア', scenario: 'cafe_order', variants: ['cocoa'] },
   { id: 'onigiri', word: 'おにぎり', scenario: 'konbini_buy', variants: ['onigiri'] },

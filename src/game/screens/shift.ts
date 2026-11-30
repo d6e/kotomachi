@@ -32,6 +32,7 @@ export function showCounter(game: Game): void {
     h('div', { class: 'row' },
       h('button', { onclick: () => game.goToTown() }, 'Not now'),
       h('button', { class: errand ? 'primary' : '', onclick: () => { game.hideScreen(); game.phase = 'town'; game.startScenario(scenarioById[SCENARIO_FOR.cafe!]!); } }, 'Order a drink'),
+      h('button', { onclick: () => game.showCafeMenu() }, 'Menu'),
       hired
         ? h('button', { class: errand ? '' : 'primary', onclick: () => startShift(game) }, 'Work a shift ▶')
         : h('button', { class: errand ? '' : 'primary', onclick: () => { game.hideScreen(); game.phase = 'town'; game.startScenario(scenarioById[INTERVIEW]!); } }, 'Ask about the job ▶'),

@@ -1,0 +1,19 @@
+{
+ "note": "The cafe's menu on the counter: what each drink is. Names and prices are the cafe_order variants.",
+ "categories": [
+  { "id": "coffee", "word": "コーヒー", "en": "Coffee" },
+  { "id": "other", "word": "飲み物", "en": "Other drinks" }
+ ],
+ "drinks": [
+  { "id": "coffee", "cat": "coffee", "what": "The house blend, made in a drip filter. Many menus call it ブレンド (blend). Hot or iced." },
+  { "id": "americano", "cat": "coffee", "what": "In Japan this usually means a milder, lighter coffee: a lighter roast at old-style cafes, or espresso topped up with hot water at chains." },
+  { "id": "espresso", "cat": "coffee", "what": "A small, strong shot. One size, and always hot, so there's no size or hot-or-iced question." },
+  { "id": "iced_coffee", "cat": "coffee", "what": "Cold coffee over ice, usually brought with ガムシロップ (sugar syrup) and a little milk on the side. It's already iced, so there's no hot-or-iced question." },
+  { "id": "cafe_au_lait", "cat": "coffee", "what": "Drip coffee with warm milk, about half and half. Softer than a latte." },
+  { "id": "latte", "cat": "coffee", "what": "Espresso with lots of steamed milk. Menus also write it カフェラテ." },
+  { "id": "cappuccino", "cat": "coffee", "what": "Espresso with steamed milk and a thick layer of foam, often dusted with cinnamon in Japan." },
+  { "id": "mocha", "cat": "coffee", "what": "A latte with chocolate sauce: the sweetest thing on the coffee list." },
+  { "id": "tea", "cat": "other", "what": "Black tea. 紅茶 (red tea) is black tea; green tea is お茶 or 緑茶." },
+  { "id": "cocoa", "cat": "other", "what": "Hot chocolate, made with milk." }
+ ]
+}

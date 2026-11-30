@@ -33,6 +33,7 @@ import { TouchPad } from '../ui/pad.ts';
 import { PLACE_NAMES, yen } from './format.ts';
 import * as dayScreen from './screens/day.ts';
 import * as dinerScreen from './screens/diner.ts';
+import * as cafeScreen from './screens/cafe.ts';
 import * as friendsScreen from './screens/friends.ts';
 import * as homeScreen from './screens/home.ts';
 import * as shiftScreen from './screens/shift.ts';
@@ -110,7 +111,7 @@ export class Game {
       staffName: (npc) => (npcs[npc as keyof typeof npcs] ? plainText(parseLine(npcs[npc as keyof typeof npcs].name, vocab)) : ''),
       thingName: (id) => id === 'guest'
         ? plainText(parseLine(npcs[regularOn(this.g.day)].name, vocab))
-        : ({ catalog: 'カタログ', shelf: '棚', tickets: '切符', baiten: '売店', rest: 'ゆっくり', gacha: 'ガチャガチャ', menu: 'お品書き', specials: 'おすすめ' } as Record<string, string>)[id] ?? '',
+        : ({ catalog: 'カタログ', shelf: '棚', tickets: '切符', baiten: '売店', rest: 'ゆっくり', gacha: 'ガチャガチャ', menu: 'お品書き', specials: 'おすすめ', cafemenu: 'メニュー' } as Record<string, string>)[id] ?? '',
       guest: () => regularOn(this.g.day),
       chatter: (who) => this.chatterFor(who),
       mayEnter: (place) => {
@@ -347,6 +348,7 @@ export class Game {
       if (t.id === 'rest') return this.restInRoom();
       if (t.id === 'gacha') return this.showGacha();
       if (t.id === 'menu') return this.showDinerMenu();
+      if (t.id === 'cafemenu') return this.showCafeMenu();
       if (t.id === 'specials') return this.showSpecials();
       if (t.id === 'guest') {
         const who = regularOn(this.g.day);
@@ -501,6 +503,10 @@ export class Game {
   }
 
   // the diner (screens/diner.ts)
+  showCafeMenu(): void {
+    return cafeScreen.showCafeMenu(this);
+  }
+
   showDinerMenu(): void {
     return dinerScreen.showDinerMenu(this);
   }

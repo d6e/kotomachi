@@ -4654,5 +4654,41 @@
   "reading": "いっぽん",
   "meaning": "one (long thing: a bottle, a pen)",
   "pos": "counter"
+ },
+ {
+  "id": "アメリカン",
+  "reading": "アメリカン",
+  "meaning": "americano; in Japan, a milder, lighter coffee",
+  "pos": "noun"
+ },
+ {
+  "id": "エスプレッソ",
+  "reading": "エスプレッソ",
+  "meaning": "espresso",
+  "pos": "noun"
+ },
+ {
+  "id": "アイスコーヒー",
+  "reading": "アイスコーヒー",
+  "meaning": "iced coffee",
+  "pos": "noun"
+ },
+ {
+  "id": "カフェオレ",
+  "reading": "カフェオレ",
+  "meaning": "café au lait: coffee with hot milk",
+  "pos": "noun"
+ },
+ {
+  "id": "カプチーノ",
+  "reading": "カプチーノ",
+  "meaning": "cappuccino",
+  "pos": "noun"
+ },
+ {
+  "id": "カフェモカ",
+  "reading": "カフェモカ",
+  "meaning": "café mocha: a latte with chocolate",
+  "pos": "noun"
  }
 ]

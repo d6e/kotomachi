@@ -30,7 +30,7 @@ export type RoomCell = ' ' | '#' | '.' | 'D' | 'S' | '=' | 'h' | 'H' | 'f' | 'm'
   // 'C' a crane game in the arcade.
   | 'B' | 'R' | 'z' | 'E' | 'G' | 'C'
   // At the diner: 'v' a stool at the counter, 'V' the stool a regular sits on, 'y' the menu
-  // stand on the counter, 'K' the specials board.
+  // stand on the counter (the cafe has one too), 'K' the specials board.
   | 'v' | 'V' | 'y' | 'K';
 
 /** The places you can reach by train: the town you arrive in, and the places in it. */
@@ -42,7 +42,9 @@ export type Scene = DoorPlace | TripPlace;
 /** Things in a room you can use: the catalog at the post office, your shelf at home. */
 export type ThingId = 'catalog' | 'shelf' | 'tickets' | 'baiten' | 'rest' | 'gacha'
   // At the diner: the menu on the counter, the specials board, and the regular on the end stool.
-  | 'menu' | 'specials' | 'guest';
+  | 'menu' | 'specials' | 'guest'
+  // At the cafe: the drinks menu on the counter.
+  | 'cafemenu';
 
 /** Something bought for your room, and where it goes. */
 export interface DecorItem {
@@ -91,13 +93,14 @@ export const ROOMS: Record<DoorPlace, RoomDef> = {
     wall: 'wall2',
     sign: 'メニュー',
     staff: 'yuki',
+    things: [{ cell: 'y', id: 'cafemenu' }],
     rows: [
       '                    ',
       '                    ',
       ' ################## ',
       ' ################## ',
       ' #p..hmmmSmmh...hp# ',
-      ' #....=======.....# ',
+      ' #....======y.....# ',
       ' #................# ',
       ' #..ctc....ctc....# ',
       ' #................# ',

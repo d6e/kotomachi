@@ -11,7 +11,13 @@
     { "id": "coffee", "price": 400, "slots": { "item": "コーヒー", "item_en": "coffee", "item_kana": "こーひー" } },
     { "id": "latte", "price": 450, "slots": { "item": "ラテ", "item_en": "latte", "item_kana": "らて" } },
     { "id": "tea", "price": 400, "slots": { "item": "紅茶", "item_en": "black tea", "item_kana": "こうちゃ" } },
-    { "id": "cocoa", "price": 450, "slots": { "item": "ココア", "item_en": "cocoa", "item_kana": "ここあ" } }
+    { "id": "cocoa", "price": 450, "slots": { "item": "ココア", "item_en": "cocoa", "item_kana": "ここあ" } },
+    { "id": "americano", "price": 400, "slots": { "item": "アメリカン", "item_en": "americano", "item_kana": "あめりかん" } },
+    { "id": "espresso", "price": 350, "slots": { "item": "エスプレッソ", "item_en": "espresso", "item_kana": "えすぷれっそ" } },
+    { "id": "iced_coffee", "price": 420, "slots": { "item": "アイスコーヒー", "item_en": "iced coffee", "item_kana": "あいすこーひー" } },
+    { "id": "cafe_au_lait", "price": 450, "slots": { "item": "カフェオレ", "item_en": "café au lait", "item_kana": "かふぇおれ" } },
+    { "id": "cappuccino", "price": 480, "slots": { "item": "カプチーノ", "item_en": "cappuccino", "item_kana": "かぷちーの" } },
+    { "id": "mocha", "price": 500, "slots": { "item": "カフェモカ", "item_en": "café mocha", "item_kana": "かふぇもか" } }
   ],
   "nodes": {
     "greet": {
@@ -42,6 +48,7 @@
       "next": { "success": "size" }
     },
     "size": {
+      "onlyFor": ["coffee", "latte", "tea", "cocoa", "americano", "iced_coffee", "cafe_au_lait", "cappuccino", "mocha"],
       "line": {
         "0": "サイズ は どう なさいます=なさる か ？",
         "2": "サイズ は どう する ？"
@@ -63,6 +70,7 @@
       "next": { "success": "temp" }
     },
     "temp": {
+      "onlyFor": ["coffee", "latte", "tea", "cocoa", "americano", "cafe_au_lait", "cappuccino", "mocha"],
       "line": {
         "0": "ホット と アイス 、 どちら に なさいます=なさる か ？",
         "2": "ホット と アイス 、 どっち に する ？"
