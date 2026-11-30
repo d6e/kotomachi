@@ -3,7 +3,7 @@
 
 import { parseLine, type Token, type Vocab } from '../lang/markup.ts';
 import type { Learner } from '../learner/model.ts';
-import { MODE_NAMES, PROMOTE_AFTER_CLEAN_RUNS } from '../scenario/engine.ts';
+import { PROMOTE_AFTER_CLEAN_RUNS } from '../scenario/engine.ts';
 import { goodById } from '../game/inventory.ts';
 import { FRIENDS, heartsFor, MAX_HEARTS, pointsOf, speechLevel, tasteOf, toNextHeart } from '../game/friends.ts';
 import type { GrammarNote, NpcDef, NpcId, ScenarioDef } from '../scenario/types.ts';
@@ -214,7 +214,6 @@ export class Notebook {
       const stage = p?.stage ?? 1;
       return h('tr', {},
         h('td', {}, s.title),
-        h('td', {}, `${stage}. ${MODE_NAMES[stage]}`),
         h('td', {}, stage >= s.maxStage ? `max for now (${p?.runs ?? 0} visits)` : `${p?.cleanRuns ?? 0}/${PROMOTE_AFTER_CLEAN_RUNS} clean visits to the next stage`),
       );
     });
